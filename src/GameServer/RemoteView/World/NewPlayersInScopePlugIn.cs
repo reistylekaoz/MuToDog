@@ -62,6 +62,12 @@ public class NewPlayersInScopePlugIn : INewPlayersInScopePlugIn
         {
             await this.Player.InvokeViewPlugInAsync<IAssignPlayersToGensPlugIn>(p => p.AssignPlayersToGensAsync(gensPlayers)).ConfigureAwait(false);
         }
+
+        // estudo (14/11/2026): aura por forca (GameLogic/AuraForca), C1 FB 70 de cada jogador que apareceu
+        foreach (var novo in newPlayers)
+        {
+            await AuraForca.EnviarAsync(this.Player, novo).ConfigureAwait(false);
+        }
     }
 
     /// <summary>

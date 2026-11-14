@@ -181,6 +181,9 @@ public class InventoryStorage : Storage, IInventoryStorage
                 this._player.Attributes[Stats.AmmunitionAmount] = (float)ammoItem.Durability;
             }
         }
+
+        // estudo (14/11/2026): o gear score mudou, a aura por forca (C1 FB 70) vai pra ele e pra quem ve
+        await AuraForca.AvisarAsync(this._player).ConfigureAwait(false);
     }
 
     private void InitializePowerUps()
