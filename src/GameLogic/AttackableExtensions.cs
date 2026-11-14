@@ -282,6 +282,8 @@ public static class AttackableExtensions
             }
         }
 
+        dmg = TaxaDanoClasse.Aplicar(attacker, dmg);   // estudo: taxa de dano por classe do IGCN (RF 25%, 14/11)
+
         if (dmg > 0)
         {
             // To-do: Ice arrow magic effect duration is reduced by 1s for every successful hit (dmg >0)
@@ -306,8 +308,22 @@ public static class AttackableExtensions
             }
         }
 
+        if (DanoLog && attackerPlayer is not null && attacker is Player)
+        {
+            // estudo: testes/dano_classes.sh (MU_DANO_LOG=1 no servidor) mostra de onde sai o dano de cada classe
+            var a = attacker.Attributes;
+            Console.WriteLine($"DANO {attackerPlayer.SelectedCharacter?.Name} skill={skill?.Skill?.Number ?? 0} base={baseMinDamage}-{baseMaxDamage} tipo={damageType} "
+                + $"physInc={a[Stats.PhysicalBaseDmgIncrease]:0.###} minPhys={a[Stats.MinimumPhysBaseDmg]:0} maxPhys={a[Stats.MaximumPhysBaseDmg]:0} "
+                + $"arma={a[Stats.MaximumPhysBaseDmgByWeapon]:0} skillMult={a[Stats.SkillMultiplier]:0.###} vitMult={a[Stats.VitalitySkillMultiplier]:0.###} "
+                + $"atkInc={a[Stats.AttackDamageIncrease]:0.###} excBonus={a[Stats.ExcellentDamageBonus]:0} critBonus={a[Stats.CriticalDamageBonus]:0} "
+                + $"final={a[Stats.FinalDamageBonus]:0} greater={a[Stats.GreaterDamageBonus]:0} duplo={a[Stats.DoubleDamageChance]:0.###} "
+                + $"def={defense} attr={attributes} dano={dmg}");
+        }
+
         return defender.GetHitInfo((uint)dmg, attributes, attacker, (uint)manaToll, skill);
     }
+
+    private static readonly bool DanoLog = Environment.GetEnvironmentVariable("MU_DANO_LOG") == "1";
 
     /// <summary>
     /// Gets the hit information, calculates which part of the damage damages the shield and which the health.
