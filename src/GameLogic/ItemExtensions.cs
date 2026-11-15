@@ -167,6 +167,7 @@ public static class ItemExtensions
                 && rightHandItemDefinition is not null
                 && !rightHandItemDefinition.IsAmmunition)
                || (toSlot == InventoryConstants.RightHandSlot
+                   && !itemDefinition.IsAmmunition // estudo (14/11): a aljava (4,30, 0 ou 1) cabe do lado da crossbow
                    && IsOneHandedOrShield(itemDefinition)
                    && inventory.GetItem(InventoryConstants.LeftHandSlot)?.Definition?.Width >= 2);
     }
