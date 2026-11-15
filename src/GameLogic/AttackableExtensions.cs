@@ -530,6 +530,11 @@ public static class AttackableExtensions
                 return;
             }
 
+            if (ChavesEstudo.FlechasIlimitadas)
+            {
+                return; // estudo (14/11): flechas, virotes e aljava nao gastam mais
+            }
+
             attacker.Attributes[Stats.AmmunitionAmount] -= attacker.Attributes[Stats.AmmunitionConsumptionRate];
         }
     }

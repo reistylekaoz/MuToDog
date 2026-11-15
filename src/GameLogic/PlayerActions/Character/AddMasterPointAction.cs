@@ -27,6 +27,14 @@ public class AddMasterPointAction
             return;
         }
 
+        if (!ChavesEstudo.MasterTreeLigada)
+        {
+            // estudo (14/11): master tree desligada por ora; as skills master ja aprendidas seguem valendo
+            player.Logger.LogInformation("Master tree desligada, skillId: {0}, player {1}", skillId, player);
+            await player.ShowBlueMessageAsync("Master tree desativada por enquanto.").ConfigureAwait(false);
+            return;
+        }
+
         if (player.SelectedCharacter.MasterLevelUpPoints < 1)
         {
             player.Logger.LogWarning("No free master level up point, player {0}", player);
