@@ -93,10 +93,11 @@ namespace
     constexpr int PLAYER_ZOOM_LEVEL_COUNT   = static_cast<int>(std::size(PLAYER_ZOOM_LADDER));
 
     // MuToDog: o arco do zoom (DefaultCamera.h). Longe = a câmera padrão do MU (1300 de recuo, 1150 de altura, 41,5
-    // graus); perto = 26% do raio, 15 graus e a mira no peito do herói, como o Godot (26 m e 49 graus até 5 m e 12).
+    // graus); perto = 36% do raio, 15 graus e a mira no peito do herói, como o Godot (26 m e 49 graus até 5 m e 12).
+    // 30/11, o Murilo: "coloca a camera um pouco mais distante no final da paralaxe": o perto foi de 26% (4,5 m) pra 36%.
     constexpr float ZOOM_FAR_HORIZONTAL = 1300.f;
     constexpr float ZOOM_FAR_HEIGHT = 1150.f;
-    constexpr float ZOOM_NEAR_RADIUS_FACTOR = 0.26f;
+    constexpr float ZOOM_NEAR_RADIUS_FACTOR = 0.36f;
     // 27/11, o Murilo: "coloque no scroll pra ficar distante igual do mu dog". O longe do Godot com o visual dream é
     // 26 m contra os 20 do MU (VisualDream.LONGE): o arco começa 1,3x mais longe, na mesma inclinação.
     constexpr float ZOOM_OUT_FACTOR = 1.3f;
