@@ -102,7 +102,10 @@ public class TalkNpcAction
                 player.Account!.Vault ??= player.PersistenceContext.CreateNew<ItemStorage>();
                 var warehouseSize = player.Account.IsVaultExtended ? InventoryConstants.WarehouseSize * 2 : InventoryConstants.WarehouseSize;
                 player.Vault = new Storage(warehouseSize, player.Account.Vault);
+                // 16/11: entrega da fila da Dungeon antes de mostrar o bau, pro cliente ja ver o item
+                await MUnique.OpenMU.GameLogic.MiniGames.DungeonEtapasContext.EntregarPendentesAsync(player).ConfigureAwait(false);
                 await player.InvokeViewPlugInAsync<IShowVaultPlugIn>(p => p.ShowVaultAsync()).ConfigureAwait(false);
+                await ItemPersonal.PacoteAsync(player).ConfigureAwait(false);
                 break;
             case NpcWindow.GuildMaster:
                 if (await this.IsPlayedAllowedToCreateGuildAsync(player).ConfigureAwait(false))

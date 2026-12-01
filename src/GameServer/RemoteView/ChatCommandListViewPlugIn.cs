@@ -20,7 +20,8 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.ChatCommandListViewPlugIn_Name), Description = nameof(PlugInResources.ChatCommandListViewPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("6E9E4C1E-9C2A-4C7E-9F5B-0B0A2E2E51D7")]
-[MinimumClient(106, 3, ClientLanguage.Invariant)]
+// estudo (rodada 25): o cliente S6 daqui tambem tem a janela de comandos (tecla J)
+[MinimumClient(6, 0, ClientLanguage.Invariant)]
 public class ChatCommandListViewPlugIn : IChatCommandListViewPlugIn
 {
     private readonly RemotePlayer _player;

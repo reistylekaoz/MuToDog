@@ -49,7 +49,7 @@ internal class ServerInfoRequestHandler : IPacketHandler<Client>
         bool.TryParse(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), out var isRunningOnDocker);
 
         // Only if we can't use the cached data.
-        if (isGameServerOnSameMachineAsConnectServer
+        if (localIpEndPoint is not null && isGameServerOnSameMachineAsConnectServer
             && !isRunningOnDocker
             && isClientConnectedOnNonRegisteredAddress)
         {

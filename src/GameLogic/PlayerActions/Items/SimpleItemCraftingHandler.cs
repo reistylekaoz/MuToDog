@@ -199,6 +199,11 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.ItemOption = optionDefinition.PossibleOptions
                     .Except(resultItem.ItemOptions.Select(io => io.ItemOption)).SelectRandom();
+                if (ExcellentTiers.HasTier(link.ItemOption))
+                {
+                    link.Level = ExcellentTiers.RollTier(Rand.GetRandomizer());
+                }
+
                 resultItem.ItemOptions.Add(link);
                 if (resultItem.Definition.Skill != null)
                 {
@@ -206,6 +211,8 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
                     resultItem.HasSkill = true;
                 }
             }
+
+            ExcellentBonus.Roll(resultItem, Rand.GetRandomizer());
         }
     }
 

@@ -48,4 +48,9 @@ public enum MiniGameType
     /// The imperial guardian event (fortress of the imperial guardian).
     /// </summary>
     ImperialGuardian,
+
+    /// <summary>
+    /// Estudo (15/11/2026): a Dungeon das 3 etapas no Deep Dungeon (DungeonEtapasContext).
+    /// </summary>
+    DungeonEtapas,
 }

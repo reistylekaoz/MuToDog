@@ -52,7 +52,7 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
             yield break;
         }
 
-        if (item.ItemSlot < InventoryConstants.FirstEquippableItemSlotIndex || item.ItemSlot > InventoryConstants.LastEquippableItemSlotIndex)
+        if (!InventoryConstants.IsEquippedSlot(item.ItemSlot))
         {
             yield break;
         }
@@ -90,6 +90,26 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
         }
 
         foreach (var powerUp in this.GetPowerUpsOfItemOptions(item, attributeHolder))
+        {
+            yield return powerUp;
+        }
+
+        foreach (var powerUp in ItemLevelBonus.GetPowerUps(item, attributeHolder))
+        {
+            yield return powerUp;
+        }
+
+        foreach (var powerUp in GearScore.GetPowerUps(item, attributeHolder))
+        {
+            yield return powerUp;
+        }
+
+        foreach (var powerUp in ExcellentBonus.GetPowerUps(item, attributeHolder))
+        {
+            yield return powerUp;
+        }
+
+        foreach (var powerUp in Spirit.GetPowerUps(item, attributeHolder))   // estudo: rodada 29, Dragon Spirit
         {
             yield return powerUp;
         }
@@ -260,6 +280,17 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
                 && option.PowerUpDefinition?.TargetAttribute == Stats.WizardryBaseDmg)
             {
                 // For a RH-wielded staff (MG), its wizardry item option doesn't count (but the others do!)
+                continue;
+            }
+
+            // excelentes e opcoes de asa: o valor sai do tier da linha (ExcellentTiers)
+            if (ExcellentTiers.CreatePowerUps(optionLink, item, attributeHolder) is { } tiered)
+            {
+                foreach (var wrapper in tiered)
+                {
+                    yield return wrapper;
+                }
+
                 continue;
             }
 

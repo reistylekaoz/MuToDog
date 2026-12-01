@@ -114,6 +114,49 @@ public class ItemSerializer : IItemSerializer
         target[6] = (byte)(GetHarmonyByte(item) | GetSocketBonusByte(item));
         SetSocketBytes(target.Slice(7, MaximumSockets), item);
 
+        // Tiers dos excelentes e das opcoes de asa (ExcellentTiers): item sem socket leva 3 bits por linha
+        // (numero 1..6 da opcao, bits 3*(n-1)) nos bytes 8..10, big endian; 7 = sem linha. O cliente Godot le.
+        if (item.SocketCount == 0 && item.Definition.MaximumSockets == 0)
+        {
+            var bits = 0xFFFFFF;
+            foreach (var link in item.ItemOptions)
+            {
+                if (ExcellentTiers.HasTier(link.ItemOption) && link.ItemOption!.Number is >= 1 and <= 6)
+                {
+                    var shift = 3 * (link.ItemOption.Number - 1);
+                    bits = (bits & ~(7 << shift)) | (ExcellentTiers.TierOf(link) << shift);
+                }
+            }
+
+            target[8] = (byte)(bits >> 16);
+            target[9] = (byte)(bits >> 8);
+            target[10] = (byte)bits;
+        }
+
+        // Tier do item excelente da Box of Kundun (bits 0..3 do PetExperience): item sem socket leva 0xE0 | tier no
+        // ultimo byte (o cliente Godot le). Com a semente do ExcellentBonus: os 6 bits de cima dos bytes 8..10 e o
+        // ultimo byte levam v = tier da caixa * 2048 + semente (bits de cima = v >> 8, nunca 0x3F; ultimo byte = v & 0xFF).
+        if (item.SocketCount == 0 && item.Definition.MaximumSockets == 0 && item.Definition.PetExperienceFormula is null)
+        {
+            var kundun = item.PetExperience & 0xF;
+            if (ExcellentBonus.SeedOf(item) is { } seed)
+            {
+                var v = (Math.Min(kundun, 5) << 11) | seed;
+                target[8] = (byte)((target[8] & 0x03) | ((v >> 8) << 2));
+                target[7 + MaximumSockets - 1] = (byte)v;
+            }
+            else if (kundun is >= 1 and <= 15)
+            {
+                target[7 + MaximumSockets - 1] = (byte)(0xE0 | kundun);
+            }
+        }
+
+        // estudo: rodada 29, o nivel do Dragon Spirit (0 a 27, no PetExperience) vai no ultimo byte como 0xC0 | nivel
+        if (Spirit.E(item))
+        {
+            target[7 + MaximumSockets - 1] = (byte)(0xC0 | Spirit.Nivel(item));
+        }
+
         return this.NeededSpace;
     }
 

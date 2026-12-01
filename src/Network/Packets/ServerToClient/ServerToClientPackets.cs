@@ -10686,6 +10686,11 @@ public readonly struct NpcWindowResponse
             CastleSeniorNPC = 12,
 
         /// <summary>
+        /// The castle siege guardsman window, the client asks the status (C1 B2 00).
+        /// </summary>
+            CastleGuardsmanNPC = 13,
+
+        /// <summary>
         /// The elphis refinery window.
         /// </summary>
             ElphisRefinery = 17,

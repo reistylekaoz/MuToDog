@@ -32,13 +32,20 @@ internal sealed class CastleSiegeTaxChangeHandlerPlugIn : ISubPacketHandlerPlugI
     /// <inheritdoc />
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
-        if (packet.Length < CastleSiegeTaxChangeRequest.Length
-            || player.OpenedNpc?.Definition.Number != SeniorNumber)
+        if (packet.Length < CastleSiegeTaxChangeRequest.Length)
         {
             return;
         }
 
         var request = new CastleSiegeTaxChangeRequest(packet);
+
+        // estudo (rodada 25): o preco da Land of Trials (tipo 3) o mestre muda pelo Gatekeeper (CUIGateKeeper::SendEnteranceFee)
+        var npc = player.OpenedNpc?.Definition.Number;
+        if (npc != SeniorNumber
+            && !(npc == GameLogic.CastleSiege.CastleSiegeGatekeeperTalkPlugIn.GatekeeperNumber && (byte)request.TaxType == (byte)TaxType.HuntZone))
+        {
+            return;
+        }
         _ = await this._action.ChangeAsync(
                 player,
                 CastleSiegeHandlerContext.Get(player),

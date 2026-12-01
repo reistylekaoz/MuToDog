@@ -142,6 +142,7 @@ public class ItemChatCommandPlugIn : ChatCommandPlugInBase<ItemChatCommandArgs>
 
             // every excellent item has skill (if is in item definition)
             item.HasSkill = appliedOptions > 0 && item.Definition.Skill != null;
+            ExcellentBonus.Roll(item, Rand.GetRandomizer());
         }
     }
 

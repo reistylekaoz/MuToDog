@@ -8,6 +8,8 @@ using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.CastleSiege;
+using MUnique.OpenMU.GameLogic.Views.NPC;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -40,6 +42,11 @@ public sealed class CastleSiegeGuardsmanTalkPlugIn : NpcTalkPlugInBase
 
         eventArgs.HasBeenHandled = true;
         eventArgs.LeavesDialogOpen = true;
+
+        // estudo (rodada 21): o Guardsman do S6 abre a janela 0x0D; o cliente pede o estado (C1 B2 00)
+        await player.InvokeViewPlugInAsync<IOpenNpcWindowPlugIn>(view => view.OpenNpcWindowAsync(NpcWindow.CastleGuardsmanNPC)).ConfigureAwait(false);
+        return;
+#pragma warning disable CS0162
         var isOwnerMaster = await this._taxProvider.IsOwnerGuildMasterAsync(player, context).ConfigureAwait(false);
         var isExempt = isOwnerMaster
                        || await this._taxProvider.IsExemptAsync(player, context).ConfigureAwait(false);
@@ -63,5 +70,6 @@ public sealed class CastleSiegeGuardsmanTalkPlugIn : NpcTalkPlugInBase
                     CastleSiegeTaxProvider.MaximumHuntTax,
                     CastleSiegeTaxProvider.HuntTaxStep))
             .ConfigureAwait(false);
+#pragma warning restore CS0162
     }
 }

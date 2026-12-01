@@ -32,8 +32,10 @@ internal sealed class CastleSiegeHuntZoneToggleHandlerPlugIn : ISubPacketHandler
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
         if (packet.Length < CastleSiegeHuntingZoneEntranceSetting.Length
-            || player.OpenedNpc?.Definition.Number != SeniorNumber)
+            || (player.OpenedNpc?.Definition.Number != SeniorNumber
+                && player.OpenedNpc?.Definition.Number != GameLogic.CastleSiege.CastleSiegeGatekeeperTalkPlugIn.GatekeeperNumber))
         {
+            // estudo (rodada 25): o mestre tambem abre a entrada pelo Gatekeeper (CUIGateKeeper::SendPublicSetting)
             return;
         }
 

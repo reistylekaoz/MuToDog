@@ -293,7 +293,12 @@ internal sealed class Program : IDisposable
         _ = OpenMU.GameServer.ClientVersionResolver.DefaultVersion;
 
         var addAdminPanel = this.IsAdminPanelEnabled(args);
-        await new ConfigFileDatabaseConnectionStringProvider().InitializeAsync(default).ConfigureAwait(false);
+        var conexoes = new ConfigFileDatabaseConnectionStringProvider();
+        await conexoes.InitializeAsync(default).ConfigureAwait(false);
+
+        // estudo: o bau de joias (GameLogic/BancoJoias) fala direto com o banco
+        System.Data.Common.DbProviderFactories.RegisterFactory("Npgsql", Npgsql.NpgsqlFactory.Instance);
+        GameLogic.BancoJoias.Conexao = conexoes.GetConnectionSetting(typeof(Persistence.EntityFramework.EntityDataContext))?.ConnectionString;
 
         var builder = WebApplication.CreateBuilder(args);
 

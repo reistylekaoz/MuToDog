@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic.PlayerActions.Items;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.Pathfinding;
@@ -45,6 +46,14 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
 
         if (item is not null)
         {
+            // o item excelente guarda o tier no PetExperience, que fica sem uso em item que nao e pet
+            if (TierDaCaixa(sourceItem) is { } tier
+                && item.Definition?.PetExperienceFormula is null
+                && item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.Excellent))
+            {
+                item.PetExperience = (item.PetExperience & ~0xF) | tier; // os bits de cima sao a semente do ExcellentBonus
+            }
+
             var droppedItem = new DroppedItem(item, player.Position, player.CurrentMap!, player);
             await player.CurrentMap!.AddAsync(droppedItem).ConfigureAwait(false);
         }
@@ -53,6 +62,32 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
         {
             await this.ShowDropEffectAsync(player, dropEffect).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Tier do excelente que sai da caixa: Box of Kundun +1..+5 (14,11 nivel 8 a 12) e Box of Weapon +1..+5 (14,154 nivel 8 a 12)
+    /// valem o +N; a Box of Necklace (14,155) e unica e sorteia 1 a 5 (35, 30, 20, 10 e 5 %).
+    /// </summary>
+    internal static int? TierDaCaixa(Item caixa)
+    {
+        var d = caixa.Definition!;
+        if (d.Group != 14)
+        {
+            return null;
+        }
+
+        if (d.Number is 11 or 154 && caixa.Level is >= 8 and <= 12)
+        {
+            return caixa.Level - 7;
+        }
+
+        if (d.Number == 155)
+        {
+            var r = Random.Shared.Next(100);
+            return r < 35 ? 1 : r < 65 ? 2 : r < 85 ? 3 : r < 95 ? 4 : 5;
+        }
+
+        return null;
     }
 
     private async ValueTask ShowDropEffectAsync(Player player, ItemDropEffect dropEffect)

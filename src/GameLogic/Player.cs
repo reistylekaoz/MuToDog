@@ -738,6 +738,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             this._selectedCharacter = character;
             await this.OnPlayerEnteredWorldAsync().ConfigureAwait(false);
             await this.PlayerEnteredWorld.SafeInvokeAsync(this).ConfigureAwait(false);
+            await TimedEffectStore.RestoreAsync(this).ConfigureAwait(false);
 
             this._appearanceData.RaiseAppearanceChanged();
         }
@@ -2177,6 +2178,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         {
             await this.DecreasePetDurabilityAsync(pet, damage).ConfigureAwait(false);
         }
+
+        // the companion pet (angel, imp, ...) has its own slot since the mount got separated from it.
+        if (this.Inventory?.GetItem(InventoryConstants.CompanionPetSlot) is { Durability: > 0.0 } companion)
+        {
+            await this.DecreasePetDurabilityAsync(companion, damage).ConfigureAwait(false);
+        }
     }
 
     private async ValueTask DecreaseDefenseItemDurabilityAsync(Item targetItem, float damage)
@@ -2273,6 +2280,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             _ => 1,
         };
 
+        if (Spirit.E(pet))
+        {
+            damageFactor /= Spirit.Desgaste();   // estudo: rodada 29, o Dragon Spirit gasta devagar
+        }
+
         double decrement;
         double damagePerOnePetDurability = this.GameContext.Configuration.DamagePerOnePetDurability;
         if (identifier == ItemConstants.DarkHorse)
@@ -2291,6 +2303,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         await this.DecreaseItemDurabilityAsync(pet, decrement).ConfigureAwait(false);
+
+        if (pet.Durability == 0.0 && Spirit.E(pet))
+        {
+            return;   // estudo: rodada 29, o Dragon Spirit fica em 0 (sem bonus) ate o conserto
+        }
 
         if (pet.Durability == 0.0)
         {

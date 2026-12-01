@@ -188,7 +188,8 @@ public class ResetCharacterAction
 
         if (configuration.ReplacePointsPerReset)
         {
-            this._player.SelectedCharacter!.LevelUpPoints = resetProgression.TotalPointsAfterReset;
+            this._player.SelectedCharacter!.LevelUpPoints = resetProgression.TotalPointsAfterReset
+                + GrandResetAction.BonusPoints(this._player, configuration);
         }
         else
         {

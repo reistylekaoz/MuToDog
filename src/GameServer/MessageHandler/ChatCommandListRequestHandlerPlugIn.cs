@@ -18,7 +18,8 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.ChatCommandListRequestHandlerPlugIn_Name), Description = nameof(PlugInResources.ChatCommandListRequestHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("B1E3C0F5-5D6A-4E52-9A73-8C0F1D2B4A66")]
-[MinimumClient(106, 3, ClientLanguage.Invariant)]
+// estudo (rodada 25): o cliente S6 daqui tambem tem a janela de comandos (tecla J)
+[MinimumClient(6, 0, ClientLanguage.Invariant)]
 [BelongsToGroup(ChatCommandGroupHandlerPlugIn.GroupKey)]
 internal class ChatCommandListRequestHandlerPlugIn : ISubPacketHandlerPlugIn
 {

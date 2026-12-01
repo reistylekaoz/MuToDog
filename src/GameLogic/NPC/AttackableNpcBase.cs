@@ -46,7 +46,16 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         this._plugInManager = plugInManager;
         this.MagicEffectList = new MagicEffectsList(this);
         this.Attributes = new MonsterAttributeHolder(this);
+        if (DisputaDano.Bosses.Contains(stats.Number))
+        {
+            this.Disputa = new DisputaDano(this);
+        }
     }
+
+    /// <summary>
+    /// Gets a disputa de dano (estudo, 06/11/2026): so nos bosses da casa, o resto e null.
+    /// </summary>
+    public DisputaDano? Disputa { get; }
 
     /// <summary>
     /// Occurs when this instance died.
@@ -202,6 +211,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             }
 
             this._registrations.Clear();
+            this.Disputa?.Dispose();
         }
 
         base.Dispose(managed);
@@ -236,6 +246,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         var killed = this.TryHit(hitInfo.TotalDamage, attacker);
 
         var player = this.GetHitNotificationTarget(attacker);
+        if (player is not null && this.Disputa is { } disputa)
+        {
+            disputa.Registrar(player, hitInfo.TotalDamage);
+        }
+
         if (player is not null)
         {
             if (isFinalStreakHit.HasValue)
@@ -371,8 +386,15 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
                     selectedCharacter.StateRemainingSeconds -= (int)this.Attributes[Stats.Level];
                 }
 
-                _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
+                // disputa de dano: o drop e de quem tem mais dano acumulado, nao de quem deu o ultimo golpe
+                var dono = this.Disputa?.Lider is { SelectedCharacter: not null } lider ? lider : player;
+                _ = this.DropItemDelayedAsync(dono, experienceShares); // don't wait for completion.
             }
+        }
+
+        if (this.Disputa is { } disputa)
+        {
+            await disputa.EncerrarAsync(this.Disputa.Lider ?? player).ConfigureAwait(false);
         }
     }
 
@@ -406,11 +428,26 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         }
     }
 
+    /// <summary>
+    /// O boneco de treino de Lorencia (monstro 924).
+    /// </summary>
+    public const short BonecoDeTreino = 924;
+
     private bool TryHit(uint damage, IAttacker attacker)
     {
         if (damage > 0)
         {
             this.RegisterHit(attacker);
+        }
+
+        if (this.Definition.Number == BonecoDeTreino)
+        {
+            // 16/11: boneco de treino de Lorencia (ferramentas/dummy_openmu.py) nunca morre (sem exp, zen e drop):
+            // abaixo da metade a vida volta cheia
+            var maximo = (int)this.Attributes[Stats.MaximumHealth];
+            var resta = (long)this.Health - damage;
+            this.Health = resta < maximo / 2 ? maximo : (int)resta;
+            return false;
         }
 
         if (damage >= this.Health)
@@ -496,7 +533,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
                 dropCoordinates = this.CurrentMap.Terrain.GetRandomCoordinate(this.Position, MaximumDropDistance);
             }
 
-            var owners = killer.Party?.PartyList.AsEnumerable() ?? killer.GetAsEnumerable();
+            var owners = this.Disputa is null ? killer.Party?.PartyList.AsEnumerable() ?? killer.GetAsEnumerable() : killer.GetAsEnumerable();
             var droppedItem = new DroppedItem(item, dropCoordinates, this.CurrentMap, null, owners);
             await this.CurrentMap.AddAsync(droppedItem).ConfigureAwait(false);
             await killer.GameContext.PlugInManager.NotifyPlugInsAsync<IMonsterItemDroppedPlugIn>(

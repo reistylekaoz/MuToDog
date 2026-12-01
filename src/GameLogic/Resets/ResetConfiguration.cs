@@ -106,6 +106,26 @@ public class ResetConfiguration
     public bool LogOut { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets the maximum amount of grand resets. 0 turns the grand reset off.
+    /// </summary>
+    public int GrandResetLimit { get; set; }
+
+    /// <summary>
+    /// Gets or sets the resets a character needs for a grand reset (the grand reset sets them back to 0).
+    /// </summary>
+    public int ResetsForGrandReset { get; set; } = 50;
+
+    /// <summary>
+    /// Gets or sets the zen of a grand reset, multiplied with the number of the next grand reset.
+    /// </summary>
+    public int GrandResetMoney { get; set; } = 100_000_000;
+
+    /// <summary>
+    /// Gets or sets the points each grand reset keeps for good: they are added to the points of every reset after it.
+    /// </summary>
+    public int PointsPerGrandReset { get; set; } = 3000;
+
+    /// <summary>
     /// Tier definition for the points which are granted when resetting.
     /// </summary>
     public class ResetPointTier

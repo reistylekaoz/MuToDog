@@ -46,6 +46,7 @@ public static class MasterSkillExtensions
                 { 358, 87 },
                 { 359, 88 },
                 { 362, 92 },
+                { 370, 94 }, // dano duplo do IGCN (rank 6)
                 { 378, 41 },
                 { 379, 42 },
                 { 380, 43 },
@@ -116,6 +117,7 @@ public static class MasterSkillExtensions
                 { 360, 89 },
                 { 361, 90 },
                 { 362, 92 },
+                { 370, 94 }, // dano duplo do IGCN (rank 6)
             }
         },
         {
@@ -143,6 +145,7 @@ public static class MasterSkillExtensions
                 { 358, 87 },
                 { 359, 88 },
                 { 362, 92 },
+                { 370, 94 }, // dano duplo do IGCN (rank 6)
                 { 413, 41 },
                 { 414, 43 },
                 { 415, 44 },
@@ -195,6 +198,7 @@ public static class MasterSkillExtensions
                 { 359, 88 },
                 { 361, 90 },
                 { 362, 92 },
+                { 370, 94 }, // dano duplo do IGCN (rank 6)
                 { 397, 79 },
                 { 398, 80 },
                 { 400, 83 },
@@ -240,6 +244,7 @@ public static class MasterSkillExtensions
                 { 359, 88 },
                 { 361, 91 },
                 { 362, 92 },
+                { 370, 94 }, // dano duplo do IGCN (rank 6)
                 { 508, 41 },
                 { 509, 42 },
                 { 510, 43 },
@@ -288,6 +293,7 @@ public static class MasterSkillExtensions
                 { 358, 87 },
                 { 359, 88 },
                 { 362, 92 },
+                { 370, 94 }, // dano duplo do IGCN (rank 6)
                 { 448, 41 },
                 { 449, 42 },
                 { 450, 43 },
@@ -348,6 +354,7 @@ public static class MasterSkillExtensions
                 { 606, 88 },
                 { 607, 90 },
                 { 608, 92 },
+                { 614, 94 }, // dano duplo do IGCN (rank 6)
             }
         },
     };

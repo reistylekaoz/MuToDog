@@ -170,7 +170,7 @@ public class CastleSiegeContext : IEventStateProvider
     /// <summary>
     /// Gets the configured weekly schedule.
     /// </summary>
-    internal CastleSiegeSchedule Schedule { get; }
+    public CastleSiegeSchedule Schedule { get; }
 
     /// <summary>
     /// Gets the lock which prevents overlapping timer executions for this context.

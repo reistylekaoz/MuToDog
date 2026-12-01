@@ -3924,6 +3924,11 @@
               <Value>12</Value>
             </EnumValue>
             <EnumValue>
+              <Name>CastleGuardsmanNPC</Name>
+              <Description>The castle siege guardsman window, the client asks the status (C1 B2 00).</Description>
+              <Value>13</Value>
+            </EnumValue>
+            <EnumValue>
               <Name>ElphisRefinery</Name>
               <Description>The elphis refinery window.</Description>
               <Value>17</Value>

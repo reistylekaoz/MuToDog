@@ -46,6 +46,12 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
     /// </summary>
     protected virtual ushort? AnnouncedMonsterId => null;
 
+    /// <summary>
+    /// Gets a value indicating whether the start/end broadcast names every map that got monsters this run,
+    /// in the order of the configured mobs (the first one is also the map of the map-event UI).
+    /// </summary>
+    protected virtual bool AnnounceAllMaps => false;
+
     /// <inheritdoc />
     public virtual async ValueTask ObjectAddedToMapAsync(GameMap map, ILocateable addedObject)
     {
@@ -140,6 +146,7 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
             if (gameContext.Configuration.Monsters.FirstOrDefault(m => m.Number == spawn.MonsterId) is { } monsterDefinition)
             {
                 await this.CreateMonstersAsync(gameContext, logger, gameMap, monsterDefinition, spawn.Count, spawn.AnnounceDeath, spawn.X, spawn.Y).ConfigureAwait(false);
+                logger.LogInformation("Invasao: {Quantos} x {Monstro} em {Mapa}", spawn.Count, monsterDefinition.Designation.ToString()?.Split('|')[0], gameMap.Definition.Name.ToString()?.Split('|')[0]);
             }
             else
             {
@@ -422,9 +429,12 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
             }
             else
             {
-                var randomMapId = mob.MapIds.Count == 1
-                    ? mob.MapIds[0]
-                    : mob.MapIds[Rand.NextInt(0, mob.MapIds.Count)];
+                // um mapa por tipo de monstro: sorteia entre os que nenhum outro tipo pegou nesta rodada (se todos ja foram, entre todos)
+                var livres = mob.MapIds.Where(m => !state.SelectedMaps.Values.Contains(m)).ToList();
+                var opcoes = livres.Count > 0 ? livres : mob.MapIds;
+                var randomMapId = opcoes.Count == 1
+                    ? opcoes[0]
+                    : opcoes[Rand.NextInt(0, opcoes.Count)];
 
                 state.RegisterMap(randomMapId, mob.MonsterId);
             }
@@ -444,6 +454,14 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
     {
         if (state.MapIds.Count == 0)
         {
+            return;
+        }
+
+        if (this.AnnounceAllMaps)
+        {
+            state.SetAnnouncedMaps(this.Configuration!.Mobs
+                .Select(m => state.SelectedMaps.TryGetValue(m.MonsterId, out var id) ? (ushort?)id : null)
+                .OfType<ushort>().Distinct().ToList());
             return;
         }
 

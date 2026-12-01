@@ -295,6 +295,23 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     {
         base.OnLastObserverRemoved();
         this._intelligence.Pause();
+
+        // boss com disputa de dano longe do ponto e ninguem olhando: aparece no ponto (parado ele nao anda)
+        if (this.Disputa is not null && this.IsAlive
+            && this.Position.EuclideanDistanceTo(DisputaDano.Casa(this)) > DisputaDano.PertoDeCasa)
+        {
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await this.MoveAsync(DisputaDano.Casa(this)).ConfigureAwait(false);
+                }
+                catch
+                {
+                    // mapa fechando: nasce no ponto de qualquer jeito
+                }
+            });
+        }
     }
 
     /// <inheritdoc/>

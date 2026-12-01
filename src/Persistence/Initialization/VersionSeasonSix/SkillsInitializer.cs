@@ -449,6 +449,10 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.CreateSkill(SkillNumber.IncreaseMinimumAttackPower, LocalizedString.FromResource(() => SkillNames.IncreaseMinimumAttackPower), CharacterClasses.FistMaster, damage: 22, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.RecoverManaMonsterKills, LocalizedString.FromResource(() => SkillNames.RecoverManaMonsterKills), CharacterClasses.FistMaster, damage: 6, skillType: SkillType.PassiveBoost);
 
+        // Dano duplo do IGCN (a master definition fica no fim de InitializeMasterSkillData)
+        this.CreateSkill(SkillNumber.Incdoubledamagerate, "Increases double damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+        this.CreateSkill(SkillNumber.IncreaseDoubleDamageChance, "Increase Double Damage Chance", CharacterClasses.FistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+
         this.InitializeEffects();
         this.MapSkillsToEffects();
         this.InitializeMasterSkillData();
@@ -475,7 +479,6 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.CreateSkill(SkillNumber.RestoresallMana, "Restores all Mana", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.RestoresallHp, "Restores all HP", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.Incexcdamagerate, "Inc exc damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
-        this.CreateSkill(SkillNumber.Incdoubledamagerate, "Inc double damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.IncchanceofignoreDef, "Inc chance of ignore Def", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.RestoresallSd, "Restores all SD", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.Inctripledamagerate, "Inc triple damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
@@ -571,7 +574,6 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.CreateSkill(SkillNumber.RecoverManaFully, "Recover Mana Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.RecoversHpFully, "Recovers HP Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.IncreaseExcDamageChance, "Increase Exc Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
-        this.CreateSkill(SkillNumber.IncreaseDoubleDamageChance, "Increase Double Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.IncreaseIgnoreDefChance, "Increase Ignore Def Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.RecoversSdFully, "Recovers SD Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
         this.CreateSkill(SkillNumber.IncreaseTripleDamageChance, "Increase Triple Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
@@ -970,6 +972,11 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.AddPassiveMasterSkillDefinition(SkillNumber.RecoverHPfromMonsterKills, Stats.HealthAfterMonsterKillMultiplier, AggregateType.AddFinal, Formula4319, 4, 3);
         this.AddPassiveMasterSkillDefinition(SkillNumber.IncreaseMinimumAttackPower, Stats.MinimumPhysBaseDmg, AggregateType.AddRaw, Formula502, 5, 3);
         this.AddPassiveMasterSkillDefinition(SkillNumber.RecoverManaMonsterKills, Stats.ManaAfterMonsterKillMultiplier, AggregateType.AddFinal, Formula4319, 5, 3, SkillNumber.RecoverHPfromMonsterKills);
+
+        // Dano duplo do IGCN (IGC_MasterSkillTree.dat, 3a caixa): 370 pra todos os masters menos o Fist Master, 614 pro Fist Master.
+        // O S6 para no rank 5, entao ela fica no rank 6 da Right Root. Valor: Formula120 (1,2% no ponto 1 ate 9% no 20).
+        this.AddPassiveMasterSkillDefinition(SkillNumber.Incdoubledamagerate, Stats.DoubleDamageChance, AggregateType.AddRaw, Formula120Value, Formula120, 6, 3);
+        this.AddPassiveMasterSkillDefinition(SkillNumber.IncreaseDoubleDamageChance, Stats.DoubleDamageChance, AggregateType.AddRaw, Formula120Value, Formula120, 6, 3);
     }
 
     private void AddPassiveMasterSkillDefinition(SkillNumber skillNumber, AttributeDefinition targetAttribute, AggregateType aggregateType, string valueFormula, string displayValueFormula, byte rank, byte root, SkillNumber requiredSkill1 = SkillNumber.Undefined, SkillNumber requiredSkill2 = SkillNumber.Undefined, byte maximumLevel = 20)

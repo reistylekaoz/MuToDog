@@ -147,6 +147,53 @@ public class AppearanceSerializer : IAppearanceSerializer
         this.AddWing(target, itemArray[InventoryConstants.WingsSlot]);
 
         this.AddPet(target, itemArray[InventoryConstants.PetSlot]);
+        this.AddCompanionPet(target, appearanceData.EquippedItems.FirstOrDefault(item => item.ItemSlot == InventoryConstants.CompanionPetSlot));
+    }
+
+    /// <summary>
+    /// Adds the companion pet of the own slot (239) on top of the mount of the pet slot (8), so both are visible.
+    /// Angel and imp use the low 2 bits of byte 5, like before. If the mount is an Uniria (which used the same bits with value 2),
+    /// it moves to bit 1 of byte 17. The cash shop pets use the high 3 bits of byte 16, which the Fenrir doesn't touch.
+    /// </summary>
+    private void AddCompanionPet(Span<byte> preview, ItemAppearance? pet)
+    {
+        if (pet?.Definition is null)
+        {
+            return;
+        }
+
+        switch ((PetIndex)pet.Definition.Number)
+        {
+            case PetIndex.Angel:
+            case PetIndex.Imp:
+                if ((preview[5] & 0x03) == (byte)PetIndex.Unicorn)
+                {
+                    preview[17] |= 0x02;
+                }
+
+                preview[5] = (byte)((preview[5] & 0xFC) | pet.Definition.Number);
+                return;
+            case PetIndex.Panda:
+                preview[16] = (byte)((preview[16] & 0x1F) | 0xE0);
+                return;
+            case PetIndex.PetUnicorn:
+                preview[16] = (byte)((preview[16] & 0x1F) | 0xA0);
+                return;
+            case PetIndex.Skeleton:
+                preview[16] = (byte)((preview[16] & 0x1F) | 0x60);
+                return;
+            case PetIndex.Rudolph:
+                preview[16] = (byte)((preview[16] & 0x1F) | 0x80);
+                return;
+            case PetIndex.SpiritOfGuardian:
+                preview[16] = (byte)((preview[16] & 0x1F) | 0x40);
+                return;
+            case PetIndex.Demon:
+                preview[16] = (byte)((preview[16] & 0x1F) | 0x20);
+                return;
+            default:
+                return;
+        }
     }
 
     private void SetHand(Span<byte> preview, ItemAppearance? item, int indexIndex, int groupIndex)

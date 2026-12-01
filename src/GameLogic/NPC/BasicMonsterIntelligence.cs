@@ -16,6 +16,7 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
 {
     private Timer? _aiTimer;
     private Monster? _monster;
+    private bool _voltando;
 
     /// <summary>
     /// Finalizes an instance of the <see cref="BasicMonsterIntelligence"/> class.
@@ -166,10 +167,53 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
             return;
         }
 
+        // boss com disputa de dano (a Sephora): sem alvo, volta pro ponto dela em vez de passear
+        if (this.Monster.Disputa is not null
+            && this.Monster.Position.EuclideanDistanceTo(DisputaDano.Casa(this.Monster)) > DisputaDano.PertoDeCasa)
+        {
+            await this.Monster.WalkToAsync(DisputaDano.Casa(this.Monster)).ConfigureAwait(false);
+            return;
+        }
+
         if (await this.IsObservedByAttackerAsync().ConfigureAwait(false))
         {
             await this.Monster.RandomMoveAsync().ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Estudo (06/11/2026, pedido do Murilo: "faz ela voltar pro portao"): o boss com disputa de dano puxado pra mais
+    /// de <see cref="DisputaDano.Coleira"/> tiles do ponto dele larga o alvo e volta andando ate chegar perto do ponto,
+    /// sem atacar no caminho.
+    /// </summary>
+    /// <returns>true enquanto esta voltando (o tick acaba aqui).</returns>
+    private async ValueTask<bool> VoltarProPontoAsync()
+    {
+        var casa = DisputaDano.Casa(this.Monster);
+        var distancia = this.Monster.Position.EuclideanDistanceTo(casa);
+        if (distancia > DisputaDano.Coleira)
+        {
+            this._voltando = true;
+        }
+        else if (distancia <= DisputaDano.PertoDeCasa)
+        {
+            this._voltando = false;
+        }
+
+        if (!this._voltando)
+        {
+            return false;
+        }
+
+        this.CurrentTarget = null;
+        if (!await this.Monster.WalkToAsync(casa).ConfigureAwait(false))
+        {
+            // sem caminho (preso atras de alguma coisa): aparece no ponto
+            await this.Monster.MoveAsync(casa).ConfigureAwait(false);
+            this._voltando = false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -225,6 +269,11 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
         }
 
         if (!await this.CanAttackAsync().ConfigureAwait(false))
+        {
+            return;
+        }
+
+        if (this.Monster.Disputa is not null && await this.VoltarProPontoAsync().ConfigureAwait(false))
         {
             return;
         }

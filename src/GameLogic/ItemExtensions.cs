@@ -285,7 +285,7 @@ public static class ItemExtensions
     /// </returns>
     public static bool DegradesWithDurability(this Item item)
     {
-        return item.ItemSlot != InventoryConstants.PetSlot && !item.IsTrainablePet() && !item.IsTransformationRing();
+        return item.ItemSlot != InventoryConstants.PetSlot && item.ItemSlot != InventoryConstants.CompanionPetSlot && !item.IsTrainablePet() && !item.IsTransformationRing();
     }
 
     /// <summary>
@@ -518,6 +518,11 @@ public static class ItemExtensions
         if (item.Durability == 0)
         {
             return 0;
+        }
+
+        if (Spirit.E(item))
+        {
+            return Spirit.Fator(item);   // estudo: rodada 29, o Dragon Spirit corta o bonus em faixas de 10 %
         }
 
         if (!item.DegradesWithDurability())

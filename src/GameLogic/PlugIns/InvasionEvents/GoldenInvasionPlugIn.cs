@@ -30,5 +30,9 @@ public sealed class GoldenInvasionPlugIn : SimpleInvasionPlugIn
     protected override ushort? AnnouncedMonsterId => InvasionMonsters.GoldenDragon;
 
     /// <inheritdoc />
+    /// <remarks>Cada dourado nasce num mapa (08/11): o aviso diz todos.</remarks>
+    protected override bool AnnounceAllMaps => true;
+
+    /// <inheritdoc />
     protected override IReadOnlyList<ushort>? EventDisplayMapIds => [InvasionMaps.Lorencia, InvasionMaps.Noria, InvasionMaps.Devias];
 }

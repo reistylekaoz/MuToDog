@@ -76,6 +76,7 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
             {
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.ItemOption = wingOption.PossibleOptions.ElementAt(type);
+                link.Level = ExcellentTiers.RollTier(Rand.GetRandomizer()); // tier da linha (ExcellentTiers)
                 resultItem.ItemOptions.Add(link);
             }
         }

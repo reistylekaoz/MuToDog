@@ -77,6 +77,16 @@ public class DeActivateMagicEffectPlugIn : IActivateMagicEffectPlugIn, IDeactiva
                     effectWasSent = true;
                 }
             }
+
+            if (!effectWasSent && TimedEffectStore.IsTimed(effect.Definition))
+            {
+                // Seals, scrolls and the VIP of the cash shop: the client shows the remaining time of the buff.
+                var effectType = effect.Definition.PowerUpDefinitions.Any(p => p.TargetAttribute == Stats.ItemDropRate)
+                    ? EffectItemConsumption.EffectType.DropRate
+                    : EffectItemConsumption.EffectType.ExperienceRate;
+                await this._player.Connection.SendEffectItemConsumptionAsync(EffectItemConsumption.EffectOrigin.CashShopItem, effectType, EffectItemConsumption.EffectAction.Add, (uint)duration.TotalSeconds, (byte)effect.Definition.Number).ConfigureAwait(false);
+                effectWasSent = true;
+            }
         }
 
         if (!effectWasSent)

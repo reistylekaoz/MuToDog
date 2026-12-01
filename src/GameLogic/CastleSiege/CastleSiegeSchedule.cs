@@ -9,7 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 /// <summary>
 /// Provides calculations for the weekly Castle Siege state schedule.
 /// </summary>
-internal sealed class CastleSiegeSchedule
+public sealed class CastleSiegeSchedule
 {
     private static readonly TimeSpan WeekDuration = TimeSpan.FromDays(7);
 

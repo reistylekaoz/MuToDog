@@ -91,6 +91,9 @@ public sealed class MiniGameManager : IMiniGameManager
                 case MiniGameType.ImperialGuardian:
                     miniGameContext = new ImperialGuardianContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
                     break;
+                case MiniGameType.DungeonEtapas:
+                    miniGameContext = new DungeonEtapasContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
+                    break;
                 default:
                     miniGameContext = new MiniGameContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
                     break;
@@ -102,7 +105,12 @@ public sealed class MiniGameManager : IMiniGameManager
         var createdMap = miniGameContext.Map;
 
         // ReSharper disable once InconsistentlySynchronizedField it's desired behavior to initialize the map outside the lock to keep locked timespan short.
-        await this._mapInitializer.InitializeStateAsync(createdMap).ConfigureAwait(false);
+        if (miniGameContext is not DungeonEtapasContext)
+        {
+            // a Dungeon das 3 etapas nasce sem os spots normais do mapa (so as hordas dela)
+            await this._mapInitializer.InitializeStateAsync(createdMap).ConfigureAwait(false);
+        }
+
         this.GameMapCreated?.Invoke(this, createdMap);
         MiniGameCounter.Add(1);
 

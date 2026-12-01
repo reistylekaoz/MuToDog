@@ -175,6 +175,11 @@ public enum NpcWindow
     /// The castle siege lever NPC interaction window.
     /// </summary>
     CastleSiegeLeverNpc,
+
+    /// <summary>
+    /// The castle siege guardsman window (registration of the siege and of the signs).
+    /// </summary>
+    CastleGuardsmanNPC,
 }
 
 /// <summary>

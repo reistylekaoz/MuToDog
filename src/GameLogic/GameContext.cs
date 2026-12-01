@@ -113,10 +113,10 @@ public class GameContext : AsyncDisposable, IGameContext
     public event EventHandler<GameMap>? GameMapRemoved;
 
     /// <inheritdoc />
-    public virtual float ExperienceRate => this.Configuration.ExperienceRate;
+    public virtual float ExperienceRate => this.Configuration.ExperienceRate * EventoXp.Fator;
 
     /// <inheritdoc />
-    public virtual float MasterExperienceRate => this.Configuration.MasterExperienceRate;
+    public virtual float MasterExperienceRate => this.Configuration.MasterExperienceRate * EventoXp.Fator;
 
     /// <inheritdoc />
     public virtual bool PvpEnabled { get; }
@@ -514,7 +514,25 @@ public class GameContext : AsyncDisposable, IGameContext
     private ValueTask PlayerEnteredWorldAsync(Player player)
     {
         this.PlayersByCharacterName.TryAdd(player.SelectedCharacter!.Name, player);
-        return ValueTask.CompletedTask;
+        if (player.CurrentMap?.Definition.Number == MUnique.OpenMU.GameLogic.MiniGames.DungeonEtapasSpawnGatePlugIn.Mapa && player.CurrentMiniGame is null)
+        {
+            // caiu dentro da Dungeon das 3 etapas e a instancia acabou: o Dungeon original fora dela nao e mapa de jogo
+            return this.SairDoDungeonAsync(player);
+        }
+
+        return this.EntrouAsync(player);
+    }
+
+    private async ValueTask SairDoDungeonAsync(Player player)
+    {
+        await player.WarpToSafezoneAsync().ConfigureAwait(false);
+        await this.EntrouAsync(player).ConfigureAwait(false);
+    }
+
+    private async ValueTask EntrouAsync(Player player)
+    {
+        await MUnique.OpenMU.GameLogic.MiniGames.DungeonEtapasContext.EntregarPendentesAsync(player).ConfigureAwait(false);
+        await ItemPersonal.PacoteAsync(player).ConfigureAwait(false);
     }
 
     private ValueTask PlayerLeftWorldAsync(Player player)

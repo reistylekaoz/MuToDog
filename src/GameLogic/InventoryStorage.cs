@@ -19,6 +19,8 @@ public class InventoryStorage : Storage, IInventoryStorage
 
     private readonly Player _player;
 
+    private readonly Storage _earrings;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="InventoryStorage" /> class.
     /// </summary>
@@ -35,9 +37,12 @@ public class InventoryStorage : Storage, IInventoryStorage
         this.EquippedItemsChanged += async eventArgs => await this.UpdateItemsOnChangeAsync(eventArgs.Item, eventArgs.IsEquipped).ConfigureAwait(false);
         this._gameContext = context;
 
+        // the two earring slots (237 and 238) and the companion pet slot (239) are a small storage after the personal store, without a grid.
+        this._earrings = new Storage(3, 3, EarringRightSlot, new ItemStorageAdapter(player.SelectedCharacter.Inventory, EarringRightSlot, 3));
+        this.Extensions = [this._earrings];
         if (player.SelectedCharacter.InventoryExtensions > 0)
         {
-            var extensions = new List<Storage>(player.SelectedCharacter.InventoryExtensions);
+            var extensions = new List<Storage>(player.SelectedCharacter.InventoryExtensions + 1);
 
             var sizePerExtension = RowsOfOneExtension * RowSize;
             for (int i = 0; i < player.SelectedCharacter.InventoryExtensions; i++)
@@ -47,6 +52,7 @@ public class InventoryStorage : Storage, IInventoryStorage
                 extensions.Add(extension);
             }
 
+            extensions.Add(this._earrings);
             this.Extensions = extensions;
         }
 
@@ -67,6 +73,11 @@ public class InventoryStorage : Storage, IInventoryStorage
                 {
                     yield return this.ItemArray[i]!;
                 }
+            }
+
+            foreach (var earring in this._earrings.Items)
+            {
+                yield return earring;
             }
         }
     }
@@ -143,16 +154,20 @@ public class InventoryStorage : Storage, IInventoryStorage
 
     private bool IsWearingSlot(int slot)
     {
-        return slot >= FirstEquippableItemSlotIndex && slot <= LastEquippableItemSlotIndex;
+        return IsEquippedSlot(slot);
     }
 
     private async ValueTask UpdateItemsOnChangeAsync(Item item, bool isEquipped)
     {
-        this._player.OnAppearanceChanged();
+        // earrings are not visible on the character, so the other players don't get an appearance change.
+        if (item.ItemSlot != EarringRightSlot && item.ItemSlot != EarringLeftSlot)
+        {
+            this._player.OnAppearanceChanged();
 
-        await this._player.ForEachWorldObserverAsync<IAppearanceChangedPlugIn>(
-            p => p.AppearanceChangedAsync(this._player, item, isEquipped),
-            false).ConfigureAwait(false); // in my tests it was not needed to send the appearance to the own players client.
+            await this._player.ForEachWorldObserverAsync<IAppearanceChangedPlugIn>(
+                p => p.AppearanceChangedAsync(this._player, item, isEquipped),
+                false).ConfigureAwait(false); // in my tests it was not needed to send the appearance to the own players client.
+        }
 
         if (this._player.Attributes is null)
         {

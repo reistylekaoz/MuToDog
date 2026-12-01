@@ -61,6 +61,13 @@ public class ResetInfoChatCommandPlugIn : IChatCommandPlugIn
             return;
         }
 
+        if (configuration.GrandResetLimit > 0)
+        {
+            await player.ShowBlueMessageAsync(
+                    $"Grand resets: {(int)player.Attributes[Stats.GrandResets]} de {configuration.GrandResetLimit} (pede {configuration.ResetsForGrandReset} resets, /grandreset). Pontos guardados: {GrandResetAction.BonusPoints(player, configuration)}.")
+                .ConfigureAwait(false);
+        }
+
         await player.ShowLocalizedBlueMessageAsync(
                 nameof(PlayerMessage.NextResetInfoCompactNoItem),
                 progression.NextResetCount,

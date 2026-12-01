@@ -79,8 +79,10 @@ public static class AttackableExtensions
         var duelDmgDec = isClassicPvpDuel ? 0.6 : 1;
 
         DamageAttributes attributes = DamageAttributes.Undefined;
-        bool isCriticalHit = Rand.NextRandomBool(attacker.Attributes[Stats.CriticalDamageChance]);
-        bool isExcellentHit = Rand.NextRandomBool(attacker.Attributes[Stats.ExcellentDamageChance]);
+        bool isCriticalHit = Rand.NextRandomBool(attacker.Attributes[Stats.CriticalDamageChance])
+                             && !Rand.NextRandomBool(defender.Attributes[Stats.CriticalDamageResistanceChance]);
+        bool isExcellentHit = Rand.NextRandomBool(attacker.Attributes[Stats.ExcellentDamageChance])
+                              && !Rand.NextRandomBool(defender.Attributes[Stats.ExcellentDamageResistanceChance]);
         bool isIgnoringDefense = Rand.NextRandomBool(attacker.Attributes[Stats.DefenseIgnoreChance]);
 
         var defense = 0;
@@ -218,6 +220,7 @@ public static class AttackableExtensions
         }
 
         dmg = (int)(dmg * attacker.Attributes[Stats.AttackDamageIncrease]);
+        dmg = Alma.AjustarDano(attacker, defender, dmg, isPvp, attributes);   // estudo: rodada 28, Soul System
         if (dmg > 1)
         {
             dmg = (int)(dmg * defender.Attributes[Stats.DamageReceiveDecrement]);

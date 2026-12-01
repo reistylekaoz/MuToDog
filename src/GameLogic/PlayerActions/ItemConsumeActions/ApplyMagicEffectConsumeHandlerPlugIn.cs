@@ -47,6 +47,20 @@ public class ApplyMagicEffectConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
             return false;
         }
 
+        if (TimedEffectStore.IsTimed(effectDefinition))
+        {
+            // Seals and scrolls of the cash shop: the durability holds the bought days, the whole item is used up.
+            var units = Math.Max(1, (int)item.Durability);
+            item.Durability = 1;
+            if (!await base.ConsumeItemAsync(player, item, targetItem, fruitUsage).ConfigureAwait(false))
+            {
+                item.Durability = units;
+                return false;
+            }
+
+            return await TimedEffectStore.ApplyAsync(player, effectDefinition, TimeSpan.FromSeconds(durationInSeconds * units)).ConfigureAwait(false);
+        }
+
         if (player.MagicEffectList.TryGetActiveEffectOfSubType(effectDefinition.SubType) is { } existingEffect)
         {
             await existingEffect.DisposeAsync().ConfigureAwait(false);

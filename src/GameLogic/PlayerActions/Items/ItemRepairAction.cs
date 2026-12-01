@@ -21,7 +21,7 @@ public class ItemRepairAction
     public async ValueTask RepairItemAsync(Player player, byte slot)
     {
         using var loggerScope = player.Logger.BeginScope(this.GetType());
-        if (slot == InventoryConstants.PetSlot && player.OpenedNpc is null)
+        if ((slot == InventoryConstants.PetSlot || slot == InventoryConstants.CompanionPetSlot) && player.OpenedNpc is null)
         {
             player.Logger.LogWarning("Cheater Warning: Player tried to repair pet slot, without opened NPC. Character: [{0}], Account: [{1}]", player.SelectedCharacter?.Name, player.Account?.LoginName);
             return;

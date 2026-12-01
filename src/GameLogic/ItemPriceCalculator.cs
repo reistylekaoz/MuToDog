@@ -437,6 +437,14 @@ public class ItemPriceCalculator
     {
         item.ThrowNotInitializedProperty(item.Definition is null, nameof(item.Definition));
 
+        // estudo (bau de joias, 10/11): joia empilhada vale o preco de uma vezes a quantidade
+        return BancoJoias.EJoia(item.Definition) ? CalculateBuyingPriceOfOne(item) * Math.Max(1, (long)item.Durability) : CalculateBuyingPriceOfOne(item);
+    }
+
+    private static long CalculateBuyingPriceOfOne(Item item)
+    {
+        item.ThrowNotInitializedProperty(item.Definition is null, nameof(item.Definition));
+
         var definition = item.Definition!;
         if (definition.Value > 0 && (definition.Group == 15 || definition.Group == 12))
         {

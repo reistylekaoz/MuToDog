@@ -23,8 +23,9 @@ public class GensBattleZonePlugIn : IPlayerKillPenaltyExemptionPlugIn, IWarpGate
     /// <inheritdoc />
     public void CheckExemption(Player attacker, Player defender, PlayerKillPenaltyExemptionArgs eventArgs)
     {
-        if (GensFeaturePlugIn.GetConfiguration(attacker.GameContext) is { } configuration
-            && AreEnemiesInBattleZone(attacker, defender, configuration))
+        if (PvpLivre.Vale(attacker, defender)
+            || (GensFeaturePlugIn.GetConfiguration(attacker.GameContext) is { } configuration
+                && AreEnemiesInBattleZone(attacker, defender, configuration)))
         {
             eventArgs.IsExempted = true;
         }
@@ -36,6 +37,7 @@ public class GensBattleZonePlugIn : IPlayerKillPenaltyExemptionPlugIn, IWarpGate
         if (GensFeaturePlugIn.GetConfiguration(player.GameContext) is not { } configuration
             || targetGate.Map is not { } map
             || !configuration.IsBattleZone(map.Number)
+            || PvpLivre.Mapas.Contains(map.Number)
             || (await player.GetGensMemberAsync().ConfigureAwait(false))?.Gens is GensType.Duprian or GensType.Vanert)
         {
             return;

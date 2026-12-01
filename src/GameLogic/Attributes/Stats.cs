@@ -128,6 +128,12 @@ public class Stats
     public static AttributeDefinition BonusExperienceRate { get; } = new(new Guid("D48A9D05-533A-4556-9FC3-F71C8BEC4B8E"), "Bonus Experience Rate", "The bonus experience rate which is added to the base experience rate multiplier.");
 
     /// <summary>
+    /// Gets the item drop rate attribute definition, which is added to the base drop chance of 1.0 (0.5 = +50 %).
+    /// </summary>
+    /// <remarks>So far includes the seals of wealth and divinity and the gold channel ticket (VIP).</remarks>
+    public static AttributeDefinition ItemDropRate { get; } = new(new Guid("6E3B1F0A-4C2D-4E8B-9A51-2F7C8D9E0B13"), "Item Drop Rate", "The bonus item drop rate which is added to the base drop chance multiplier of 1.0.");
+
+    /// <summary>
     /// Gets the master level definition.
     /// </summary>
     public static AttributeDefinition MasterLevel { get; } = new(new Guid("70CD8C10-391A-4C51-9AA4-A854600E3A9F"), "Master Level", "The level of the character.");
@@ -146,6 +152,11 @@ public class Stats
     /// Gets the reset quantity attribute definition.
     /// </summary>
     public static AttributeDefinition Resets { get; } = new(new Guid("89A891A7-F9F9-4AB5-AF36-12056E53A5F7"), "Resets", "Reset quantity of current character");
+
+    /// <summary>
+    /// Gets the grand reset quantity attribute definition. A grand reset sets <see cref="Resets"/> back to 0.
+    /// </summary>
+    public static AttributeDefinition GrandResets { get; } = new(new Guid("6B1E4C2A-8F3D-4E5B-9A7C-2D4F6E8A0B13"), "Grand Resets", "Grand reset quantity of current character");
 
     /// <summary>
     /// Gets the registered renas / items attribute definition.
@@ -398,7 +409,7 @@ public class Stats
     /// </summary>
     public static AttributeDefinition AttackSpeed { get; } = new(new Guid("BACC1115-1E8B-4E62-B952-8F8DDB58A949"), "Attack Speed", string.Empty)
     {
-        MaximumValue = 200,
+        // sem teto (estudo mu-online, 04/11/2026: attack speed "meio que ilimitado", o Murilo ajusta depois)
     };
 
     /// <summary>
@@ -437,7 +448,7 @@ public class Stats
     /// </summary>
     public static AttributeDefinition MagicSpeed { get; } = new(new Guid("AE32AA45-9C18-43B3-9F7B-648FD7F4B0AD"), "Magic Speed", string.Empty)
     {
-        MaximumValue = 200,
+        // sem teto (estudo mu-online, 04/11/2026)
     };
 
     /// <summary>
@@ -1429,6 +1440,26 @@ public class Stats
     /// Gets the fully reflect damage after hit chance definition.
     /// </summary>
     public static AttributeDefinition FullyReflectDamageAfterHitChance { get; } = new(new Guid("1F7C1E04-4FBD-4FCB-A6C2-EB51A91D8C3E"), "Chance to fully reflect damage when getting hit", "3rd Wing Option");
+
+    /// <summary>
+    /// Gets the chance that a critical hit against the owner counts as a normal hit (shield +13, ItemLevelBonus).
+    /// </summary>
+    public static AttributeDefinition CriticalDamageResistanceChance { get; } = new(new Guid("CD5B4151-6AD9-4226-9071-A7F6482708CB"), "Critical damage resistance chance", "Chance that a critical hit received counts as a normal hit");
+
+    /// <summary>
+    /// Gets the chance that an excellent hit against the owner counts as a normal hit (shield +14, ItemLevelBonus).
+    /// </summary>
+    public static AttributeDefinition ExcellentDamageResistanceChance { get; } = new(new Guid("6021CCE0-4C42-4A50-A109-5F6DE924A04C"), "Excellent damage resistance chance", "Chance that an excellent hit received counts as a normal hit");
+
+    /// <summary>
+    /// Gets the gear score of the equipped items (sum of the grade score of each item, see <see cref="GearScore"/>).
+    /// </summary>
+    public static AttributeDefinition GearScore { get; } = new(new Guid("DFA7DC72-3C93-4461-B596-05A0F0793876"), "Gear Score", "Sum of the grade score of the equipped items");
+
+    /// <summary>
+    /// Gets the increase of defense and damage given by the gear score, as a fraction (0.176 = +17.6 %).
+    /// </summary>
+    public static AttributeDefinition GearScoreIncrease { get; } = new(new Guid("4B1E6F0C-8A2D-4C3B-9E57-1D6A0F2B8C34"), "Gear Score Increase", "Defense and damage increase of the gear score bonus");
 
     /// <summary>
     /// Gets the health loss after hit definition.

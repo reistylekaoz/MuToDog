@@ -31,6 +31,13 @@ public class DropItemAction
             return;
         }
 
+        if (ItemPersonal.E(item))
+        {
+            await player.ShowBlueMessageAsync(ItemPersonal.Recusa).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IItemDropResultPlugIn>(p => p.ItemDropResultAsync(slot, false)).ConfigureAwait(false);
+            return;
+        }
+
         if (player.IsTemplatePlayer)
         {
             player.Logger.LogWarning("Can't drop items of a template account.");

@@ -65,14 +65,44 @@ public static class InventoryConstants
     public static readonly byte WingsSlot = 7;
 
     /// <summary>
-    /// The pet inventory slot index.
+    /// The pet inventory slot index. Since the companion pets got their own slot (<see cref="CompanionPetSlot"/>),
+    /// this one only holds the mounts (Uniria, Dinorant, Dark Horse and Fenrir).
     /// </summary>
     public static readonly byte PetSlot = 8;
+
+    /// <summary>
+    /// The slot of the companion pets which are no mount (Guardian Angel, Imp, Demon, Spirit of Guardian and the cash shop pets).
+    /// It lives right after the two earrings; the 4 bits of the appearance change message make it slot 15.
+    /// </summary>
+    public static readonly byte CompanionPetSlot = 239;
 
     /// <summary>
     /// The pendant inventory slot index.
     /// </summary>
     public static readonly byte PendantSlot = 9;
+
+    /// <summary>
+    /// The right earring slot (same index as the season 21 client). It lives after the personal store, so the bag indexes of S6 stay the same.
+    /// </summary>
+    public static readonly byte EarringRightSlot = 237;
+
+    /// <summary>
+    /// The left earring slot (same index as the season 21 client).
+    /// </summary>
+    public static readonly byte EarringLeftSlot = 238;
+
+    /// <summary>
+    /// Determines whether the inventory slot holds an equipped item (slots 0 to 11, the two earrings and the companion pet).
+    /// </summary>
+    /// <param name="slot">The inventory slot.</param>
+    /// <returns><c>true</c>, if an item in this slot is worn.</returns>
+    public static bool IsEquippedSlot(int slot)
+    {
+        return (slot >= FirstEquippableItemSlotIndex && slot <= LastEquippableItemSlotIndex)
+               || slot == EarringRightSlot
+               || slot == EarringLeftSlot
+               || slot == CompanionPetSlot;
+    }
 
     /// <summary>
     /// The first ring inventory slot index.

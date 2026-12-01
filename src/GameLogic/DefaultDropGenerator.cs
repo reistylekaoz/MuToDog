@@ -20,6 +20,13 @@ public class DefaultDropGenerator : IDropGenerator
     private const int DropLevelMaxGap = 12;
     private const int SkillDropChancePercent = 50;
 
+    /// <summary>
+    /// Comeco da descricao dos grupos de caixa dos dourados (ferramentas/painel_dourados.py): o monstro solta so um deles.
+    /// </summary>
+    public const string PrefixoCaixaDourado = "Caixa do dourado: ";
+
+    private double _dropRate = 1.0;
+
     private const byte DefaultMaxItemOptionLevelDrop = 3;
     private const byte MinItemOptionLevelDrop = 1;
     private const byte MaxItemOptionLevelDrop = 4;
@@ -87,7 +94,9 @@ public class DefaultDropGenerator : IDropGenerator
         }
 
         uint money = 0;
+        this._dropRate = 1.0 + Math.Max(0, player.Attributes?[Stats.ItemDropRate] ?? 0);
         var (droppedItems, moneyResult) = this.GenerateDrops(monster, gainedExperience);
+        this._dropRate = 1.0;
         if (moneyResult > 0)
         {
             money = moneyResult;
@@ -276,6 +285,14 @@ public class DefaultDropGenerator : IDropGenerator
         List<Item>? droppedItems = null;
         var remainingDrops = monster.NumberOfMaximumItemDrops;
 
+        // dourados (08/11, painel dos dourados): as caixas marcadas pro monstro sao "uma delas", sorteada por igual
+        var caixas = this._guaranteedDropGroups.Where(g => (g.Description.ToString() ?? string.Empty).StartsWith(PrefixoCaixaDourado, StringComparison.Ordinal)).ToList();
+        if (caixas.Count > 1)
+        {
+            var fica = caixas[this._randomizer.NextInt(0, caixas.Count)];
+            this._guaranteedDropGroups.RemoveAll(g => g != fica && caixas.Contains(g));
+        }
+
         // Guaranteed groups.
         foreach (var group in this._guaranteedDropGroups)
         {
@@ -310,7 +327,7 @@ public class DefaultDropGenerator : IDropGenerator
 
             for (int i = 0; i < remainingDrops; i++)
             {
-                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance);
+                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance, this._dropRate);
                 if (group is null)
                 {
                     continue;
@@ -414,6 +431,12 @@ public class DefaultDropGenerator : IDropGenerator
                         .DefaultIfEmpty(0)
                         .SelectRandom(),
                 };
+                if (ExcellentTiers.HasTier(newOption))
+                {
+                    // opcao de asa: o Level e o tier (ExcellentTiers)
+                    itemOptionLink.Level = ExcellentTiers.RollTier(this._randomizer);
+                }
+
                 item.ItemOptions.Add(itemOptionLink);
             }
         }
@@ -469,37 +492,22 @@ public class DefaultDropGenerator : IDropGenerator
             return;
         }
 
-        var existingOptionCount = item.ItemOptions.Count(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Excellent));
-
-        for (int i = existingOptionCount; i < excellentOptions.MaximumOptionsPerItem; i++)
+        // Tiers (ExcellentTiers): 1, 2 ou 3 linhas sem repetir, cada uma com o seu tier sorteado
+        var lines = Math.Min(ExcellentTiers.RollLineCount(this._randomizer), excellentOptions.PossibleOptions.Count);
+        while (item.ItemOptions.Count(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Excellent)) < lines)
         {
-            if (i == 0)
+            var newOption = excellentOptions.PossibleOptions
+                .Where(p => item.ItemOptions.All(o => !object.Equals(o.ItemOption, p)))
+                .SelectRandom(this._randomizer);
+            if (newOption is null)
             {
-                // The first option is always added without a chance
-                var newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
-                if (newOption is not null)
-                {
-                    item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption });
-                    existingOptionCount++;
-                }
-
-                continue;
+                break;
             }
 
-            if (this._randomizer.NextRandomBool(excellentOptions.AddChance))
-            {
-                var newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
-                while (item.ItemOptions.Any(o => object.Equals(o.ItemOption, newOption)))
-                {
-                    newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
-                }
-
-                if (newOption is not null)
-                {
-                    item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption });
-                }
-            }
+            item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption, Level = ExcellentTiers.RollTier(this._randomizer) });
         }
+
+        ExcellentBonus.Roll(item, this._randomizer);
     }
 
     private Item? GenerateItemDropOrMoney(MonsterDefinition monster, DropItemGroup selectedGroup, int gainedExperience, out uint? droppedMoney)
@@ -552,9 +560,9 @@ public class DefaultDropGenerator : IDropGenerator
         };
     }
 
-    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance)
+    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance, double dropRate = 1.0)
     {
-        var remainingThreshold = this._randomizer.NextDouble();
+        var remainingThreshold = this._randomizer.NextDouble() / dropRate;
         if (totalChance > 1.0)
         {
             remainingThreshold *= totalChance;

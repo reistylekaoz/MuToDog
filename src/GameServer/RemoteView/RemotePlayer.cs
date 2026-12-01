@@ -25,6 +25,15 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
     private ClientVersion _clientVersion;
 
     /// <summary>
+    /// Initializes static members of the <see cref="RemotePlayer"/> class.
+    /// Estudo (06/11/2026): a disputa de dano do boss manda a barra (C1 FA) por aqui.
+    /// </summary>
+    static RemotePlayer()
+    {
+        MUnique.OpenMU.GameLogic.NPC.DisputaDano.EnviarCru = (p, bytes) => p is RemotePlayer { Connection: { } c } ? EnviarCruAsync(c, bytes) : ValueTask.CompletedTask;
+    }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="RemotePlayer"/> class.
     /// </summary>
     /// <param name="gameContext">The game context.</param>
@@ -219,5 +228,16 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
         }
 
         return string.Empty;
+    }
+
+    private static async ValueTask EnviarCruAsync(IConnection connection, byte[] bytes)
+    {
+        int Escrever()
+        {
+            bytes.CopyTo(connection.Output.GetSpan(bytes.Length)[..bytes.Length]);
+            return bytes.Length;
+        }
+
+        await connection.SendAsync(Escrever).ConfigureAwait(false);
     }
 }

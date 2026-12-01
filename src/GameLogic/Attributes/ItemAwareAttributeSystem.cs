@@ -25,6 +25,7 @@ public sealed class ItemAwareAttributeSystem : AttributeSystem, IDisposable
             character.CharacterClass.AttributeCombinations.Concat(gameConfiguration.GlobalAttributeCombinations))
     {
         this.ItemPowerUps = new Dictionary<Item, IReadOnlyList<PowerUpWrapper>>();
+        GearScore.AddBonus(this);
         foreach (var attribute in this)
         {
             this.OnAttributeAdded(attribute);
