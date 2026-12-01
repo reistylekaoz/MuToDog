@@ -1,0 +1,44 @@
+# OpenMU original (imagem oficial munique/openmu, sem nada nosso) pro cliente MuMain.
+# Baseado no deploy/all-in-one do OpenMU v0.10.1. Mudancas: painel direto na porta 8090
+# (so neste PC), sem nginx, e o servidor manda o cliente pro 127.127.127.127.
+# Na primeira vez o banco nasce sozinho com o Season 6 e as contas de teste.
+# Porta 44405: cliente Season 6 comum (1.04d). Porta 44406: cliente MuMain (2.04d).
+name: openmu-mumain
+
+services:
+  openmu-startup:
+    image: munique/openmu:0.10.1
+    ports:
+      - "127.0.0.1:8090:8080"
+      - "44405:44405"
+      - "44406:44406"
+      - "45901:45901"
+      - "45902:45902"
+      - "45903:45903"
+      - "45980:45980"
+    environment:
+      DB_HOST: database
+      ASPNETCORE_URLS: http://+:8080
+      RESOLVE_IP: loopback
+      OPENMU_ADMIN_USER: ${OPENMU_ADMIN_USER:-}
+      OPENMU_ADMIN_PASSWORD: ${OPENMU_ADMIN_PASSWORD:-}
+    volumes:
+      - adminpanel-keys:/app/data-protection-keys
+    working_dir: /app/
+    depends_on:
+      - database
+    restart: unless-stopped
+
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: openmu
+      POSTGRES_USER: postgres
+    volumes:
+      - dbdata:/var/lib/postgresql
+    restart: unless-stopped
+
+volumes:
+  adminpanel-keys:
+  dbdata:

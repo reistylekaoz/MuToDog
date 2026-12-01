@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-7927-70bc-9a64-cb3135436d91",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a swirling red and orange magic portal ring, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529261875,
+ "started_at": 1794529261886,
+ "finished_at": 1794529270586,
+ "expires_at": 1794788470586,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-7927-70bc-9a64-cb3135436d91_0.png?Expires=1794788470&Signature=IKhluu0BWWCm-VgnBMslR49lOEIAkFeg4vVKqekJb6AmDwMrhgzru0C0KvzuHOcrlxCCruq6L1fCV9sAK5tq1lQQt8bYxwBXwb8oTgDPIkn1YExikg1EN-RdAto2T~Nw1jbOdugNi0ldk9NelXOR2XDciKFYGtKC0bnuaUkdLobw8gMlyCNjlh3MmQrQhe9niiLL6zF8grx-FkYOPF5TDIVIHMH-~zcP3ftVf5IYrlJEk8fm6qL8iTRwZzGcslIKvXyFnwTysIPKVWCo~NnCUIPjUMbo8EIcSCQ9Ckk~CNrSrMcSJjb3ilFk~r42XwsXUBG8HFlkEKrYK2P1SklsFA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

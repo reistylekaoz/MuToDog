@@ -1,0 +1,18 @@
+<!doctype html><html><body style="margin:0;background:#1b1d22">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// Fotos do NPC de quest (11/11): corpo inteiro em 4 angulos, num quadro da animacao (node ver.mjs).
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const W=400,H=600,N=4;const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W*N,H);r.setScissorTest(true);
+r.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x2a2d35);
+s.add(new THREE.HemisphereLight(0xffffff,0x444444,2.2));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(1,2,2);s.add(dl);
+const chao=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({color:0x3a3f4a}));chao.rotation.x=-Math.PI/2;s.add(chao);
+const c=new THREE.PerspectiveCamera(30,W/H,.01,100);
+new GLTFLoader().load('http://x.test/m.glb',g=>{s.add(g.scene);const mx=new THREE.AnimationMixer(g.scene);
+ const cx=new THREE.Box3().setFromObject(g.scene),h=cx.max.y-cx.min.y;window.altura=h;window.nomes=g.animations.map(a=>a.name);
+ window.quadro=(f,angs)=>{const a=g.animations[0];if(a){mx.stopAllAction();mx.clipAction(a).play();mx.setTime(a.duration*f);}
+  angs.forEach((ang,k)=>{const t=ang*Math.PI/180;c.position.set(Math.sin(t)*h*2.4,h*0.6,Math.cos(t)*h*2.4);c.lookAt(0,h*0.5,0);
+   r.setViewport(k*W,0,W,H);r.setScissor(k*W,0,W,H);r.render(s,c);});};
+ window.pronto=1;},undefined,e=>{window.erro=String(e)});
+</script></body></html>

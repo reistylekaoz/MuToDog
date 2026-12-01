@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e6-9757-71de-9833-9aa121c92312",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a heavy iron tower shield glowing with a strong red and steel blue aura, steel grey background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, full-bleed rectangular painting (not a round badge, not a medallion, not a circle, no white or empty corners), strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573244260,
+ "started_at": 1794573244271,
+ "finished_at": 1794573252442,
+ "expires_at": 1794832452442,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e6-9757-71de-9833-9aa121c92312_0.png?Expires=1794832452&Signature=K7iQUOQw0h9lj1PRe3iOjL1xHL4aaVi7MID8nR38lMSe14B-caDgMkHhWog~51iVBTEHXb9vY1iWxbt~RfNanz8lZODirNJYzW96jkjYGQrrhKdv-FSmk6v6AM6RuUMu-TPg-SzofaOz1NUA45mPgwkL8Zb4sTxan-kRucRgv0NuOwwR1OKkFMMWT3AiZHy3LujafVIXxKmZ0BEfonPWNXMgbbrOnTwKQO0J0lH0GpNRE-yVdTgRsWZfX2wMNSlhS3KBskIhmNjFkgqzPnO5jbeJWSVFUE7wFauMStj5-NsNoWaopR8NxUJVcUdihp0K03Cnq~usw3ezTi2PRUS8~A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

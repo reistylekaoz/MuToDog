@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc73-fa82-71fe-9504-6c370f1cefcf",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "dark fantasy MMORPG key art, painterly, cinematic warm torchlight, rich gold and deep brown palette, no text, no logo, an open dark velvet pouch spilling a pile of shiny gold coins stamped with a dog paw emblem, isolated on a pure black background, product shot",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794431515313,
+ "started_at": 1794431515323,
+ "finished_at": 1794431529006,
+ "expires_at": 1794690729006,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc73-fa82-71fe-9504-6c370f1cefcf_0.png?Expires=1794690729&Signature=Ni0A9q4yIvtL21PGepnvH6~cBXfJq7-SO7SniA6bgF6m0m5MJbtx6fhWGXFzVe5imEB1H6qxoagY2cFmcBbuCpQ52LDHCXyurIZ8Wwr1MwUZ6bPBp2RY0sdoEQOWsH4IvirqJB~o8YfHVz7RZC3RPsH~JqXUcxOK5vrCXLILS5ovIxMCnf8EPtzZFA4~evV3D8uPTIi8TQqPFPTpBxWXb~GF8fRwMH73YfmEcnbUqFg5B0NSuNeOPNxSqnU1AS6sy-UuOuLEXmJ2gJspeOtlGnHhTG9QpfOxmq0WjiT6dDi4JqG2EVVNWfzpkW3~Q9-FBFD2k~Bx6j6LKMDVObmP6A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

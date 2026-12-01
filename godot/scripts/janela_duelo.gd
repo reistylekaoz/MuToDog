@@ -21,7 +21,7 @@ func _ready() -> void:
 	name = "JanelaDuelo"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_tex = load("res://dados/hud/duelo_fundo.png")
+	_tex = HudMu.peca("res://dados/hud/duelo_fundo.png")
 	_negrito = FontVariation.new()
 	_negrito.base_font = get_theme_default_font()
 	_negrito.variation_embolden = 0.6

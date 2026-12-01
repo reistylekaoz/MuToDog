@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-bfca-70a4-a6aa-ec817dc69705",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of an old parchment scroll with a red wax seal, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178465779,
+ "started_at": 1794178465787,
+ "finished_at": 1794178472432,
+ "expires_at": 1794437672432,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-bfca-70a4-a6aa-ec817dc69705_0.png?Expires=1794437672&Signature=WpxH5NUWXkaIV-ibnrddXzHfU8Cu4IF-c-NfOwG2-Rpye2Us~1CGM6QvHcO38r6VrKLRWWtNCxMRymHtLGALw2i3faEtzrTNxwh8aMo0DBkIAYJnOMEdF3XBb0Ve2hxFhskVA~Ejsd5bnqr6r1qqXZJ273fLqys1xXbUNj79WUZqvp9ks8daXAPjP3eyy6AQppP9jcmZ9A4CAyNwC8XxpnhNmGOpwA02er47llPEea4RMUejy4fTGcGROV0K6g7FYDFgu9KkC7RI0smV36~flnCQKO-hm~J25J9J8KSL6MG8DUcl6D704EOW-NLz12HcRaMUuDJL5c5vkR3PgVxP-Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -4,7 +4,7 @@ extends RefCounted
 # e itens.json, tirados do OpenMU) e o icone (dados/icones.png, feito pelo
 # testes/icones.sh a partir do modelo 3D de cada item).
 
-const JOIAS_ALVO := ["14,13", "14,14", "14,16", "14,42", "14,43", "14,44"]  # vao em cima de outro item
+const JOIAS_ALVO := ["14,13", "14,14", "14,16", "14,42", "14,43", "14,44", "14,151", "14,152", "14,153", "14,156", "14,157"]  # vao em cima de outro item
 
 static var _info := {}
 static var _nomes := {}
@@ -66,6 +66,9 @@ static func nome(it: Dictionary) -> String:
 	# Box of Luck (14,11) nivel 8 a 12 e o Box of Kundun +1 a +5 (texto 115), como no cliente e na loja de cash
 	if chave(it) == "14,11" and int(it.get("nivel", 0)) in range(8, 13):
 		return "%s +%d" % [DicaItem.t(115), int(it.nivel) - 7]
+	# Box of Weapon +1 a +5 (14,154, da casa): nivel 8 a 12 como a Kundun (ferramentas/caixas_openmu.py)
+	if chave(it) == "14,154" and int(it.get("nivel", 0)) in range(8, 13):
+		return "%s +%d" % [n, int(it.nivel) - 7]
 	# um numero com nome por nivel (14,7: Potion of Bless +0, Potion of Soul +1)
 	if ";" in n:
 		var v := n.split(";")
@@ -82,8 +85,20 @@ const COM_DIAS := {"13,43": 1, "13,44": 1, "13,45": 1, "13,62": 1, "13,63": 1, "
 	"14,78": 10, "14,79": 10, "14,80": 10, "14,81": 10, "14,82": 10}
 
 
+# joias do bau de joias (servidor: GameLogic/BancoJoias.cs, mesma ordem): empilham ate 255 desde 10/11
+const JOIAS_BAU := ["14,13", "14,14", "14,16", "14,22", "14,31", "14,41", "14,42", "12,15", "14,43", "14,44",
+	"14,151", "14,152", "14,153", "14,156", "14,157"]
+const PILHA := 255
+
+
+static func joia_bau(it: Dictionary) -> bool:
+	return chave(it) in JOIAS_BAU and int(it.get("nivel", 0)) == 0
+
+
 # poções e joias empilham: a "durabilidade" e a quantidade
 static func empilha(it: Dictionary) -> bool:
+	if joia_bau(it):
+		return true
 	return it.grupo == 14 and int(info(it)[3]) <= 3 and consome(it) and not COM_DIAS.has(chave(it))
 
 
@@ -136,7 +151,12 @@ static func _dur_maxima(it: Dictionary) -> int:
 	return mini(m, 255)
 
 
+# joia empilhada vale uma vezes a quantidade (o servidor faz a mesma conta)
 static func _preco_bruto(it: Dictionary) -> int:
+	return _preco_bruto_um(it) * (maxi(1, int(it.get("durabilidade", 1))) if joia_bau(it) else 1)
+
+
+static func _preco_bruto_um(it: Dictionary) -> int:
 	var i := info(it)
 	var k := chave(it)
 	var g: int = it.grupo
@@ -250,6 +270,24 @@ static var segurando := false
 
 # desenha o item dentro do retangulo (centrado, sem esticar): em 3D pela Vitrine3D quando ele brilha,
 # gira sozinho ou esta embaixo do mouse (mao = o item que o mouse carrega, sempre gira); senao o icone
+# Item Personal (16/11/2026, pedido do Murilo: "um sistema de item personal, que não pode ser transferido de conta, ele
+# terá um cadeado no canto esquerdo dele no inventário"). O servidor manda os slots marcados (C2 FA 23) no login, ao abrir
+# o bau e depois de mover um deles: 0 = mochila, 1 = bau. Cadeado desenhado aqui (sem textura), prata do Tema 3.
+static var personal_inv := {}
+static var personal_bau := {}
+
+
+static func cadeado(ci: CanvasItem, r: Rect2) -> void:
+	var o := r.position + Vector2(1.5, 1.5)
+	var prata := Color8(214, 214, 222)
+	var escuro := Color8(14, 14, 18, 230)
+	ci.draw_rect(Rect2(o + Vector2(-0.5, 2.5), Vector2(7, 5.5)), escuro)
+	ci.draw_arc(o + Vector2(3, 3), 2.0, PI, TAU, 8, escuro, 2.6)
+	ci.draw_arc(o + Vector2(3, 3), 2.0, PI, TAU, 8, prata, 1.0)
+	ci.draw_rect(Rect2(o + Vector2(0, 3), Vector2(6, 4.5)), prata)
+	ci.draw_rect(Rect2(o + Vector2(2.5, 4.3), Vector2(1, 1.8)), escuro)
+
+
 static func desenhar(ci: CanvasItem, it: Dictionary, r: Rect2, cor := Color.WHITE, mao := false) -> void:
 	_carregar()
 	var foco := mao or (not segurando and r.has_point(ci.get_local_mouse_position()))

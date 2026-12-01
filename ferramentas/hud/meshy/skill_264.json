@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e4-b8e0-7567-b35e-6beeeb5f1d0d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "the head of a roaring golden dragon spirit with a circular shockwave coming out of its jaws, golden red background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573121786,
+ "started_at": 1794573121796,
+ "finished_at": 1794573158007,
+ "expires_at": 1794832358007,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e4-b8e0-7567-b35e-6beeeb5f1d0d_0.png?Expires=1794832358&Signature=fuYryw8TabvXrNPqnTftObHrH~mXM5EyBdLPAJN1ExjjzTqKHnICJXRdkV5-2p71Yfn2T3QTcuQwq-cxlwHYcMwdfzB0Zb4R9UMS-qwfMezVlP4sPaXO-CcAh5ra0cocL~INdQYQt9WEEK7J6PZRhhUn2x0crcdVnSO6wsIp2bssle~572yQ3q3VnAAmtD7AAOxFG97cNnNnIO-ZoVlepdSarZ6Ox4xtU55kgVapyhAxrEUEF8TWFIERXVG2jGe2F0jyDnAysDZYoDm3CndFgcKOZHv1Fo9T3lSuvxsBg1f2aUOGpCsRWNxXoCsjPOLow6NUzJSG-0c1InRbLm4ofQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

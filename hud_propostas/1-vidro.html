@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>HUD 1 Vidro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="comum.js"></script>
+<style>
+/* Proposta 1, Vidro: o minimo na tela, paineis de vidro escuro com desfoque, cantos redondos, tudo embaixo no meio */
+:root { --vidro: rgba(14,16,22,.55); --borda: rgba(255,255,255,.10); --texto: #e9ecf2; --apagado: #9aa3b5;
+  --vida: #ff4d5e; --mana: #4d8dff; --sd: #ffc83d; --ag: #4fe39a; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; background: #000 url(img/fundo.png) center/cover; font-family: Inter, sans-serif; color: var(--texto); position: relative; }
+.vidro { background: var(--vidro); border: 1px solid var(--borda); backdrop-filter: blur(10px) saturate(1.2); border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+/* canto de cima: quem eu sou */
+.eu { position: absolute; left: 16px; top: 16px; display: flex; gap: 12px; align-items: center; padding: 10px 16px 10px 10px; }
+.retrato { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a4152, #151821); border: 2px solid rgba(255,200,61,.6); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.eu b { font-size: 15px; } .eu small { display: block; color: var(--apagado); font-size: 12px; margin-top: 2px; }
+.buffs { position: absolute; left: 16px; top: 88px; display: flex; gap: 6px; }
+.buffs i { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(255,255,255,.18); display: block; position: relative; }
+.buffs i span { position: absolute; right: -2px; bottom: -4px; font: 600 9px Inter; font-style: normal; background: rgba(0,0,0,.75); border-radius: 4px; padding: 0 3px; }
+/* minimapa redondo */
+.mapa { position: absolute; right: 16px; top: 16px; width: 150px; text-align: center; }
+.mapa .bola { width: 150px; height: 150px; border-radius: 50%; background: url(img/mapa.png) center/cover; border: 2px solid rgba(255,255,255,.25); box-shadow: 0 0 0 4px rgba(0,0,0,.35), 0 8px 30px rgba(0,0,0,.5); position: relative; }
+.mapa .bola::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; background: #fff; border-radius: 50%; box-shadow: 0 0 0 3px rgba(77,141,255,.8); }
+.mapa p { margin-top: 8px; font-size: 13px; font-weight: 600; text-shadow: 0 1px 3px #000; } .mapa p span { color: var(--apagado); font-weight: 400; }
+.icones { position: absolute; right: 180px; top: 22px; display: flex; gap: 6px; padding: 6px; }
+.icones div { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: #d4d9e3; }
+.icones div:hover, .icones div.on { background: rgba(255,255,255,.12); color: #fff; }
+/* barra de baixo */
+.baixo { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.linha { display: flex; gap: 10px; align-items: flex-end; }
+.recurso { width: 210px; padding: 9px 12px; }
+.recurso .t { display: flex; justify-content: space-between; font-size: 12px; color: var(--apagado); margin-bottom: 5px; } .recurso .t b { color: var(--texto); font-weight: 600; }
+.barra { height: 9px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+.barra i { display: block; height: 100%; border-radius: 6px; }
+.fina { height: 4px; margin-top: 6px; }
+.skills { display: flex; gap: 6px; padding: 8px; }
+.slot { width: 46px; height: 46px; border-radius: 10px; position: relative; border: 1px solid rgba(255,255,255,.14); overflow: hidden; }
+.slot .k { position: absolute; left: 4px; top: 2px; font-size: 10px; font-weight: 700; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.slot.cd::after { content: '3'; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.65) 0 70%, transparent 0); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+.slot.ativa { border-color: #ffc83d; box-shadow: 0 0 0 2px rgba(255,200,61,.35); }
+.pocoes { display: flex; gap: 6px; padding: 8px; }
+.pocoes .slot { width: 40px; height: 40px; background-size: cover; background-position: center; }
+.pocoes .n { position: absolute; right: 3px; bottom: 1px; font-size: 11px; font-weight: 700; text-shadow: 0 0 3px #000; }
+.exp { width: 860px; } .exp .t { display: flex; justify-content: space-between; font-size: 11px; color: var(--apagado); margin-bottom: 3px; text-shadow: 0 1px 2px #000; }
+.exp .barra { height: 5px; background: rgba(0,0,0,.45); } .exp .barra i { background: linear-gradient(90deg, #a46bff, #d59bff); }
+.chat { position: absolute; left: 16px; bottom: 150px; width: 380px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; }
+.chat .s { color: #8fb4ff; } .chat .g { color: #ffd36b; }
+.nota { position: absolute; left: 16px; bottom: 16px; font-size: 11px; color: rgba(255,255,255,.55); }
+</style></head><body>
+<div class="eu vidro"><div class="retrato" id="lv"></div><div><b id="nome"></b><small id="classe"></small></div></div>
+<div class="buffs" id="buffs"></div>
+<div class="icones vidro" id="icones"></div>
+<div class="mapa"><div class="bola"></div><p id="lugar"></p></div>
+<div class="chat vidro"><div>Entrou em Noria (175, 107).</div><div class="s">[Sistema] 1 carta na caixa de correio.</div><div class="g">[Guilda] Kaoz: bora BC as 20h?</div><div>Elfa: vendo Jewel of Bless 12kk</div></div>
+<div class="baixo">
+  <div class="linha">
+    <div class="recurso vidro" id="hp"></div>
+    <div class="pocoes vidro" id="pocoes"></div>
+    <div class="skills vidro" id="skills"></div>
+    <div class="recurso vidro" id="mp"></div>
+  </div>
+  <div class="exp"><div class="t"><span id="expn"></span><span>Zen <b id="zen" style="color:#ffd36b"></b></span></div><div class="barra"><i id="expb"></i></div></div>
+</div>
+<script>
+document.getElementById('lv').textContent = EU.nivel;
+document.getElementById('nome').textContent = EU.nome;
+document.getElementById('classe').textContent = EU.classe + ' · Nível ' + EU.nivel;
+document.getElementById('lugar').innerHTML = `${EU.mapa} <span>${EU.x}, ${EU.y}</span>`;
+document.getElementById('buffs').innerHTML = BUFFS.map((b, i) => `<i style="${icone('buff1', 10, b - 1, 26, 26)}">${i == 4 ? '<span>29m</span>' : ''}</i>`).join('');
+document.getElementById('icones').innerHTML = [['inv'], ['pers'], ['quest'], ['mapa'], ['amigos'], ['menu']].map(([n], i) => `<div class="${i == 0 ? 'on' : ''}">${svg(n)}</div>`).join('');
+const rec = (id, nome, a, cor, b, cor2, nome2) => document.getElementById(id).innerHTML =
+  `<div class="t"><span>${nome}</span><b>${num(a[0])} / ${num(a[1])}</b></div><div class="barra"><i style="width:${pct(a)};background:linear-gradient(90deg,${cor},${cor}cc)"></i></div>` +
+  `<div class="t" style="margin-top:6px"><span>${nome2}</span><b>${num(b[0])} / ${num(b[1])}</b></div><div class="barra fina"><i style="width:${pct(b)};background:${cor2}"></i></div>`;
+rec('hp', 'Vida', EU.hp, '#ff4d5e', EU.sd, '#ffc83d', 'SD');
+rec('mp', 'Mana', EU.mp, '#4d8dff', EU.ag, '#4fe39a', 'AG');
+document.getElementById('pocoes').innerHTML = [['vida', 'Q', 48], ['mana', 'W', 31], ['ag', 'E', 12]].map(([p, k, n]) => `<div class="slot" style="background-image:url(img/pot_${p}.png)"><span class="k">${k}</span><span class="n">${n}</span></div>`).join('');
+document.getElementById('skills').innerHTML = SKILLS.map((s, i) => `<div class="slot ${i == 3 ? 'ativa' : ''} ${i == 5 ? 'cd' : ''}" style="${icone('skill1', 8, s, 46, 46)}"><span class="k">${(i + 1) % 10}</span></div>`).join('');
+document.getElementById('expn').textContent = `EXP ${EU.exp.toFixed(1)}%`;
+document.getElementById('expb').style.width = EU.exp + '%';
+document.getElementById('zen').textContent = EU.zen;
+</script></body></html>

@@ -43,6 +43,38 @@ static func guardar_opcao_hd(v: bool) -> void:
 	c.save(ARQ)
 
 
+# sombra do sol e anti-serrilhado (06/11/2026, a luta da Sephora a 8 fps no PC do Murilo): cada um vale sozinho no
+# Option e o jogo desliga sozinho quando o FPS fica baixo (jogo.gd _qualidade_auto). Perto da Sephora, medido no
+# software (llvmpipe): sem sombra o quadro cai de ~205 pra ~117 ms (ela desenha o cenario de novo), sem MSAA pra ~105.
+static func opcao_grafico(chave: String) -> bool:
+	var c := ConfigFile.new()
+	if c.load(ARQ) == OK:
+		return bool(c.get_value("grafico", chave, true))
+	return true
+
+
+static func guardar_grafico(chave: String, v: bool) -> void:
+	var c := ConfigFile.new()
+	c.load(ARQ)
+	c.set_value("grafico", chave, v)
+	c.save(ARQ)
+
+
+# liga ou desliga a sombra do sol agora (so nos sois que a luz nova mexeu) e guarda
+static func trocar_sombra(mundo: Node3D, v: bool) -> void:
+	guardar_grafico("sombra", v)
+	if mundo == null:
+		return
+	for sol: DirectionalLight3D in mundo.find_children("*", "DirectionalLight3D", false, false):
+		if sol.has_meta("antes"):
+			sol.shadow_enabled = v
+
+
+# MSAA 2x do project.godot, ou nada
+static func aplicar_msaa(vp: Viewport, v: bool) -> void:
+	vp.msaa_3d = Viewport.MSAA_2X if v else Viewport.MSAA_DISABLED
+
+
 static func guardar_opcao(v: bool) -> void:
 	var c := ConfigFile.new()
 	c.load(ARQ)
@@ -267,7 +299,7 @@ static func _luz(mundo: Node3D) -> void:
 		sol.rotation_degrees = Vector3(-55, -150, 0)
 		sol.light_color = Color(1.0, 0.95, 0.86)
 		sol.light_energy = 0.25
-		sol.shadow_enabled = true
+		sol.shadow_enabled = _visualizador or opcao_grafico("sombra")
 		sol.shadow_blur = 1.5
 		sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sol.directional_shadow_max_distance = 45.0

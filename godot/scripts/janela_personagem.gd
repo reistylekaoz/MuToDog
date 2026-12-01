@@ -27,6 +27,8 @@ var eu := {}            # nome, classe, nivel, pontos, exp, exp_prox, forca, agi
 var equip := {}         # slot -> item (sem inventario, nos testes)
 var inventario: Control # pra ficar do lado dele quando os dois estao abertos
 var esperando := false  # mandei o ponto e o servidor ainda nao respondeu
+var colecoes := {}      # bonus das colecoes completas por tipo (JanelaColecoes.soma, 12/11)
+var alma := {}          # bonus da alma por tipo (JanelaAlma.soma, 12/11, rodada 28)
 var _tex := {}
 var _esc := 1.0
 var _mouse := Vector2(-100, -100)
@@ -36,7 +38,7 @@ var _apertado := -1
 func _ready() -> void:
 	for n in ["inv_fundo", "inv_topo", "inv_esq", "inv_dir", "inv_baixo", "inv_sair", "tab_ce", "tab_cd", "tab_be",
 			"tab_bd", "tab_c", "tab_b", "tab_e", "tab_d", "cha_caixa", "cha_mais", "cha_quest", "cha_pet", "cha_master"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
@@ -45,7 +47,7 @@ func _ready() -> void:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)
@@ -70,6 +72,33 @@ func _equip() -> Dictionary:
 	return inventario.itens if inventario and "itens" in inventario else equip
 
 
+# status que os itens vestidos dao (o servidor soma no Total*): Excellent Bonus Options e o "All stats +200" da bota +14
+# [forca, agilidade, vitalidade, energia, comando]
+func status_itens() -> Array:
+	var r := [0, 0, 0, 0, 0]
+	var e := _equip()
+	for s in range(0, 12) + [237, 238, 239]:
+		if not e.has(s) or int(e[s].get("durabilidade", 0)) <= 0:
+			continue
+		var it: Dictionary = e[s]
+		for x in DicaItem.bonus_excelente(it):
+			if x[0] == DicaItem.BONUS_TODOS:
+				for i in 5:
+					r[i] += x[2]
+			else:
+				r[x[0]] += x[2]
+		if DicaItem.tipo_bonus(it) == "bota" and int(it.get("nivel", 0)) >= 14:
+			for i in 5:
+				r[i] += 200
+	return r
+
+
+# status com o que os itens dao (o que o servidor usa nas contas)
+func st(k: String) -> int:
+	var i := ["forca", "agilidade", "vitalidade", "energia", "comando"].find(k)
+	return int(eu.get(k, 0)) + (status_itens()[i] if i >= 0 else 0) + (int(alma.get("status", 0)) if i >= 0 else 0)
+
+
 func _arma() -> Array:
 	var a := [0, 0, 0]   # dano min, dano max, velocidade
 	for s in [0, 1]:
@@ -83,6 +112,16 @@ func _arma() -> Array:
 	return a
 
 
+# brincos vestidos (237 e 238): dano min e max (fisico, magico e maldicao) e defesa, como o servidor soma
+func brincos() -> Vector3i:
+	var b := Vector3i.ZERO
+	for s in [237, 238]:
+		if _equip().has(s) and int(_equip()[s].get("durabilidade", 0)) > 0:
+			var v: Array = DicaItem.BRINCOS.get(ItensMU.chave(_equip()[s]), [0, 0, 0])
+			b += Vector3i(v[0], v[1], v[2])
+	return b
+
+
 func _arco() -> bool:
 	for s in [0, 1]:
 		if _equip().has(s) and int(_equip()[s].grupo) == 4 and int(_equip()[s].numero) not in [7, 15]:
@@ -91,10 +130,10 @@ func _arco() -> bool:
 
 
 func dano() -> Vector2i:
-	var f: int = eu.get("forca", 0)
-	var g: int = eu.get("agilidade", 0)
-	var e: int = eu.get("energia", 0)
-	var v: int = eu.get("vitalidade", 0)
+	var f: int = st("forca")
+	var g: int = st("agilidade")
+	var e: int = st("energia")
+	var v: int = st("vitalidade")
 	var r: Vector2i
 	if _arco():
 		r = Vector2i(g / 7 + f / 14, g / 4 + f / 8)
@@ -107,21 +146,23 @@ func dano() -> Vector2i:
 			6: r = Vector2i(f / 7 + v / 15, f / 5 + v / 12)
 			_: r = Vector2i(f / 8, f / 4)
 	var a := _arma()
-	return r + Vector2i(a[0], a[1])
+	var b := brincos()
+	var s := int(alma.get("dano", 0))   # alma: soma no dano base, minimo e maximo
+	return r + Vector2i(a[0] + b.x + s, a[1] + b.y + s)
 
 
 func taxa_ataque() -> int:
 	var n: int = eu.get("nivel", 1)
-	var f: int = eu.get("forca", 0)
-	var g: int = eu.get("agilidade", 0)
+	var f: int = st("forca")
+	var g: int = st("agilidade")
 	match classe_base():
-		4: return n * 5 + g * 5 / 2 + f / 6 + int(eu.get("comando", 0)) / 10
+		4: return n * 5 + g * 5 / 2 + f / 6 + int(st("comando")) / 10
 		6: return n * 3 + g * 5 / 4 + f / 6
 	return n * 5 + g * 3 / 2 + f / 4
 
 
 func defesa() -> int:
-	var g: int = eu.get("agilidade", 0)
+	var g: int = st("agilidade")
 	var d: int
 	match classe_base():
 		2: d = g / 10
@@ -133,11 +174,14 @@ func defesa() -> int:
 	for s in range(1, 8):
 		if _equip().has(s):
 			d += DicaItem.numeros(_equip()[s]).defesa
-	return d
+	for s in range(0, 12) + [237, 238, 239]:
+		if _equip().has(s):
+			d += DicaItem.defesa_nivel(_equip()[s])   # bonus de +13 e +14
+	return d + brincos().z + int(alma.get("def", 0))
 
 
 func taxa_defesa() -> int:
-	var g: int = eu.get("agilidade", 0)
+	var g: int = st("agilidade")
 	match classe_base():
 		2, 5: return g / 4
 		4: return g / 7
@@ -152,17 +196,17 @@ func velocidade() -> int:
 
 # AttackSpeed e MagicSpeed como o OpenMU (CharacterClasses: agilidade / divisor da classe) mais o
 # AttackSpeedAny dos itens: armas somadas (duas = metade, AttackSpeedByWeapon x 0,5), a da luva e
-# +7 por opcao excelente de velocidade (bit 4) na arma ou no pendente
+# a opcao excelente de velocidade (bit 4) na arma ou no pendente, pelo tier (+15 a +40)
 const DIV_ATAQUE := [20, 15, 50, 15, 10, 20, 9]
 const DIV_MAGIA := [10, 20, 50, 20, 10, 20, 9]
 
 
 func vel_ataque() -> int:
-	return int(eu.get("agilidade", 0)) / DIV_ATAQUE[classe_base()] + _vel_itens()
+	return int(st("agilidade")) / DIV_ATAQUE[classe_base()] + _vel_itens() + int(colecoes.get("vel", 0))
 
 
 func vel_magia() -> int:
-	return int(eu.get("agilidade", 0)) / DIV_MAGIA[classe_base()] + _vel_itens()
+	return int(st("agilidade")) / DIV_MAGIA[classe_base()] + _vel_itens() + int(colecoes.get("vel", 0))
 
 
 func _vel_itens() -> int:
@@ -181,7 +225,7 @@ func _vel_itens() -> int:
 		elif s == 5:
 			v += vel
 		if (s <= 1 and int(it.grupo) <= 5 or s == 9) and int(it.get("exc", 0)) & 4:
-			v += 7
+			v += DicaItem.valor_tier(it, 2)
 	return v + (armas / 2 if n == 2 else armas)
 
 
@@ -195,7 +239,7 @@ func _draw() -> void:
 	draw_texture_rect(_tex.inv_baixo, Rect2(0, A - 45, 190, 45), false)
 	var f := get_theme_default_font()
 	var c := classe_base()
-	_texto(f, Vector2(0, 21), str(eu.get("nome", "")), L, 11, Color8(200, 220, 255), true)
+	_texto(HudMu.fonte_titulo(f), Vector2(0, 21), str(eu.get("nome", "")), L, 11, HudMu.cor_titulo(Color8(200, 220, 255)), HudMu.tema == 0)
 	_texto(f, Vector2(0, 36), "(%s)" % NOMES_CLASSE[c], L, 10, Color(1, 1, 1, 0.8))
 	# quadro de cima
 	draw_rect(Rect2(12, 48, 160, 66), Color(0, 0, 0, 0.5))
@@ -211,12 +255,12 @@ func _draw() -> void:
 		0, 9, AZUL, false, HORIZONTAL_ALIGNMENT_LEFT)
 	# atributos
 	var nomes := [DicaItem.t(166), DicaItem.t(167), DicaItem.t(169), DicaItem.t(168), DicaItem.t(1900)]
-	var valores := [eu.get("forca", 0), eu.get("agilidade", 0), eu.get("vitalidade", 0), eu.get("energia", 0), eu.get("comando", 0)]
+	var valores := [st("forca"), st("agilidade"), st("vitalidade"), st("energia"), st("comando")]
 	for i in (5 if c == 4 else 4):
 		var y: float = ALTURAS[i]
 		draw_texture_rect(_tex.cha_caixa, Rect2(11, y, 170, 21), false)
 		_texto(f, Vector2(12, y + 15), nomes[i], 74, 10, AMARELO, true)
-		_texto(f, Vector2(86, y + 15), str(valores[i]), 86, 10, AMARELO, true)
+		_texto(f, Vector2(86, y + 15), str(valores[i]), 86, 10, AZUL if valores[i] > int(eu.get(["forca", "agilidade", "vitalidade", "energia", "comando"][i], 0)) else AMARELO, true)
 		if pontos > 0:
 			var r := Rect2(160, y + 2, 16, 15)
 			var fr := 1 if _apertado == i or (r.has_point(_mouse) and esperando) else 0
@@ -227,10 +271,25 @@ func _draw() -> void:
 		var y0: float = ALTURAS[i] + 34
 		for j in linhas[i].size():
 			_texto(f, Vector2(20, y0 + 13 * j), linhas[i][j], 0, 9, Color.WHITE, false, HORIZONTAL_ALIGNMENT_LEFT)
+	# bonus das colecoes (rodada 27): uma linha acima dos botoes
+	if colecoes:
+		var partes := []
+		for t in colecoes:
+			partes.append(JanelaColecoes.texto_bonus({"tipo": t, "valor": colecoes[t]}, true))
+		_texto(f, Vector2(0, 388), "Colecoes: " + " · ".join(partes), L, 8, Color8(230, 200, 120))
+	# alma (rodada 28): o primeiro bonus, o resto contado
+	if alma:
+		var partes := []
+		for t in alma:
+			if partes.size() < 1:
+				partes.append(JanelaAlma.texto_bonus(t, alma[t]))
+		if alma.size() > 1:
+			partes.append("mais %d no F10" % (alma.size() - 1))
+		_texto(f, Vector2(0, 378 if colecoes else 388), "Alma: " + " · ".join(partes), L, 8, Color8(150, 200, 255))
 	# botoes de baixo: fechar, quest, pet, master
 	var bx := [13, 50, 87, 124]
 	var bt := ["inv_sair", "cha_quest", "cha_pet", "cha_master"]
-	for i in 4:
+	for i in (4 if JanelaMaster.LIGADA else 3):   # master desligada: o botao some
 		var r := Rect2(bx[i], 392, 36, 29)
 		draw_texture_rect_region(_tex[bt[i]], r, Rect2(0, 29 * (1 if r.has_point(_mouse) else 0), 36, 29))
 	if Rect2(13, 392, 36, 29).has_point(_mouse):
@@ -243,9 +302,10 @@ func _linhas(c: int) -> Array:
 	var agi := [DicaItem.t(208, [defesa(), taxa_defesa()]), DicaItem.t(64, [velocidade()])]
 	var vit := [DicaItem.t(211, [eu.get("vida", 0), eu.get("vida_max", 0)])]
 	var ene := [DicaItem.t(213, [eu.get("mana", 0), eu.get("mana_max", 0)])]
-	var e: int = eu.get("energia", 0)
+	var e: int = st("energia")
 	if c in [0, 3, 5]:
-		ene.append(DicaItem.t(216, [e / 9, e / 4]))
+		var b := brincos()
+		ene.append(DicaItem.t(216, [e / 9 + b.x, e / 4 + b.y]))
 	match c:
 		1: ene.append(DicaItem.t(582, [200 + e / 10]))
 		3: ene.append(DicaItem.t(582, [200]))
@@ -313,7 +373,7 @@ func _clique(p: Vector2) -> void:
 	if Rect2(87, 392, 36, 29).has_point(p):
 		abrir_pet.emit()
 		return
-	if Rect2(124, 392, 36, 29).has_point(p):
+	if JanelaMaster.LIGADA and Rect2(124, 392, 36, 29).has_point(p):
 		abrir_master.emit()
 		return
 	if int(eu.get("pontos", 0)) <= 0 or esperando:

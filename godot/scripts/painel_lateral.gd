@@ -23,9 +23,9 @@ static func carregar() -> void:
 		return
 	for n in ["inv_fundo", "inv_topo01", "inv_topo04", "inv_esq", "inv_dir", "inv_baixo", "inv_sair", "btn_vazio",
 			"btn_pequeno", "win_check"]:
-		tex[n] = load(PASTA + n + ".png")
+		tex[n] = HudMu.peca(PASTA + n + ".png")
 	for n in ["botao", "seta_cima", "seta_baixo"]:
-		tex[n] = load(PASTA + "castelo/" + n + ".png")
+		tex[n] = HudMu.peca(PASTA + "castelo/" + n + ".png")
 
 
 func _ready() -> void:
@@ -38,7 +38,7 @@ func _ready() -> void:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)
@@ -92,6 +92,11 @@ func texto(p: Vector2, t: String, largura: float, cor := Color.WHITE, negrito :=
 	draw_string(f, p, t, alinha, w, tam, cor)
 	if negrito:
 		draw_string(f, p + Vector2(0.6, 0), t, alinha, w, tam, cor)
+
+
+# titulo da janela no centro do topo, creme do padrao (TemaJoia.TITULO, ESTILO_HUD.md)
+func titulo(t: String, y := 12.0) -> void:
+	texto(Vector2(0, y + 9), t, L, TemaJoia.TITULO, true)
 
 
 func largura_texto(t: String) -> float:

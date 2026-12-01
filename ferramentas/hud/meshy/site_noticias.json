@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc73-fa85-77dc-bd63-7a96433802f8",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "dark fantasy MMORPG key art, painterly, cinematic warm torchlight, rich gold and deep brown palette, no text, no logo, a knight in ornate dark armor with glowing blue sword fighting a giant winged demon queen in a ruined stone dungeon, sparks and embers, wide composition with empty dark space on the left",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794431515307,
+ "started_at": 1794431515319,
+ "finished_at": 1794431524594,
+ "expires_at": 1794690724594,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc73-fa85-77dc-bd63-7a96433802f8_0.png?Expires=1794690724&Signature=nYKTmH1L7pkNcjWAD7c1Lp8ImVxUdGCMC2eD6ZcDWLWp57GVNHlf0WQFICq-h0tSc~-SB3mxPly8FXEJR0WZjRva0-WURTLaXEvqVqHjuNhViGo0aZHM~z~WZog6~KixGlgUIKOLxGL-BMKYhMNEM8k9Nk96Xb6ihTsdxhu7aICHPsnVuUmP5e2qm52PklpU9hA2DSOyLkd27V30j-oo5PZFe9dF2NGSxTQDR9~Y7WB9wcGVDugX7YCxwcmslwbkvuzsQJTZMixMvySdYBsKhdZH6LMMmyfsDScBOq2nuLl-4k9dJlcv6Gqv~DGsAQxUBOabNxC1NRz9tmnrutqD8Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

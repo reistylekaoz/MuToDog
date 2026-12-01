@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-bfc2-7312-a676-cece79ba45e7",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of an ornate golden compass, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178465772,
+ "started_at": 1794178465780,
+ "finished_at": 1794178475345,
+ "expires_at": 1794437675345,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-bfc2-7312-a676-cece79ba45e7_0.png?Expires=1794437675&Signature=Fu1Z1pijvBWmam4q2vya8MupaJBbMbVliH6-QrgNi~zUK~049flQfeE3KhbCOeS~dNuwwIk7I8sbLR3sqXdyTPBUZxQOxuR5hSmnjdfMtnwp1bd5WS4I8F3oPoSOfA60xAOZBNQbdRMGm3kAUMHqfT~1wMVbIr0COBR3gddZr5akNjN7brjqxOCOKWswYQveoDouGUAVgJ7Ca2oI0Sy4GfuLe27OEtyi-W1OHDqNMS5xNevLk8xeygSplDTFOhTSQfCMw9FPQSDfWmtY4EUD2Ws6MReZCgKJseSIJxR18kEi-1lCiKItj8Ljo0k13sHloH2gdFVGRG99~sRrzUSXbw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>HUD 2 Acao</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="comum.js"></script>
+<style>
+/* Proposta 2, Acao: o jeito dos MMO de agora (Lost Ark, BDO): quadro do personagem e do alvo em cima, barra de
+   skills grande no meio de baixo, missoes do lado do minimapa. Placas angulosas, metal escuro e azul */
+:root { --placa: linear-gradient(180deg, rgba(22,27,38,.92), rgba(10,13,20,.92)); --linha: #2c3a55; --acento: #5fb4ff;
+  --texto: #eef3fb; --apagado: #8d9ab2; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; background: #000 url(img/fundo.png) center/cover; font-family: Rajdhani, sans-serif; color: var(--texto); position: relative; font-weight: 600; }
+.placa { background: var(--placa); border: 1px solid var(--linha); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+/* quadro do personagem */
+.quadro { position: absolute; left: 14px; top: 14px; width: 330px; display: flex; gap: 10px; padding: 10px; }
+.retrato { width: 72px; height: 72px; flex: none; background: radial-gradient(circle at 40% 30%, #2b3a57, #0c111b); border: 1px solid var(--acento); position: relative; display: grid; place-items: center; font-size: 13px; color: var(--apagado); }
+.retrato b { position: absolute; left: -6px; bottom: -6px; background: #0c111b; border: 1px solid var(--acento); padding: 0 6px; font-size: 15px; color: #fff; }
+.dados { flex: 1; } .dados h1 { font-size: 18px; letter-spacing: .5px; line-height: 1; } .dados h1 small { color: var(--apagado); font-size: 13px; font-weight: 500; margin-left: 6px; }
+.bar { height: 14px; background: #070a10; border: 1px solid #1f2a40; margin-top: 5px; position: relative; }
+.bar i { display: block; height: 100%; }
+.bar span { position: absolute; inset: 0; font-size: 11.5px; line-height: 13px; text-align: center; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.bar.peq { height: 7px; margin-top: 3px; }
+.buffs { display: flex; gap: 4px; margin-top: 6px; } .buffs i { width: 22px; height: 22px; border: 1px solid #3a4a68; display: block; }
+/* alvo */
+.alvo { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: 360px; padding: 8px 14px; text-align: center; }
+.alvo h2 { font-size: 16px; color: #ff9a8a; letter-spacing: .5px; } .alvo h2 small { color: var(--apagado); font-weight: 500; font-size: 13px; }
+/* minimapa e missoes */
+.mapa { position: absolute; right: 14px; top: 14px; width: 190px; padding: 6px; }
+.mapa .img { height: 160px; background: url(img/mapa.png) center/cover; position: relative; border: 1px solid #1f2a40; }
+.mapa .img::after { content: ''; position: absolute; left: 50%; top: 50%; border: 7px solid transparent; border-bottom: 12px solid var(--acento); margin: -12px -7px; filter: drop-shadow(0 0 3px #000); }
+.mapa .rodape { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 2px 0; } .mapa .rodape span { color: var(--apagado); }
+.missoes { position: absolute; right: 14px; top: 228px; width: 220px; padding: 10px 12px; font-size: 13.5px; }
+.missoes h3 { font-size: 12px; letter-spacing: 1.5px; color: var(--acento); margin-bottom: 6px; }
+.missoes p { color: #ffd36b; } .missoes li { list-style: none; color: var(--apagado); font-weight: 500; margin: 2px 0 8px 0; }
+/* barra de baixo */
+.baixo { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.exp { width: 640px; height: 6px; background: #070a10; border: 1px solid #1f2a40; position: relative; margin-bottom: 6px; }
+.exp i { display: block; height: 100%; background: linear-gradient(90deg, #3d7bff, #5fd1ff); }
+.exp span { position: absolute; right: 0; top: -17px; font-size: 12px; color: var(--apagado); text-shadow: 0 1px 2px #000; }
+.exp::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 63px, rgba(0,0,0,.8) 63px 64px); }
+.skills { display: grid; grid-template-columns: repeat(10, 52px); gap: 5px; padding: 8px 12px; }
+.slot { width: 52px; height: 52px; position: relative; border: 1px solid #3a4a68; }
+.slot .k { position: absolute; right: 2px; bottom: 0; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.slot .m { position: absolute; left: 3px; top: 1px; font-size: 10.5px; color: #8fc0ff; text-shadow: 0 0 3px #000; }
+.slot.cd::after { content: '2.4'; position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.7) 0 62%, transparent 0); display: grid; place-items: center; font-size: 17px; }
+.slot.ativa { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento), 0 0 12px rgba(95,180,255,.6); }
+.pocoes { position: absolute; right: 14px; bottom: 68px; display: flex; gap: 5px; padding: 8px; }
+.pocoes .slot { width: 44px; height: 44px; background-size: cover; background-position: center; }
+.dock { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 4px; padding: 6px; }
+.dock div { width: 36px; height: 36px; display: grid; place-items: center; color: #c9d4e6; border: 1px solid transparent; position: relative; }
+.dock div.on { border-color: var(--acento); color: #fff; }
+.dock div small { position: absolute; right: 1px; bottom: -2px; font-size: 10px; color: var(--apagado); }
+.chat { position: absolute; left: 14px; bottom: 14px; width: 360px; padding: 8px 12px; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.chat .abas { display: flex; gap: 12px; font-size: 12px; font-weight: 700; color: var(--apagado); margin-bottom: 4px; letter-spacing: 1px; } .chat .abas b { color: var(--acento); }
+.chat .s { color: #8fb4ff; } .chat .g { color: #ffd36b; }
+</style></head><body>
+<div class="quadro placa"><div class="retrato">DK<b id="lv"></b></div><div class="dados"><h1 id="nome"></h1>
+  <div class="bar" id="hp"></div><div class="bar" id="mp"></div><div class="bar peq" id="sd"></div><div class="bar peq" id="ag"></div>
+  <div class="buffs" id="buffs"></div></div></div>
+<div class="alvo placa"><h2>Spider <small>Nível 2</small></h2><div class="bar"><i style="width:72%;background:linear-gradient(90deg,#c0392b,#ff6b5a)"></i><span>72%</span></div></div>
+<div class="mapa placa"><div class="img"></div><div class="rodape"><b id="mapa"></b><span id="xy"></span></div></div>
+<div class="missoes placa"><h3>MISSÕES</h3><p>Caçar no Lost Tower</p><li>Shadow 12 / 30</li><p>Blood Castle 3</p><li>Começa em 18 min</li></div>
+<div class="chat placa"><div class="abas"><b>GERAL</b><span>GRUPO</span><span>GUILDA</span><span>SUSSURRO</span></div><div>Entrou em Noria (175, 107).</div><div class="s">[Sistema] 1 carta na caixa de correio.</div><div class="g">[Guilda] Kaoz: bora BC as 20h?</div></div>
+<div class="baixo"><div class="exp"><i id="expb"></i><span id="expn"></span></div><div class="skills placa" id="skills"></div></div>
+<div class="pocoes placa" id="pocoes"></div>
+<div class="dock placa" id="dock"></div>
+<script>
+document.getElementById('lv').textContent = EU.nivel;
+document.getElementById('nome').innerHTML = `${EU.nome}<small>${EU.classe}</small>`;
+const bar = (id, a, c1, c2, txt) => document.getElementById(id).innerHTML = `<i style="width:${pct(a)};background:linear-gradient(90deg,${c1},${c2})"></i>${txt ? `<span>${num(a[0])} / ${num(a[1])}</span>` : ''}`;
+bar('hp', EU.hp, '#b3182b', '#ff4d5e', 1); bar('mp', EU.mp, '#1f4fbf', '#4d8dff', 1); bar('sd', EU.sd, '#b58a10', '#ffc83d'); bar('ag', EU.ag, '#17945a', '#4fe39a');
+document.getElementById('buffs').innerHTML = BUFFS.map(b => `<i style="${icone('buff1', 10, b - 1, 22, 22)}"></i>`).join('');
+document.getElementById('mapa').textContent = EU.mapa; document.getElementById('xy').textContent = `${EU.x}, ${EU.y}`;
+document.getElementById('expb').style.width = EU.exp + '%'; document.getElementById('expn').textContent = `Nível ${EU.nivel} · ${EU.exp.toFixed(1)}%`;
+const mana = [22, 15, 30, 40, 45, 50, 35, 60, 80, 0];
+document.getElementById('skills').innerHTML = SKILLS.map((s, i) => `<div class="slot ${i == 3 ? 'ativa' : ''} ${i == 6 ? 'cd' : ''}" style="${icone('skill1', 8, s, 52, 52)}">${mana[i] ? `<span class="m">${mana[i]}</span>` : ''}<span class="k">${(i + 1) % 10}</span></div>`).join('');
+document.getElementById('pocoes').innerHTML = [['vida', 'Q', 48], ['mana', 'W', 31], ['ag', 'E', 12]].map(([p, k, n]) => `<div class="slot" style="background-image:url(img/pot_${p}.png)"><span class="m" style="color:#fff">${n}</span><span class="k">${k}</span></div>`).join('');
+document.getElementById('dock').innerHTML = [['inv', 'I'], ['pers', 'C'], ['quest', 'T'], ['mapa', 'M'], ['amigos', 'F'], ['menu', 'U']].map(([n, k], i) => `<div class="${i == 1 ? 'on' : ''}">${svg(n, 19)}<small>${k}</small></div>`).join('');
+</script></body></html>

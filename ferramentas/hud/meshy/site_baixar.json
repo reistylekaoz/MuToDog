@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc73-fa82-70b0-ada4-bbf516127a22",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "dark fantasy MMORPG key art, painterly, cinematic warm torchlight, rich gold and deep brown palette, no text, no logo, a massive ancient stone portal glowing with white and golden light inside a cavern, a lone hooded wanderer walking toward it, floating rock shards, empty dark space on the left",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794431515283,
+ "started_at": 1794431515298,
+ "finished_at": 1794431524516,
+ "expires_at": 1794690724516,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc73-fa82-70b0-ada4-bbf516127a22_0.png?Expires=1794690724&Signature=EvD6UsWcpqpnfyDZGcVkzyWgliewSbDaqqGfVfFYyncXVqxw0KdbgdzHPuvHO4f8SkKBv8TfcZQdbxvQDPJ7Fh6yDVV5R~LqINR6gou7qtkNQOTnIYD15GttuhXPfCkDngMey50x6doKNiSDkEfJN0Qev6mHqmeW2as-Tr4c0mzazE6l6~6oeqRTofIhGFXEBvvkDI5H3RuVGjeEgtipyE-41SismlFujIY4ur3oN05a4-xBeXLplWAf8fdBc9sgd2AwdDZ26PWHA~cZybiwQuKJNnkvHtTFKlXKa7VXXF6gMDGT3rnLLsfWXzjnSBzUVyE3Z113xHiwKHZio38cRQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

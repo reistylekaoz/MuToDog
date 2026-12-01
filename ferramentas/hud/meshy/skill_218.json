@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e6-9774-7477-803b-d51087483c4d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a fierce screaming spectral face with glowing red eyes engulfed in dark purple and crimson flames, dark magenta background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, full-bleed rectangular painting (not a round badge, not a medallion, not a circle, no white or empty corners), strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573244286,
+ "started_at": 1794573244295,
+ "finished_at": 1794573250602,
+ "expires_at": 1794832450602,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e6-9774-7477-803b-d51087483c4d_0.png?Expires=1794832450&Signature=m1B-cG~KxJ7WtzL7qbtc1zE-jdUPq9qFxgw4wrsy8aP-Y3bTzTs8d0XqXgXrUppBjeXFrmlwEw4O6R20-Yy2oQ2Qm3SUGH0i-4wCd5nWgW0BNJufNua1LEi3EZGBXck9tTEwZzWAH5wYJu6z2hExJD-QDmTULGHdhUoP44BfIUQyYCgVeIHhgGLDi03GtEdPrrr6uKtVjhxK-3y2XhzyKr36u6ODM-DR5A3h6XEEQPgUDFyyh9dwqFCdNxLTaWHWpa5FfmxrFQ4VUCdv~sj9B~522ygngYplvA2ASNaSqwJa4Inl5KmJ6xXzRk1Cva2PZVZvcV~XSWc6f-i7JopAhQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

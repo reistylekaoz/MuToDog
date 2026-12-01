@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-717f-72f0-9e2a-1977049a27bd",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a powerful bare fist with a golden gauntlet punching forward, a bright orange impact burst around the knuckles, fiery orange background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573169051,
+ "started_at": 1794573169060,
+ "finished_at": 1794573177643,
+ "expires_at": 1794832377643,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-717f-72f0-9e2a-1977049a27bd_0.png?Expires=1794832377&Signature=YSEzuDZRDjcf1JpDlCtkvfXSwyUlt9hS7A0cAZ7oJijDeaM5vLu3aipYtx2mF~rGbERqTqMyZkJYyYqNcIgDTl1zy2ZneJVA9GwrldpVJczsr3ptfKDij0IzeFeKsms9Zdn59hTwLkTeMVBbJ0sC1NSTrz8AINxJxM4khvn8cmUf2BMN7Ncilh0Dnf5TCY1FhRKf8jYca8DgrjT3GnA-7yYjDg7OjcoPoTbHmUrCKTeHgmraTD2vYyJhQ0bcnq12XgLZPYXVQ7mjqNTeWWD~EMTuquuWD2KwI0jvJUmuyb7bManTQOrCwB~kgbU7~kGETmr7qfnNXEfzmKSQqLqwMw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

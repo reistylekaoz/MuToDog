@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-b8e2-75b2-b73f-7c818af154d1",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "two crossed muscular forearms with golden bracers forming a glowing protective barrier in front of them, teal background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573187310,
+ "started_at": 1794573187319,
+ "finished_at": 1794573194988,
+ "expires_at": 1794832394988,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-b8e2-75b2-b73f-7c818af154d1_0.png?Expires=1794832394&Signature=kyrqAX2SgOl3QtqZeONOoxg2RAygir0osX4jKUXU3Fdt0zERNn9XQwSZ7FSXvlPSspCiJyJTtlC29qpqCcECGuPGceXxFwjnor4SG4JOUio5Ss9OEEl7nqvo3KugpjesmXatSHKnV8FsQ0W56A28C2zTdNnjnzMiJk-WNiJxCBOT0KedhJ2vFvylZjnghguybjwXz44z~sG5nG9Jr6kk2c-uhg0EQF0S5gtzC9~~7GY2AETtl9MgFroKNK5qoSkb5abYVMXsMVRG2NOxpUNNdxSUSA2yzhwnRr-2MCz9O~K2i5pnT53~rkNdWa1WCNzf8zG1VCuwSoh4eOlAfp1sIg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

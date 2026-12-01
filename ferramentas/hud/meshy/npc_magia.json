@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-54ee-7486-8acc-879d3c8c8b60",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a glowing purple magic orb on top of an ornate golden staff head, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529252603,
+ "started_at": 1794529252615,
+ "finished_at": 1794529260696,
+ "expires_at": 1794788460696,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-54ee-7486-8acc-879d3c8c8b60_0.png?Expires=1794788460&Signature=QYQ3XtLOVRenZSuVxDgm09muyhEUGCk~lmNTTUg3-4Mzpbe7KBXUz3T8u6gxJdoyOzkAn-n7vItkY1YE6wxsOBo-tdw802ZBf5S0P76xnmeyDVHXIyzhJWwijA-YsuZI0dtcU7gLowxQGwn105sArIR4XJDssH8tV7Wrcw3lfBPhIJp3kWnsW3TWaTMh-dikDOpxLrwj-KEzyXGZ96ZGYg9ZYm5GBuyJqV3eWJeOM7tFoNJao0UIpvVZ1K9VRAN8DRRTK2OUviIUjr8ZZDs62jXj8l-R4DqKVPisgMKe4v8hUj5kvxe2kcqOIMSJfcjotm6X0AO-6iR4DZIzzzFDKQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

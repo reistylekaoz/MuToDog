@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc2b-0d0d-770b-9af7-f1bf236e1d65",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Quest giver NPC: elderly wandering sage with long white beard, deep blue hooded robe with silver runic embroidery, holding a glowing open scroll in one hand and a tall staff with a blue crystal lantern, leather satchel full of rolled quest scrolls. full body character concept art, front view, standing straight with arms slightly away from body, plain light grey background, MU Online fantasy MMORPG style, high detail, game NPC, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794426735908,
+ "started_at": 1794426735923,
+ "finished_at": 1794426744222,
+ "expires_at": 1794685944222,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc2b-0d0d-770b-9af7-f1bf236e1d65_0.png?Expires=1794685944&Signature=oJYkLS2nqvz0zTTLkFRIML6T6x4NXv9JiVQ8QaIxyuZma1Py2KlVyPbj0AqpW7JLfW7ooui~KY4eUbSmBkF0Kj0e7r6-nImC49UIX401dQEn~b4O8wtdcLM~vm7-Q2Zw7pKySWDUpt9IaMaJCFsru3WBiI67CSWvWJ1W6dWlhvZ3j3qWEyPyr-YeeLJe5ZeWGDN8kXV8FTJ2bypTm5SG7JjwcLljWcax-mbYR9LUYXZldZHsQQhFKkzVH-gfgY2qlKHODC7EzddvQvoc7sHGBEs3ABv-uxgQIBKIswrGo5JugV8Ao10zbPyXAnv3UDCRqDR75niuDcrN-psD9V6hWQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

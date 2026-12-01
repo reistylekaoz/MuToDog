@@ -8,10 +8,18 @@ extends RefCounted
 # partida (os hd_*.pck por ultimo, por cima: texturas HD). Nos testes headless os dados estao no projeto e nada e carregado.
 # Uso: await PacoteMapa.carregar(no_qualquer, numero_do_mundo)
 
-const FORA := [2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 19, 25, 31, 32, 34, 35, 38, 39, 40, 42, 43, 47, 52, 57, 58, 59, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82]
+const FORA := [2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 19, 25, 31, 32, 34, 35, 38, 39, 40, 42, 43, 47, 52, 57, 58, 59, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 91]
 # pacote 0 (mapas/mundo0.pck): os monstros dos eventos (Blood Castle, Kalima, Chaos Castle,
 # Imperial Fortress, Doppelganger...), baixado na primeira vez que um deles aparece
 const MONSTROS := 0
+# pacote 990 (mapas/mundo990.pck, 14/11): as texturas da aura por forca (efeitos/aura, Aura), baixado na primeira aura
+const AURA := 990
+# pacote 991 (mapas/mundo991.pck, 14/11): as pecas do azul de 09/11 (dados/hud/janela), so com ?tema=azul
+const AZUL := 991
+# pacote 992 (mapas/mundo992.pck, 14/11): os bichos da Summoner (Sahamutt, Neil, Lagle) e as facas da Neil
+# (dados/efeitos, EfeitoSkill._sahamutt/_neil/_lagle), baixado na primeira invocacao
+const INVOCACAO := 992
+const ARQ_INVOCACAO := ["summon_sahamutt", "summon_neil", "summon_lagul", "nelleff_nife01", "nell_nifegrund01"]
 static var _prontos := {}
 static var _tentados := {}
 static var _baixando := {}
@@ -89,8 +97,28 @@ static func porque(numero: int) -> String:
 		_tentados.has(MONSTROS), ResourceLoader.exists("res://dados/mundo0/altura.png")]
 
 
+static func precisa_aura() -> bool:
+	return OS.has_feature("web") and not _prontos.has(AURA) and not ResourceLoader.exists("res://efeitos/aura/chama.webp")
+
+
+static func precisa_invocacao() -> bool:
+	return OS.has_feature("web") and not _prontos.has(INVOCACAO) and not ResourceLoader.exists("res://dados/efeitos/summon_neil.glb")
+
+
 static func carregar(pai: Node, numero: int) -> bool:
-	if not (precisa_monstros() if numero == MONSTROS else precisa(numero)):
+	var falta := precisa_monstros() if numero == MONSTROS else (precisa_aura() if numero == AURA else precisa(numero))
+	if numero == INVOCACAO:
+		falta = precisa_invocacao()
+		# dois Summoners ao mesmo tempo: o segundo espera o download do primeiro
+		while _baixando.has(INVOCACAO):
+			await pai.get_tree().process_frame
+		if _prontos.has(INVOCACAO):
+			return true
+		if _tentados.has(INVOCACAO):
+			return false
+	if numero == AZUL:
+		falta = OS.has_feature("web") and not _prontos.has(AZUL) and not ResourceLoader.exists("res://dados/hud/janela/jm_moldura.png")
+	if not falta:
 		return true
 	_tentados[numero] = true
 	_baixando[numero] = true

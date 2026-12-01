@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e6-0de9-76c0-a0bc-41cc4561d867",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a dented steel shield with a big glowing red arrow pointing down in front of it, dark red background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573209081,
+ "started_at": 1794573209091,
+ "finished_at": 1794573216300,
+ "expires_at": 1794832416300,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e6-0de9-76c0-a0bc-41cc4561d867_0.png?Expires=1794832416&Signature=Je-GUJ6cYXCCMEbZCMAtvq2K1vqTvj7aWL-qKyJZjLvVjOqt7PbCXFUqMQWI3kBur96q9qtXzO3h~FWTXEcexdTnKxo28hq-l6lvXKQesekNqiWxVYhObnLPvVxx4oJAEV4NtsyVz6-GpUY4sPB8TmO2T3klBrO5v3epSiNki5M8EDZazl8Smr4PukbRTA3VYpjtjT0CFFt2IMlB8Fx1rn4d~3sb7UFsKr0qJo~eOlrjlt5jrjF90GFeKT3fIJFRQY~8myyYbe5FscOM-aImoZ4GJb0HfyGfIKSHfz-LntAu45sfkocSDhzLp4tWQ-eoLAwBj1zzMhJ3ipV8~xG8IA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

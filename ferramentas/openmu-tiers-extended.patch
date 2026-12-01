@@ -1,0 +1,93 @@
+diff --git a/src/GameServer/RemoteView/ItemSerializerExtended.cs b/src/GameServer/RemoteView/ItemSerializerExtended.cs
+index b5a60f8..8095794 100644
+--- a/src/GameServer/RemoteView/ItemSerializerExtended.cs
++++ b/src/GameServer/RemoteView/ItemSerializerExtended.cs
+@@ -41,6 +41,11 @@ public class ItemSerializerExtended : IItemSerializer
+         HasSockets = 0x80,
+     }
+ 
++    // estudo: rodada 18 do MuMain (o bloco dos tiers, WriteEstudoBlock)
++    private const byte EstudoBlockFlag = 0x80;
++
++    private const int EstudoBlockLength = 4;
++
+     /// <inheritdoc/>
+     public int NeededSpace => 15;
+ 
+@@ -103,7 +108,24 @@ public class ItemSerializerExtended : IItemSerializer
+             SetSocketBytes(targetStruct.Sockets, item);
+         }
+ 
+-        return targetStruct.Length;
++        var length = targetStruct.Length;
++
++        // estudo: rodada 18 do MuMain, bloco do estudo no fim do item excelente. O bit 0x80 do byte excelente (as
++        // opcoes usam so os bits 0..5) avisa que vem 4 bytes depois de tudo, os mesmos dos bytes 8..11 do formato S6
++        // (ItemSerializer): 3 bits de tier por linha (numero 1..6 da opcao em 3*(n-1), 7 = sem linha) e
++        // v = tier da Box of Kundun * 2048 + semente do ExcellentBonus (6 bits de cima do primeiro byte = v >> 8,
++        // ultimo byte = v & 0xFF; sem semente 0x3F e 0xE0 | tier da caixa, ou 0xFF). So vai se couber nos 15 bytes
++        // (item com socket fica sem, e o cliente conta Raro).
++        if (targetStruct.Options.HasFlag(OptionFlags.HasExcellent)
++            && !targetStruct.Options.HasFlag(OptionFlags.HasSockets)
++            && length + EstudoBlockLength <= this.NeededSpace)
++        {
++            WriteEstudoBlock(target.Slice(length, EstudoBlockLength), item);
++            targetStruct.Excellent |= EstudoBlockFlag;
++            length += EstudoBlockLength;
++        }
++
++        return length;
+     }
+ 
+     /// <inheritdoc />
+@@ -135,11 +157,11 @@ public class ItemSerializerExtended : IItemSerializer
+         {
+             if (item.IsWing())
+             {
+-                ReadWingOptionBits(itemStruct.Excellent, persistenceContext, item);
++                ReadWingOptionBits((byte)(itemStruct.Excellent & ~EstudoBlockFlag), persistenceContext, item);
+             }
+             else
+             {
+-                ReadExcellentOptionBits(itemStruct.Excellent, persistenceContext, item);
++                ReadExcellentOptionBits((byte)(itemStruct.Excellent & ~EstudoBlockFlag), persistenceContext, item);
+             }
+         }
+ 
+@@ -167,6 +189,36 @@ public class ItemSerializerExtended : IItemSerializer
+         return item;
+     }
+ 
++    private static void WriteEstudoBlock(Span<byte> block, Item item)
++    {
++        var bits = 0xFFFFFF;
++        foreach (var link in item.ItemOptions)
++        {
++            if (ExcellentTiers.HasTier(link.ItemOption) && link.ItemOption!.Number is >= 1 and <= 6)
++            {
++                var shift = 3 * (link.ItemOption.Number - 1);
++                bits = (bits & ~(7 << shift)) | (ExcellentTiers.TierOf(link) << shift);
++            }
++        }
++
++        block[0] = (byte)(bits >> 16);
++        block[1] = (byte)(bits >> 8);
++        block[2] = (byte)bits;
++        block[3] = 0xFF;
++
++        var kundun = item.Definition?.PetExperienceFormula is null ? item.PetExperience & 0xF : 0;
++        if (ExcellentBonus.SeedOf(item) is { } seed)
++        {
++            var v = (Math.Min(kundun, 5) << 11) | seed;
++            block[0] = (byte)((block[0] & 0x03) | ((v >> 8) << 2));
++            block[3] = (byte)v;
++        }
++        else if (kundun is >= 1 and <= 15)
++        {
++            block[3] = (byte)(0xE0 | kundun);
++        }
++    }
++
+     private OptionFlags GetOptionFlags(Item item)
+     {
+         OptionFlags result = default;

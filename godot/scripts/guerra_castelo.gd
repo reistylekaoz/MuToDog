@@ -72,8 +72,8 @@ var _quadro := 0.0
 func _ready() -> void:
 	for n in ["mm_moldura", "mm_tempo", "mm_mapa", "mm_grupo", "mm_comando", "mm_alfa", "cmd_ataque", "cmd_defesa", "cmd_espera",
 			"mm_skill", "skill_cima", "skill_baixo"]:
-		_tex[n] = load(PASTA + n + ".png")
-	_tex.icones = load("res://dados/hud/skill2.png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
+	_tex.icones = HudMu.textura("skill2")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()

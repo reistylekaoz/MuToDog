@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-54ad-726c-a4e6-8aa53f32f3fb",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of two crossed steel longswords with golden hilts, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529252536,
+ "started_at": 1794529252545,
+ "finished_at": 1794529259516,
+ "expires_at": 1794788459516,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-54ad-726c-a4e6-8aa53f32f3fb_0.png?Expires=1794788459&Signature=AUuZAYwVD9jKV2yszPIvG1f~lJ05Hb-OcqxYUo1n9T0tAaxK5NbFRLPnaCuQWjvG16RJEh9p~HhSUazPUGoP3VoECK1rZmQnVzuncIBjZFWkzRNwHf4AbbhhzAPs611XHyf75F50bcOPWN6Ddb3UjrtLbmzsUeN44RcpOV4b4YilNOg0IBkinU8IzFjvJfeh~A6ix0CmrUUxWslrFXs4srEbrThIdzI8d7l7bf8wC73RDAY3OAgE1iJ2zdQb3K6uHnW3LSSBi~MpqNw0onIWLoQe9EAVTrqLE1dpqMcTCCGSwON2cX9rwtoW9t1WJQvElWECe4MOfYJkN3BDKS30JQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e4-9349-7094-8834-6566b4685e60",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a stream of glowing red life essence being pulled out of a heart into an open clawed hand wreathed in dark purple magic, deep crimson and violet background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573112154,
+ "started_at": 1794573112167,
+ "finished_at": 1794573120105,
+ "expires_at": 1794832320105,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e4-9349-7094-8834-6566b4685e60_0.png?Expires=1794832320&Signature=PzqSjs2cRF00agBBWZQISrlJpn-FkEvh1iHOS8lm8UnkxJbtMuJDFlsVHn3mlNjl-kLy5J8lmvLN2i9Hkv7sduiYAzavYjJj~14OURL59dKFNfSQc87ZJN7nB4yq1iXP4mXEzQ34CpB5ZIoXe6ZqA4MMQSAyhJGkj1AEjahiCurX13Ec6r3ZqU20wNktGf3fqc-tdT4AESxMqBc4Jva17ZHrKJh591-GbpPNPYyYn1Sfm8Bye7-c2Yp-S5qbdMNrsFFYrig~fa5qAFtDnNB0kuChz2txfIYrShJIrT7JmMf17qV3fmMsXgP3qqgzzwlj5dvHjcFlJhKZYwyWwVJfMQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

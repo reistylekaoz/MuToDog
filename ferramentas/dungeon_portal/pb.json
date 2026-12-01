@@ -1,0 +1,16 @@
+{
+ "id": "01a1e28c-4bf0-752f-86a8-3a4c4a32929d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Small ancient stone ring portal: weathered grey stone ring gate with carved bone and skull details, green soul fire braziers on both sides, swirling green and black vortex in the middle, mossy broken steps. MU Online fantasy MMORPG dungeon entrance prop, small standalone portal on a round stone base, game concept art, single object, full view, three quarter view, centered, plain dark background, high detail, polished, no characters, no text, no watermark, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794802207750,
+ "started_at": 1794802207760,
+ "finished_at": 1794802214685,
+ "expires_at": 1795061414685,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1e28c-4bf0-752f-86a8-3a4c4a32929d_0.png?Expires=1795061414&Signature=oXHRJ3ZBumSV4xd1u4zo2Y4ueQ7LP2Who2rxZQD6MMTVgINQJc~M7oHlwEZ5F3M~xWLL74qwQZP4B698Nqiej0LsapyC3DMNbWStjw-7W3HV0i-wVOJIbnXHP9nxTR-~P3Ksw4xqGJBfpNUVIt9yZRgT~BhV4ghkGb86whtf9pp3Z~XfHMTnRWcLpsHiB19VoILHhe~iuxz9TZOQbWDhmP4MrVf~JTsuyUiGe8P3T-C0DAkTOphop-kN6XNz4utOCcdmNw~nH4Tgqfy5hM-OCfiOkKZOmxh3-x8hjzU~DIx1-ZChwziTCnR7DVEoMg6iYiBrw8OSIp79s~RsMXv6tw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

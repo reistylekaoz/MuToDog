@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-7177-7562-92d2-1fc1126d0e17",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a pale crescent moon with drifting swirls of soft purple sleep mist and tiny stars, deep night blue background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573169049,
+ "started_at": 1794573169068,
+ "finished_at": 1794573176897,
+ "expires_at": 1794832376897,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-7177-7562-92d2-1fc1126d0e17_0.png?Expires=1794832376&Signature=Ed2wQpmJIIdHrVzpBUbJEX1TQD9XNRMd4R8RJy4IeWKYUT01ClqcxTRuU4zqGEyyldWff41dPZqAQWmYItxeGWAQIKLBuQmGiTvGQeePOsRVcwuf0Z7BG4b4OYMk~9ajY~obFvB-ACsISdX6NUujNbuwZ03GAFlEFkZ17WKhDbwFKB1~XBubC07bRZ2XSWH6~hHmi08nAdDuSnyCeggvXKX~E3hQvx4Y2Py8N5wfMIY43MxNDMOQ~qxGKNWbAnWhm719oU-goJEi4xTbqSjyTNumfG4ZHY5~Txu4~XXu6IzoZcIrqW8eeNKBeZopIGZ0BC3DeMAAgvCD1bfHg7tP~g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

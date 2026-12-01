@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c00e-70a3-8466-7fbd53389a8a",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: a square stone arena in hell with demon horde and lava, devil square, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002023,
+ "started_at": 1794329002037,
+ "finished_at": 1794329009791,
+ "expires_at": 1794588209791,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c00e-70a3-8466-7fbd53389a8a_0.png?Expires=1794588209&Signature=bdC8lD6faJ7Oic-YEpYQ8FMfD8dn6nXBnOT9SGAkkQFy4pX0~sc2TqNZXtUTt9PDEK1D1kRqnFmUlT-Gg4aBnyy6DZUZo4Wig5QWT9da3g6apQNvO1O~skiFe5TH0HNBiTS3JVpc9JL9u5HYA0fSTshL3GwUUfbwQLi2GSVe2~9smmCQCCGh51UBDQ056zCvviQ8~GG~1ZZzvJA7kk87Y7mcFPFWSNP8bZZGWNAOy2oiARnqUEajq1RzO6XzDDEbL6GO6jStt9S5SAyrTI9t3C-ovxgLRVsT~cLRZqwKAvs~PSr0i~geAsZxFPcMOF8CxEsoJKZ5Y9BFFpHLbrMKQw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

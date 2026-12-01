@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-bfbf-7113-98e4-d227fb7486d9",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a steel knight helmet with a red plume, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178465753,
+ "started_at": 1794178465762,
+ "finished_at": 1794178473127,
+ "expires_at": 1794437673127,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-bfbf-7113-98e4-d227fb7486d9_0.png?Expires=1794437673&Signature=dqbFW5xWYvhNDQfVnV8qtRJsSH6xryz63APbh~bACgXLOGLt4z8Xav~84Pdg1dObCJ3S5g~GJ1dMzal9GEmGyooC5FfO12pg~aSQ1N18uNhGF2NGzOhddeU4xLz3it7SGY26Uy064pNqZvmlaVyA3Dq-cI6wwqYdnho4Na62iVbsI-a5nefbvCS7wrL3Q~6ipIry9XKrRdE4Kwb26xstKJe8yAfDbF5Bihwv~HJB2jehFXteEE27xzEJpjRmjPKTt2X9qU4cRmmY7jEgw-IiMPjCeL7GvlKH2BE-RxSLerNRsU~GCWHTHxEsqoKH116a1q7UWwUB00MxidgnEFbUvA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

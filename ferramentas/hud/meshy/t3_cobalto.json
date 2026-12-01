@@ -1,0 +1,16 @@
+{
+ "id": "01a1da63-5a17-7438-b7ea-c2abdc5413b2",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of deep cobalt blue enamel over metal, dark royal blue, very fine crackle and subtle depth, flat orthographic top-down view, even neutral soft lighting, matte, high detail, no text, no logo, no border, no frame, no objects",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794665306734,
+ "started_at": 1794665306744,
+ "finished_at": 1794665339326,
+ "expires_at": 1794924539326,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1da63-5a17-7438-b7ea-c2abdc5413b2_0.png?Expires=1794924539&Signature=by038tPCXiA5-zHp0CUQ9gE52l414jwEhwM~fEIfev0h4rM1wLJ7CMh6HxcU~1kVj9suxr~u2CkKqXD09HfcKKVHVVLI9iGy9gBp-usee6XNWbBalLngnnbyY9ViJaR3tZmUM-kpreM2SUh-d3tqn6vJbUM4HEbvUd~mB~oVLzeSjXWTqhhpAGuEKLowcKv8LilEQGbCqLoU8wSK8SNd7Db4NF2IaFhgFRv3XhDvtRA3B8BE~spsEzp5e6AUn2AQLdrRYCQjyUXJN~Kr2Dk7uOKoimTaoTKOOJ-UsKTCxTgyg0PLWFjebpigInF8xjYQbZa~b64jLpxPyLPRnpFgTw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

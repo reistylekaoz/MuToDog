@@ -68,12 +68,12 @@ func _ready() -> void:
 			"ctminmap_TeamB_box", "ctminmap_TeamA_member", "ctminmap_TeamB_member", "ctminmap_Relic", "ctminmap_Hero",
 			"ctscorealliedgaail", "ctscoreillsiongaail", "ctscorevs0", "ctscorevs1", "ctscoreleft", "ctscoreright",
 			"barra_fundo", "barra"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	for i in 10:
 		_tex["a%d" % i] = load(PASTA + "ctscorealliednum%d.png" % i)
 		_tex["i%d" % i] = load(PASTA + "ctscoreillusionnum%d.png" % i)
 	for n in ["numeros", "fonte_numeros", "inv_fundo", "msg_topo", "msg_baixo"]:
-		_tex[n] = load(Inventario.PASTA + n + ".png")
+		_tex[n] = HudMu.peca(Inventario.PASTA + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	painel = Control.new()

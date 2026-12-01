@@ -16,6 +16,17 @@ var inclinacao := 48.0
 var distancia := 12.0
 # no jogo (jogo.gd): a camera segue o personagem e o mapa diz onde da pra andar
 var modo_jogo := false
+# camera do jogo sem giro (pedido do Murilo, 03/11): a roda so aproxima, e quanto mais perto mais de frente
+# pro personagem, num arco (a inclinacao cai com o quadrado da aproximacao). curva = false: distancia e
+# inclinacao ficam como vieram (?camera=dist,inclinacao,giro dos testes).
+const LONGE := 20.0          # o mais longe que a camera vai (o padrao do MU)
+const PERTO := 5.0
+const INCLINA_LONGE := 50.0
+const INCLINA_PERTO := 12.0
+const PASSOS_ZOOM := 8       # voltas da roda do longe ate o perto
+static var zoom_jogo := 0.0  # 0 longe, 1 perto; segue de um mapa pro outro
+var curva := false
+var _zoom := -1.0            # o que esta na tela, correndo atras do zoom_jogo
 # camera parada (tela de escolha de personagem): o transform pronto, a abertura e o fundo
 var camera_fixa: Transform3D
 var fixa := false
@@ -79,6 +90,7 @@ func _ready() -> void:
 	$WorldEnvironment.environment.fog_enabled = distancia < 40.0
 	_mirar()
 	Polido.no_mundo(self)
+	VisualDream.aplicar(self)
 	if _heroi != "":
 		Polido.heroi(self, _heroi, _heroi_giro)
 	Polido.agendar_foto(self)
@@ -106,6 +118,7 @@ func _ler_parametros() -> void:
 	brilho = float(p.get("brilho", brilho))
 	# teste de remasterizacao (Polido): ?polido=luz|hd|tudo e ?heroi=<equipamento>
 	Polido.ler(p)
+	VisualDream.ler(p)
 	_heroi = str(p.get("heroi", "")).uri_decode()
 	_heroi_giro = float(p.get("heroi_giro", 0))
 
@@ -256,13 +269,22 @@ func _terreno() -> void:
 	for i in 32:
 		var img: Image = null
 		if por_indice.has(i):
-			img = (load(pasta + "tiles/%d.png" % i) as Texture2D).get_image()
+			img = (load(VisualDream.tile(self, i)) as Texture2D).get_image()
 			img.convert(Image.FORMAT_RGBA8)
-			img.generate_mipmaps()
 			repete[i] = float(por_indice[i].repete)
 			if primeira == null:
 				primeira = img
 		imgs.append(img)
+	# todas do tamanho da maior (o chao novo do VisualDream e 512; no navegador as do MU sao 256, no PC o HD e 512)
+	var tam := Vector2i.ZERO
+	for img in imgs:
+		if img:
+			tam = Vector2i(maxi(tam.x, img.get_width()), maxi(tam.y, img.get_height()))
+	for img in imgs:
+		if img and not img.has_mipmaps():
+			if img.get_size() != tam:
+				img.resize(tam.x, tam.y, Image.INTERPOLATE_LANCZOS)
+			img.generate_mipmaps()
 	for i in 32:
 		if imgs[i] == null:
 			imgs[i] = primeira
@@ -378,6 +400,7 @@ func trocar_luz(nome: String) -> void:
 	_luz_tex = load(pasta + nome) as Texture2D
 	for m: ShaderMaterial in materiais.values():
 		m.set_shader_parameter("luz_mapa", _luz_tex)
+	VisualDream.aplicar(self)
 
 
 func brilho_mapa() -> float:
@@ -490,12 +513,23 @@ func _mirar() -> void:
 	camera.look_at(a, Vector3.UP)
 
 
+# z 0 longe, 1 perto: a distancia anda reta e a inclinacao cai com z*z, entao a camera desce num arco
+func aplicar_zoom(z: float) -> void:
+	var dream := VisualDream.vale(numero)
+	distancia = lerpf(VisualDream.LONGE if dream else LONGE, PERTO, z)
+	inclinacao = lerpf(VisualDream.INCLINA_LONGE if dream else INCLINA_LONGE, INCLINA_PERTO, z * z)
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if fixa:
 		return
 	if ev is InputEventKey and ev.pressed and ev.keycode in [KEY_MINUS, KEY_EQUAL, KEY_KP_SUBTRACT, KEY_KP_ADD]:
 		definir_brilho(brilho + (0.1 if ev.keycode in [KEY_EQUAL, KEY_KP_ADD] else -0.1))
 		brilho_mudou.emit(brilho)
+		return
+	if curva and ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var passo := 1.0 / PASSOS_ZOOM
+		zoom_jogo = clampf(zoom_jogo + (passo if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -passo), 0.0, 1.0)
 		return
 	if ev is InputEventMouseButton and ev.pressed:
 		if ev.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -509,11 +543,10 @@ func _process(dt: float) -> void:
 	if fixa:
 		return
 	if modo_jogo:
-		var g2 := 0.0
-		# no jogo Q W E R sao as pocoes (como no MU): a camera gira nas setas
-		if Input.is_key_pressed(KEY_LEFT): g2 -= 1
-		if Input.is_key_pressed(KEY_RIGHT): g2 += 1
-		giro += g2 * 60.0 * dt
+		# no jogo a camera nao gira (03/11): as setas nao fazem nada
+		if curva:
+			_zoom = zoom_jogo if _zoom < 0.0 else lerpf(_zoom, zoom_jogo, 1.0 - exp(-10.0 * dt))
+			aplicar_zoom(_zoom)
 		_mirar()
 		return
 	var m := Vector2.ZERO

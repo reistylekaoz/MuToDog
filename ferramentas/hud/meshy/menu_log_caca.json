@@ -1,0 +1,16 @@
+{
+ "id": "01a1e696-1463-702d-88b9-3df762a6eeed",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of an old parchment scroll unrolled with a golden quill and a small crossed sword over it, glowing red damage numbers floating above, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794869957758,
+ "started_at": 1794869957770,
+ "finished_at": 1794869964776,
+ "expires_at": 1795129164776,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1e696-1463-702d-88b9-3df762a6eeed_0.png?Expires=1795129164&Signature=m3ggDUWEIyHQENOqBhBuB0OF4xZDKTmhB88hVDRVYLR64cdOkRafz2PDdr-C3MmhhOiLHeAtExttfxr2epFyJoECuiJZalpU3OrYWwIZfpdJ1syaTpP56v4XiQrnqn6ErboYM43~duwXiNetP945N7S9qWqssH4VMMD2DvL5uo~N6M1IP1vnIia5db7q3HWaPDjHIKB-QTzS8RZyLh5kC4jK6enI-dKz~fXs21IN-UEIc-olvwsu-0QM-NqC6xnDKhRlOcd0Id6BLMm-cKXH-OG0oGIQqa2~mNSkluKr~vLFAvHFniJ4JzKXy3~fXZmZ39fjF2FB5iONXi41Fygbiw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

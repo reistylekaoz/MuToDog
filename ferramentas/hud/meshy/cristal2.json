@@ -1,0 +1,16 @@
+{
+ "id": "01a1b969-f19e-73e8-aa15-bbdd5bc6b5e3",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "A single clear colorless crystal gem cut as a square rotated 45 degrees (a diamond rhombus almost as wide as it is tall), front view, flat table in the center, many sharp triangular facets radiating from the center in a princess brilliant cut, strong internal reflections, glossy, on a pure black background, centered, filling the frame, game UI asset, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794112090546,
+ "started_at": 1794112090553,
+ "finished_at": 1794112097545,
+ "expires_at": 1794371297545,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1b969-f19e-73e8-aa15-bbdd5bc6b5e3_0.png?Expires=1794371297&Signature=Qta9NPI-HXYMfL8wpC8-vU~Xj1SHsMbNsGhhUqAzTAlb9d7RLHSWkMeSXmWgIdwzO~~QCik4QCHcIEp3~Rg4zbVdZwH2tKcopt6O0YMxKqbqxwDD5JRANPxSj4ini7WjRzk0xeph7t20VGWw1yXZIZDjEYxg9BDNgitTD1P~rpy613bXr5lMwkL3d-F~g8zyq5IaKE4FpBHc8VL3lrpKq~cDiVjoArWYjkdPGY7rMP5eFvwh1hSM8WD7BbJfJdWL7L8ocV5qtZMFgrUtMANiJkAWMpp7ynJwBiZN2xHlbppJLxiGFZwcXSzfcJgrHSUJ0bK9XUlBQyyzdNWYeCnYgA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1da63-5a04-74bf-98e2-cde5ef3bb7a6",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of aged cast bronze metal, warm brown gold, dark green-black patina in the pores, light hammered marks, flat orthographic top-down view, even neutral soft lighting, matte, high detail, no text, no logo, no border, no frame, no objects",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794665306703,
+ "started_at": 1794665306718,
+ "finished_at": 1794665329803,
+ "expires_at": 1794924529803,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1da63-5a04-74bf-98e2-cde5ef3bb7a6_0.png?Expires=1794924529&Signature=puFk91inFJ-0OZpIFUF5EssPxdlrbC-8MuIk3LiiRpabBYUFXKeEey7K-0kGUs-f81SHS2NNvsyY1XeKLz8axrw3yeQ03VH2NQpZwjcSCgvx4iF-w2wOZaOsx6ylU2ni0kb0BM9~-QDbHLmd0sh2JUzJopH4KL85SKUMbHPM~y9oAPGFiEM9Dxn2YFpgqK8YQF-DIMsRuV9hxbcQL4NzBojRQW~8rgnRBfvE8hoxouWRdL1fFpCVVihkPflf0J5AGVJ6ldEKrB6Nw~YVv-LeEnPYHtiOsCt4wIqzicR~HBMIWgeFR8I40e~dNvvufRBECj1NaixcI86212Km~jhS0Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

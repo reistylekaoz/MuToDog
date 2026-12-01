@@ -1,0 +1,130 @@
+diff --git a/src/GameLogic/Gens/GensBattleZonePlugIn.cs b/src/GameLogic/Gens/GensBattleZonePlugIn.cs
+index c4e77ad..d1cf8e3 100644
+--- a/src/GameLogic/Gens/GensBattleZonePlugIn.cs
++++ b/src/GameLogic/Gens/GensBattleZonePlugIn.cs
+@@ -23,8 +23,9 @@ public class GensBattleZonePlugIn : IPlayerKillPenaltyExemptionPlugIn, IWarpGate
+     /// <inheritdoc />
+     public void CheckExemption(Player attacker, Player defender, PlayerKillPenaltyExemptionArgs eventArgs)
+     {
+-        if (GensFeaturePlugIn.GetConfiguration(attacker.GameContext) is { } configuration
+-            && AreEnemiesInBattleZone(attacker, defender, configuration))
++        if (PvpLivre.Vale(attacker, defender)
++            || (GensFeaturePlugIn.GetConfiguration(attacker.GameContext) is { } configuration
++                && AreEnemiesInBattleZone(attacker, defender, configuration)))
+         {
+             eventArgs.IsExempted = true;
+         }
+@@ -36,6 +37,7 @@ public class GensBattleZonePlugIn : IPlayerKillPenaltyExemptionPlugIn, IWarpGate
+         if (GensFeaturePlugIn.GetConfiguration(player.GameContext) is not { } configuration
+             || targetGate.Map is not { } map
+             || !configuration.IsBattleZone(map.Number)
++            || PvpLivre.Mapas.Contains(map.Number)
+             || (await player.GetGensMemberAsync().ConfigureAwait(false))?.Gens is GensType.Duprian or GensType.Vanert)
+         {
+             return;
+diff --git a/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs b/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs
+index dd26265..1a94349 100644
+--- a/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs
++++ b/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs
+@@ -46,6 +46,12 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+     /// </summary>
+     protected virtual ushort? AnnouncedMonsterId => null;
+ 
++    /// <summary>
++    /// Gets a value indicating whether the start/end broadcast names every map that got monsters this run,
++    /// in the order of the configured mobs (the first one is also the map of the map-event UI).
++    /// </summary>
++    protected virtual bool AnnounceAllMaps => false;
++
+     /// <inheritdoc />
+     public virtual async ValueTask ObjectAddedToMapAsync(GameMap map, ILocateable addedObject)
+     {
+@@ -140,6 +146,7 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+             if (gameContext.Configuration.Monsters.FirstOrDefault(m => m.Number == spawn.MonsterId) is { } monsterDefinition)
+             {
+                 await this.CreateMonstersAsync(gameContext, logger, gameMap, monsterDefinition, spawn.Count, spawn.AnnounceDeath, spawn.X, spawn.Y).ConfigureAwait(false);
++                logger.LogInformation("Invasao: {Quantos} x {Monstro} em {Mapa}", spawn.Count, monsterDefinition.Designation.ToString()?.Split('|')[0], gameMap.Definition.Name.ToString()?.Split('|')[0]);
+             }
+             else
+             {
+@@ -422,9 +429,12 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+             }
+             else
+             {
+-                var randomMapId = mob.MapIds.Count == 1
+-                    ? mob.MapIds[0]
+-                    : mob.MapIds[Rand.NextInt(0, mob.MapIds.Count)];
++                // um mapa por tipo de monstro: sorteia entre os que nenhum outro tipo pegou nesta rodada (se todos ja foram, entre todos)
++                var livres = mob.MapIds.Where(m => !state.SelectedMaps.Values.Contains(m)).ToList();
++                var opcoes = livres.Count > 0 ? livres : mob.MapIds;
++                var randomMapId = opcoes.Count == 1
++                    ? opcoes[0]
++                    : opcoes[Rand.NextInt(0, opcoes.Count)];
+ 
+                 state.RegisterMap(randomMapId, mob.MonsterId);
+             }
+@@ -447,6 +457,14 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+             return;
+         }
+ 
++        if (this.AnnounceAllMaps)
++        {
++            state.SetAnnouncedMaps(this.Configuration!.Mobs
++                .Select(m => state.SelectedMaps.TryGetValue(m.MonsterId, out var id) ? (ushort?)id : null)
++                .OfType<ushort>().Distinct().ToList());
++            return;
++        }
++
+         var announcedMaps = this.GetAnnouncedMaps(state);
+         if (announcedMaps.Count > 0)
+         {
+diff --git a/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs b/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs
+index 249913e..8ca95b5 100644
+--- a/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs
++++ b/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs
+@@ -29,6 +29,10 @@ public sealed class GoldenInvasionPlugIn : SimpleInvasionPlugIn
+     /// <inheritdoc />
+     protected override ushort? AnnouncedMonsterId => InvasionMonsters.GoldenDragon;
+ 
++    /// <inheritdoc />
++    /// <remarks>Cada dourado nasce num mapa (08/11): o aviso diz todos.</remarks>
++    protected override bool AnnounceAllMaps => true;
++
+     /// <inheritdoc />
+     protected override IReadOnlyList<ushort>? EventDisplayMapIds => [InvasionMaps.Lorencia, InvasionMaps.Noria, InvasionMaps.Devias];
+ }
+\ No newline at end of file
+diff --git a/src/GameLogic/Gens/PvpLivre.cs b/src/GameLogic/Gens/PvpLivre.cs
+new file mode 100644
+index 0000000..2704eb3
+--- /dev/null
++++ b/src/GameLogic/Gens/PvpLivre.cs
+@@ -0,0 +1,28 @@
++// <copyright file="PvpLivre.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.Gens;
++
++/// <summary>
++/// Mapas de PvP livre (08/11, o Murilo: "vulcano é free pvp sem pk"): qualquer um entra, com ou sem gens,
++/// e matar ali nao deixa PK nem liga a legitima defesa. Os pontos de contribuicao do gens seguem como eram.
++/// </summary>
++public static class PvpLivre
++{
++    /// <summary>
++    /// Os mapas (Vulcanus, 63).
++    /// </summary>
++    public static readonly IReadOnlySet<short> Mapas = new HashSet<short> { 63 };
++
++    /// <summary>
++    /// Os dois estao no mesmo mapa de PvP livre.
++    /// </summary>
++    /// <param name="atacante">Quem ataca.</param>
++    /// <param name="alvo">Quem apanha.</param>
++    /// <returns>Se a morte fica sem PK.</returns>
++    public static bool Vale(Player atacante, Player alvo)
++        => atacante.CurrentMap is { } mapa
++           && mapa == alvo.CurrentMap
++           && Mapas.Contains(mapa.Definition.Number);
++}

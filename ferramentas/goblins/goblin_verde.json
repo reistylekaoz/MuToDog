@@ -1,0 +1,16 @@
+{
+ "id": "01a1cdc0-3fac-740b-a19c-caed865b5864",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Green Goblin: mossy green skin, dark green leather, emerald green treasure chest with gold trim and green glow. Treasure goblin monster for an invasion event: small hunched goblin, big pointed ears, sharp grin, wiry body, leather straps and a loincloth, hugging a heavy ornate treasure chest against its chest with both arms, the chest slightly open with jewels glowing inside. full body character concept art, front view, standing, feet visible, plain light grey background, MU Online fantasy MMORPG style, high detail, game monster, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794453290944,
+ "started_at": 1794453290956,
+ "finished_at": 1794453299213,
+ "expires_at": 1794712499213,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cdc0-3fac-740b-a19c-caed865b5864_0.png?Expires=1794712499&Signature=WDEq5kbt-XkHaWpn1drxIbMpr2ofJERyGZua4Z7sfoU50sdQwadGqpaqSHvWTQswCtHwKb~dt12RsKR2UJ6mCP4cPPuCeoZuu62zZnmJWE3s8lg~Itht2XDqHOeH3djuSdFQUtH2RK7dfcya1ZG7HB7CQWGd1iP-zFDYw8x-3cJzQHNEWLbadBBSkyjL9loetYwTKLYdCPoH~-Yz4NYftvagaeNQzOK0WK3kO6e2hbFq6OJvGUteLuM9bue-gtwZZvSGCI10iDCTmpR76R0hrmZTUMltfhO5T8wI155lXvtyEp0eHqnIV~TxHK0tuduL9yITUqnkOEflpXCnn5oYKg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-7967-7444-ad35-4b0a1ee37e46",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a red war banner flag with crossed spears, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529261951,
+ "started_at": 1794529261963,
+ "finished_at": 1794529269230,
+ "expires_at": 1794788469230,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-7967-7444-ad35-4b0a1ee37e46_0.png?Expires=1794788469&Signature=qSV-XWl8CKtSIcLCOU59~6MdnTQ9KDkG7PEXCEgzbrHt2nw-zu-ZlhFlHZtR4EIp7KZqSEp1jsaMS5TOGQQE0fo97U8oeVeEl~Z1FbeWvJii9TvZrcCFMdu18O7j2FlkNLgt6397WFaWpx36hvRccA4RJw4sk~zce35uxBoZyQfIc-ldkSxhmMfD4GLKeC1HtI1Fq0siK7ohOorrGGLymX4yhDJfgk0KRvQUvoKqN3lYkB4c1c2vQZgaYfe0BSAizKdszmuxvFCcdo136wuTAQBkCNjugkAAPQddqs3x6DC0RVcm6cMjFkij9GgB0NfNyZoY~~1oSsu8c8pWZOckjw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

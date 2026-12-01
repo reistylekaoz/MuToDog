@@ -25,9 +25,9 @@ var _mouse := Vector2(-100, -100)
 
 func _ready() -> void:
 	for n in ["inv_fundo", "msg_meio", "msg_baixo", "msg_linha"]:
-		_tex[n] = load(Inventario.PASTA + n + ".png")
+		_tex[n] = HudMu.peca(Inventario.PASTA + n + ".png")
 	for n in ["msg_titulo", "btn_mini"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
@@ -87,7 +87,7 @@ func _draw() -> void:
 			t += " " + DicaItem.t(2412 if templo == i + 1 else 2413)
 			if templo == i + 1:
 				var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-				draw_rect(Rect2(3 + (L - 10 - w) / 2 - 1, 67 + i * 15, w + 2, 13), Color(0, 0, 1))
+				draw_rect(Rect2(3 + (L - 10 - w) / 2 - 1, 67 + i * 15, w + 2, 13), Color(TemaJoia.OURO, 0.35) if TemaJoia.tema() else Color(0, 0, 1))
 			_texto(f, Vector2(3, 67 + i * 15), t, L - 10, 10, Color.WHITE)
 		_texto(f, Vector2(3, 70 + 6 * 15), DicaItem.t(2373, [gente]), L - 10, 10, Color(1, 0, 0))
 	else:

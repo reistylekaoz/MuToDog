@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c03a-7747-9263-7a9e6effda65",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: a huge red dragon attacking a medieval fantasy town with fire, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002098,
+ "started_at": 1794329002110,
+ "finished_at": 1794329009557,
+ "expires_at": 1794588209557,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c03a-7747-9263-7a9e6effda65_0.png?Expires=1794588209&Signature=RSdlGiiW3jshd22P5l5pNUhP5hdcW7W1fHgBSU5ChTzHMmTz77ExAPe8g0fRbHx2H6Hpk6pBJM97U0xfX8nJnM3Yh0DMtVSeOiW7O3WmW3iXLuq6jYfYuuI~iKRJEerH8U2US25gB5aD3U73mEUWQtiBBTq20OL7oZG90F-0Z1bsQuPvGyoeN2WFNznaJvby9q-uXLXaN8WJeCjDpjE7Faqob9NAJ8y65tHqFo9VTw7TZH-UFSbSFDUXIkgREkUFEpIht4K88sqggJeV6ajkrkuAUP-ONCMK1Badv~9fD78FNEtkAMM8e4WVakU26aPz5NluAzxMgo8WgfXdzoThfA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

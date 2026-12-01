@@ -24,6 +24,17 @@ static class Texturas
 
     public static async Task<(byte[] png, bool alfa)?> Textura(string dir, string caminho)
     {
+        var r = await TexturaEm(dir, caminho);
+        // MU_TEXTURA_EXTRA=pasta1:pasta2: onde procurar a textura que nao esta na pasta do modelo
+        // (o Deep Dungeon do S20 usa o deep_wall01 que mora no Object2)
+        foreach (var extra in (Environment.GetEnvironmentVariable("MU_TEXTURA_EXTRA") ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries))
+            if (r == null && Directory.Exists(extra))
+                r = await TexturaEm(extra, caminho);
+        return r;
+    }
+
+    static async Task<(byte[] png, bool alfa)?> TexturaEm(string dir, string caminho)
+    {
         var baseNome = Path.GetFileNameWithoutExtension(caminho.Replace('\\', '/'));
         var ext = Path.GetExtension(caminho).ToLowerInvariant();
         string[] tentar = ext == ".tga" ? [".OZT", ".OZJ"] : [".OZJ", ".OZT"];

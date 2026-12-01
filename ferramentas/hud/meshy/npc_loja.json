@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-54f6-7417-a7ec-296a17daf411",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a leather coin pouch spilling shiny gold coins, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529252611,
+ "started_at": 1794529252623,
+ "finished_at": 1794529260401,
+ "expires_at": 1794788460401,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-54f6-7417-a7ec-296a17daf411_0.png?Expires=1794788460&Signature=dzzLssUbz~33LBTVGtoD4byNr22X7D2zk7ZzmId0sX1v5tbxp-pkbXLW4bbTa84KMar08UaNI2zSVylfUmg0GBSfPbQk9nmgbE5AGuGFfVjtVPuVgENjqJJuZX~qemqz1VqYZgaMnqyVfuaXfh2XcnmFJlRxlirYXKcB2O6yUJ0F4DisX7DTX4vN0HbND~QTkpRPfe7VLdcQXS90h1drnbCUTSKowYxIm730pyU1bZxsAZocYPoXdLF1MnCd0SYjjWwAZXsVL~3yKeJuTn9RlAnqHYC2US1FnroSLuKcZEAdyY2BWQEqxu6gtgm1GrDBwd8DEUb2OdHJ7YUJz9oViA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

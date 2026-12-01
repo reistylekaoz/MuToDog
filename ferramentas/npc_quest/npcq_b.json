@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc2b-0d34-70c4-bcd9-7857546d4c5d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Quest giver NPC: young female herald knight in silver and royal blue plate armor with a long dark blue cape, golden trim, holding a sealed quest scroll with wax seal and a banner spear, kind confident face, short brown hair. full body character concept art, front view, standing straight with arms slightly away from body, plain light grey background, MU Online fantasy MMORPG style, high detail, game NPC, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794426735949,
+ "started_at": 1794426735959,
+ "finished_at": 1794426742512,
+ "expires_at": 1794685942512,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc2b-0d34-70c4-bcd9-7857546d4c5d_0.png?Expires=1794685942&Signature=B3HfmE5bvjqDv7LTYvKizwkAzjGy56f7TeRIYCzYwgq5MV4gjl-Ilyppg2RBaVKbJHvOtbnGNQgbfZf5jdtgtg5rvGywwHu8ttcMLeZRtbnneF6KcNaxFsi7MdpOMqRX7jVO87l1BHhOZ25-Ekp~gkJADJU6s~VoCMRJ4qFWBwOop7BhS9XrlLXX9WrvgBM~taQ-yb3hjZJThMErJB98z~M4bFIVFG4MdfnHVXqOuaCzETwa~quYhBWFuHp3mquDyb~BvxGWS1jeufspufPyoq~5LUhTMhfsSJx2j51kNHck4u5SUnzaeIslCIlw6Px4DyqiROvHwBRZntvJmRCNaA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-ad75-7301-9dc5-eeb2e9d161bf",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a big glossy golden check mark glowing, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529275275,
+ "started_at": 1794529275296,
+ "finished_at": 1794529283667,
+ "expires_at": 1794788483667,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-ad75-7301-9dc5-eeb2e9d161bf_0.png?Expires=1794788483&Signature=aPXBnTkUdSJomruufmQuZNIFDT6Vu~5ufPwdOdJNGAeObiTI3FVXnfby1O79p0UXqPoSJMcMFFRnuLCgddYTnhQMrzbRCKGXHE-WGx0pvadszLFYMWkpbqffwIBmeDlErx3jFQNytb7u1llJMsTGY96aVbNGCvDRIaGrUUy5cPBj8neqCE94iGji8mbwb53kYVTqfP0xZNj1VWth9oCUNsMKKHNA2Dwr~iitqGBXuswiArGkjFveOmX6jDP8tXaoUCRzlydvL1DBtwEbiEUYAg7eL4TxbweAlKBUL-qHzNMNU1MSASXMDNW0TgUgRoJG2NugySvG34DVM7-kMQiBkg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

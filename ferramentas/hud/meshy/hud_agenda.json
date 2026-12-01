@@ -1,0 +1,16 @@
+{
+ "id": "01a1d252-c188-700c-9717-d993947df0a8",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of an ornate golden calendar page with a red bookmark and a small golden bell, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794530001303,
+ "started_at": 1794530001316,
+ "finished_at": 1794530010614,
+ "expires_at": 1794789210614,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d252-c188-700c-9717-d993947df0a8_0.png?Expires=1794789210&Signature=LJj-t6FCY1NhoHjA3JXY-bFbH8Kc3~5lIsNQTBiE1dICXtAIFzOsfGa7pAqGpKh4oSXEeAHc7HZgzpx6P7XfrOEE9gwSGbPoP9n4lwg9AGRwsQknjyOvqGGGXbpzUQ7AvsZV6fS0EVvFWnjgWq2pB06Z1FhVrr6cOAm3zFBdJvGB8UYK0UZDa2y49S9yDOUJTQQar0GNxRBk6sYK4a~PFrMxOiv0kCUl3xXJZdgM9Fj1qyB8MU~eaiUuQ~T09yT8h1ePhbh7l12IXC32ao7m1IDwmyXoXBzWLetXchGM6OiWrvnjiikF6p5uOHPvEOSKk6E0fJ7DR4D8aNePU5SXfg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

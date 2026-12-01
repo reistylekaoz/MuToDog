@@ -3,11 +3,14 @@ extends Loja
 # Bau (CNewUIStorageInventory) e Maquina do Caos (CNewUIMixInventory) do S6, no lugar da
 # loja, colados a esquerda do inventario. Bau: grade 8 x 15 e o zen guardado, com campo e
 # botoes pra guardar e tirar. Maquina do Caos: grade 8 x 4 e o botao Combinar (o OpenMU
-# acha a receita pelos itens). Item da mochila na mao solto na grade guarda; clique num
-# item da grade manda ele de volta pra mochila.
+# acha a receita pelos itens). Item da mochila na mao solto na grade guarda. Na grade, o
+# botao esquerdo segura o item (solta em outra casa da grade ou na mochila) e o direito
+# manda direto pra mochila; na mochila, o direito manda pra grade (inventario.gd).
 
 signal guardar(de_inv: int, para: int)
 signal retirar(slot: int)
+signal retirar_em(slot: int, para: int)   # da grade pra uma casa escolhida da mochila
+signal mover_grade(de: int, para: int)    # de uma casa da grade pra outra
 signal zen_guardar(valor: int)
 signal zen_tirar(valor: int)
 signal combinar
@@ -17,6 +20,7 @@ var modo := "bau"          # "bau" ou "caos"
 var zen_bau := 0
 var aviso := ""            # resultado da ultima mistura
 var esperando := -1        # slot da grade que mandei mover
+var na_mao := -1           # slot da grade com o item no mouse (botao esquerdo)
 var trancado := false      # bau com senha e ainda trancado (C1 83 estado 1)
 var tem_senha := false
 const CADEADO := Rect2(87, 391, 36, 29)
@@ -25,8 +29,8 @@ var _campo: LineEdit
 
 func _ready() -> void:
 	super._ready()
-	_tex.bau_cadeado = load(Inventario.PASTA + "bau_cadeado.png")
-	_tex.bau_cadeado2 = load(Inventario.PASTA + "bau_cadeado2.png")
+	_tex.bau_cadeado = HudMu.peca(Inventario.PASTA + "bau_cadeado.png")
+	_tex.bau_cadeado2 = HudMu.peca(Inventario.PASTA + "bau_cadeado2.png")
 	_campo = LineEdit.new()
 	_campo.placeholder_text = "quanto"
 	_campo.position = Vector2(22, 352)
@@ -55,6 +59,7 @@ func abrir_guarda(m: String, nome_npc: String, lista: Dictionary) -> void:
 	modo = m
 	aviso = ""
 	esperando = -1
+	na_mao = -1
 	_campo.visible = modo == "bau"
 	_campo.text = ""
 	abrir(nome_npc, lista)
@@ -71,7 +76,54 @@ func entrou(slot: int, it: Dictionary) -> void:
 func saiu(slot: int) -> void:
 	itens.erase(slot)
 	esperando = -1
+	if na_mao == slot:
+		na_mao = -1
 	queue_redraw()
+
+
+func soltar_bau() -> void:
+	na_mao = -1
+	queue_redraw()
+
+
+func segurando() -> Dictionary:
+	return itens[na_mao] if na_mao >= 0 and itens.has(na_mao) else {}
+
+
+# item da grade na mao solto numa casa da mochila (inventario.gd chama)
+func soltar_na_mochila(para: int) -> void:
+	var de := na_mao
+	na_mao = -1
+	esperando = de
+	retirar_em.emit(de, para)
+
+
+# botao direito num item da mochila com a grade aberta: vai pra primeira casa livre
+func guardar_da_mochila(s: int) -> void:
+	if esperando >= 0 or inv.esperando >= 0 or not inv.itens.has(s):
+		return
+	var para := lugar_livre(inv.itens[s])
+	if para < 0:
+		inv.aviso.emit("%s cheio." % ("Bau" if modo == "bau" else "Maquina"))
+		return
+	inv.esperando = s
+	guardar.emit(s, para)
+
+
+# botao direito num item da grade: vai pra primeira casa livre da mochila
+func _mandar_pra_mochila(s: int) -> void:
+	if s < 0 or esperando >= 0 or (inv and inv.esperando >= 0):
+		return
+	if modo == "bau" and trancado:
+		cadeado.emit()   # trancado: o servidor nao deixa tirar; abre o teclado pra destrancar
+		return
+	esperando = s
+	retirar.emit(s)
+
+
+func _process(_d: float) -> void:
+	if na_mao >= 0:
+		queue_redraw()   # o item na mao segue o mouse tambem em cima da mochila
 
 
 # --- grade ----------------------------------------------------------------------
@@ -151,17 +203,20 @@ func _draw() -> void:
 	for s in itens:
 		var r := _rect(s)
 		var cor := Color(0.45, 0.35, 0.15, 0.45) if s == sob else Color(0.25, 0.2, 0.45, 0.35)
-		if s == esperando:
+		if s == esperando or s == na_mao:
 			cor = Color(0.5, 0.5, 0.5, 0.3)
 		draw_rect(r.grow(-1), cor)
-		ItensMU.desenhar(self, itens[s], r.grow(-1))
+		ItensMU.desenhar(self, itens[s], r.grow(-1), Color(1, 1, 1, 0.4) if s == na_mao else Color.WHITE)
+		if modo == "bau" and ItensMU.personal_bau.has(s):
+			ItensMU.cadeado(self, r.grow(-1))
 		if itens[s].grupo == 14 and itens[s].durabilidade > 1:
 			_texto(f, r.position + Vector2(0, r.size.y - 2), str(itens[s].durabilidade), r.size.x - 2, 7, Color(1, 0.95, 0.6), HORIZONTAL_ALIGNMENT_RIGHT)
-	var na_mao := inv != null and inv.na_mao >= 0 and inv.itens.has(inv.na_mao)
-	if na_mao and Rect2(GRADE, Vector2(COLUNAS, n) * CASA).has_point(_mouse):
-		var it: Dictionary = inv.itens[inv.na_mao]
+	var da_mochila := inv != null and inv.na_mao >= 0 and inv.itens.has(inv.na_mao)
+	var meu := segurando()
+	if (da_mochila or not meu.is_empty()) and Rect2(GRADE, Vector2(COLUNAS, n) * CASA).has_point(_mouse):
+		var it: Dictionary = inv.itens[inv.na_mao] if da_mochila else meu
 		var d := _destino(it)
-		var ok := cabe(it, d)
+		var ok := cabe(it, d, na_mao)
 		draw_rect(Rect2(GRADE + Vector2(d) * CASA, Vector2(ItensMU.tamanho(it)) * CASA), Color(0.2, 0.8, 0.3, 0.3) if ok else Color(0.9, 0.2, 0.2, 0.3))
 	var y0 := 375.0
 	if modo == "bau":
@@ -173,7 +228,8 @@ func _draw() -> void:
 			_texto(f, Vector2(0, 325), aviso, L, 9, Color(0.6, 1, 0.6) if aviso.begins_with("Deu certo") else Color(1, 0.6, 0.4))
 	for k in _botoes():
 		_botao(_botoes()[k], {"guardar": "Guardar", "tirar": "Tirar", "combinar": "Combinar"}[k], f)
-	var ajuda := "Solte aqui pra guardar" if na_mao else "Clique no item pra levar pra mochila"
+	var ajuda := "Solte aqui pra guardar" if da_mochila else ("Solte na grade ou na mochila" if not meu.is_empty()
+		else "Direito: vai pra mochila · Esquerdo: segura")
 	_texto(f, Vector2(0, y0), ajuda, L, 9, Color(1, 0.86, 0.45))
 	var linha := 1 if Rect2(13, 391, 36, 29).has_point(_mouse) else 0
 	draw_texture_rect_region(_tex.inv_sair, Rect2(13, 391, 36, 29), Rect2(0, 29 * linha, 36, 29))
@@ -190,9 +246,14 @@ func _draw() -> void:
 			return
 	else:
 		_texto(f, Vector2(52, 410), "Fechar (Esc)", 120, 9, Color(0.75, 0.75, 0.8), HORIZONTAL_ALIGNMENT_LEFT)
-	if sob >= 0 and not na_mao:
+	if not meu.is_empty():
+		# por ultimo, por cima da janela e da mochila do lado
+		var t := Vector2(ItensMU.tamanho(meu)) * CASA
+		ItensMU.desenhar(self, meu, Rect2(get_local_mouse_position() - t / 2.0, t), Color.WHITE, true)
+		DicaItem.esconder(self)
+	elif sob >= 0 and not da_mochila:
 		Pets.onde = [1, sob]
-		DicaItem.mostrar(self, f, DicaItem.linhas(itens[sob]), _rect(sob))
+		DicaItem.mostrar(self, f, DicaItem.com_personal(DicaItem.linhas(itens[sob]), modo == "bau" and ItensMU.personal_bau.has(sob)), _rect(sob))
 	else:
 		DicaItem.esconder(self)
 
@@ -208,8 +269,13 @@ func _gui_input(ev: InputEvent) -> void:
 		_mouse = ev.position
 		if ev.button_index == MOUSE_BUTTON_LEFT:
 			_clique()
-		elif ev.button_index == MOUSE_BUTTON_RIGHT and inv:
-			inv.soltar()
+		elif ev.button_index == MOUSE_BUTTON_RIGHT:
+			if na_mao >= 0 or (inv and inv.na_mao >= 0):
+				soltar_bau()
+				if inv:
+					inv.soltar()
+			else:
+				_mandar_pra_mochila(slot_sob_mouse())
 		accept_event()
 		queue_redraw()
 
@@ -248,10 +314,21 @@ func _clique() -> void:
 		inv.soltar()
 		guardar.emit(de, d.y * COLUNAS + d.x)
 		return
+	if na_mao >= 0 and itens.has(na_mao):
+		if not Rect2(GRADE, Vector2(COLUNAS, linhas()) * CASA).has_point(_mouse):
+			return
+		var d2 := _destino(itens[na_mao])
+		var para := d2.y * COLUNAS + d2.x
+		if para == na_mao:
+			soltar_bau()
+		elif cabe(itens[na_mao], d2, na_mao):
+			esperando = na_mao
+			na_mao = -1
+			mover_grade.emit(esperando, para)
+		return
 	var s := slot_sob_mouse()
 	if s >= 0 and modo == "bau" and trancado:
 		cadeado.emit()   # trancado: o servidor nao deixa tirar; abre o teclado pra destrancar
 		return
 	if s >= 0:
-		esperando = s
-		retirar.emit(s)
+		na_mao = s

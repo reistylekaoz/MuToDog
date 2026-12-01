@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-bfc7-772a-89fa-797b7ef2a852",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a glowing magical tree of skills with golden star, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178465786,
+ "started_at": 1794178465793,
+ "finished_at": 1794178473229,
+ "expires_at": 1794437673229,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-bfc7-772a-89fa-797b7ef2a852_0.png?Expires=1794437673&Signature=lRxy~RovaIUtTClFE0GxipsxtFLv0R83f~AWex1XZWeXlOgjvURR1DsHBDAF3VaD~X2deoIwsdbBcJq-UeqqwsjR~hNlQPJ34ph-QrOK5T-jKfcwE4jJhJMFDQdugcJMG1P0c3LzlmlQnFiJXdqmiZuX4UMsuNYyk3vhhPMwKYEPdhHCN4UKc9pKU7GMaMQ7WFjZf3r57jvXvFe0Jmx2Cmndag4iei0XXnRNdHZ1PT9Nl4PWNhLJsuZYH5hrol6Y4~vd86wAzeG7rVp8BWHJNBAxxamxoKhQQAM1se~bqjV-W~Fa~MgM6dTgrXTeYup~67JYrduuxHhSqb9Q906kYQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

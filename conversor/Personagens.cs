@@ -78,6 +78,32 @@ static class Personagens
         }
     }
 
+    // 15/11: posicao de cada osso (coordenadas do modelo, unidades do MU) em cada quadro da acao 0, em JSON
+    // [[ [x,y,z] por osso ] por quadro]. Pros BMD so de ossos (dragon_kick_dummy, phoenix_shot_effect), que o
+    // cliente usa como caminho de rastro e o glb nao leva.
+    public static async Task Ossos(string arq, int acao = 0)
+    {
+        var b = await new BMDReader().Load(arq);
+        int n = b.Actions[acao].NumAnimationKeys;
+        var quadros = new List<List<float[]>>();
+        for (int q = 0; q < n; q++)
+        {
+            var r = new Matrix4x4[b.Bones.Length];
+            var l = new List<float[]>();
+            for (int i = 0; i < r.Length; i++)
+            {
+                var o = b.Bones[i];
+                r[i] = Matrix4x4.Identity;
+                if (o != BMDTextureBone.Dummy && o.Matrixes.Length > acao && o.Matrixes[acao].Position.Length > 0)
+                    r[i] = o.Parent >= 0 && o.Parent < i ? Local(o, acao, q) * r[o.Parent] : Local(o, acao, q);
+                l.Add([MathF.Round(r[i].Translation.X, 1), MathF.Round(r[i].Translation.Y, 1), MathF.Round(r[i].Translation.Z, 1)]);
+            }
+            quadros.Add(l);
+        }
+        Console.WriteLine($"// {Path.GetFileName(arq)}: {b.Bones.Length} ossos, {n} quadros, PlaySpeed {b.Actions[acao].PlaySpeed}");
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(quadros));
+    }
+
     static string? Arquivo(string data, string rel)
     {
         var dir = data;

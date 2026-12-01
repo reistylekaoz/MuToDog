@@ -1,0 +1,16 @@
+{
+ "id": "01a1cdcd-6187-755c-bca0-ac46241f4263",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: three treasure goblins running through a dark stone dungeon with torches, one green goblin hugging an emerald green treasure chest, one blue goblin hugging a sapphire blue treasure chest, one red goblin hugging a ruby red treasure chest, jewels glowing in the open chests, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794454151583,
+ "started_at": 1794454151594,
+ "finished_at": 1794454160966,
+ "expires_at": 1794713360966,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cdcd-6187-755c-bca0-ac46241f4263_0.png?Expires=1794713360&Signature=H-nnuynnWOvVjpktpiTxgJJW3YMpqf6TUPYRF0vQXynocEFlsqlEA~3OWAzSnkwyuM5Ry2-mdCh9lddfhzDybAkObHSqopoEo6cnRKGbJKV1LZAAoD5kCCQPed0IycSP9mOQbyBUlmZsPwFSj6GqFRbVij1nc2J3Ukq2Op7GXPSUbEz6jq82nda8M3fbx4JV4NqjQwyMjekLpx0P-k06y7Q52ODEg2X6DIIUxeHUXP8xLvDzWer-ut45l7yZvvJlCIdGTrqx5Xent0EoLveMfsGoQZc4G~uqDLUWdhov5D06PPmlBVvo-Ee2s8oy0z5906nmECTpfyS7vv5XWrDV-Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

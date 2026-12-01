@@ -1,0 +1,125 @@
+{
+ "b1b": {
+  "tri": 6105,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2131,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ],
+  "mu": "Larva"
+ },
+ "s1a": {
+  "tri": 3806,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2339,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s1b": {
+  "tri": 3884,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2258,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s2a": {
+  "tri": 3651,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 1715,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ],
+  "mu": "Hell Spider"
+ },
+ "s2b": {
+  "tri": 3666,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 1836,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ],
+  "mu": "Bloody Wolf"
+ },
+ "b2b": {
+  "tri": 6104,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2640,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s3a": {
+  "tri": 4116,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2244,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s3b": {
+  "tri": 4142,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2176,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s3c": {
+  "tri": 4048,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2256,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "b3b": {
+  "tri": 6205,
+  "tex": 1024,
+  "mapas": 3,
+  "kb": 2618,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ }
+}

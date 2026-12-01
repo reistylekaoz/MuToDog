@@ -322,7 +322,9 @@
    "golpe_dl": 80,
    "teleporte_dl": 81,
    "terremoto_cavalo": 87,
-   "vitalidade": 67
+   "vitalidade": 67,
+   "impalar": 70,
+   "defesa": 186
   }
  },
  "classe_elf": {
@@ -436,7 +438,10 @@
    "golpe_dl": 80,
    "teleporte_dl": 81,
    "terremoto_cavalo": 87,
-   "vitalidade": 67
+   "vitalidade": 67,
+   "arco_alto": 130,
+   "recuperar": 246,
+   "investida": 228
   }
  },
  "classe_mg": {
@@ -550,7 +555,9 @@
    "golpe_dl": 80,
    "teleporte_dl": 81,
    "terremoto_cavalo": 87,
-   "vitalidade": 67
+   "vitalidade": 67,
+   "impalar": 70,
+   "defesa": 186
   }
  },
  "classe_dl": {
@@ -664,7 +671,8 @@
    "golpe_dl": 80,
    "teleporte_dl": 81,
    "terremoto_cavalo": 87,
-   "vitalidade": 67
+   "vitalidade": 67,
+   "defesa": 186
   }
  },
  "classe_sum": {
@@ -778,7 +786,24 @@
    "golpe_dl": 80,
    "teleporte_dl": 81,
    "terremoto_cavalo": 87,
-   "vitalidade": 67
+   "vitalidade": 67,
+   "sum_sono": 156,
+   "sum_sono_uni": 157,
+   "sum_sono_dino": 158,
+   "sum_sono_fenrir": 159,
+   "sum_corrente": 160,
+   "sum_corrente_uni": 161,
+   "sum_corrente_dino": 162,
+   "sum_corrente_fenrir": 163,
+   "sum_dreno": 168,
+   "sum_dreno_uni": 169,
+   "sum_dreno_dino": 170,
+   "sum_dreno_fenrir": 171,
+   "sum_invocar": 172,
+   "sum_invocar_uni": 173,
+   "sum_invocar_dino": 174,
+   "sum_invocar_fenrir": 175,
+   "sum_choque": 185
   }
  },
  "classe_rf": {
@@ -892,7 +917,17 @@
    "golpe_dl": 80,
    "teleporte_dl": 81,
    "terremoto_cavalo": 87,
-   "vitalidade": 67
+   "vitalidade": 67,
+   "rf_estocada": 247,
+   "rf_pisao": 248,
+   "rf_giro": 249,
+   "rf_lado_escuro": 250,
+   "rf_lado_escuro_ataque": 251,
+   "rf_chute_dragao": 252,
+   "rf_rugido": 253,
+   "rf_fenix": 254,
+   "rf_buff1": 255,
+   "rf_buff2": 256
   }
  },
  "placa": {

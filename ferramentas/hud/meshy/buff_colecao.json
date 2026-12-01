@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-c110-73bf-9974-f9a607026fc0",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a golden armor chestplate on a small display stand with sparkles, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529280283,
+ "started_at": 1794529280293,
+ "finished_at": 1794529288042,
+ "expires_at": 1794788488042,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-c110-73bf-9974-f9a607026fc0_0.png?Expires=1794788488&Signature=CR9UNo5pYap0F03TVTSPcymJl~O~AXq5W0eay~xyJ7hpTVN9Q0dkQefDe~24bv3ceXneVQBBmZvwpo5m821mYPapJg~-g1~oHonj2bxfvr0Dx5wQO-dOHfhO5HVbEnQwYAap8o00VKimqEnsyOkPQ-gTS7B3sQ66bexNLjfYeDXcB3yYEAzxzKEfcGG2SKMH-RYbTGVzELLZ3WzzTObedz5DDlNCJo9ETN7rvSwHBoFLRcQVhNZSxwVwvm4mgbVCE7~9ij0289jJdvlkmBmdlYtcvXY6JsHQsVyFB1oPxxX9u2SRJ9UW9W-tWwMzT9DSP21AXHOW7R09UJnP~BuR0Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1dcbe-4d6a-742f-a568-e5a26d053688",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Phoenix quiver: dark leather with gold and crimson phoenix feather plates wrapping the body, ruby gem, arrows with burning orange ember feathers, soft fire glow at the top. legendary tier 5 quiver for an elf archer, worn on the back, full of arrows with ornate fletching, single item game asset concept art, three quarter view, whole quiver visible with strap, centered, plain dark charcoal background, MU Online fantasy MMORPG legendary set style, MuDream finish, high detail, polished, no character, no text, no watermark",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794704821623,
+ "started_at": 1794704821632,
+ "finished_at": 1794704829145,
+ "expires_at": 1794964029145,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1dcbe-4d6a-742f-a568-e5a26d053688_0.png?Expires=1794964029&Signature=CG9GcjuoUik2Nks47pJ7pOR5SyjdTsegWGpfdwajgzDoWE6QVUh1dl78-4~52BN5qoQHsoJcKvxS~mrW~UQ37DkF~bdnV5ENQe1rFrOWT6Q6RXQrOHYZouOX-GnKV5Ecmzy0nCHplOuiKXPmt5Ckht6peWEJd-t8NPUwxyj-b3tTk0fWhcXKVeDxvvcy2U0A1ZKSBuoTgMtqCSQhnO2yZYE82tr4dZizwd40Lj8I04FwumM4hH~h29sFZHY53oGI-m0xUpRGOH~JN0aCNat3dI6OZaBLKrQKRzeslbR2DyuklezFmz2XXkij16e9iXYpeFYKQS51JLlFiTtMfbGMAQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

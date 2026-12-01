@@ -1,0 +1,16 @@
+{
+ "id": "01a1d252-c188-76a8-866f-2ab7139a6497",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of two glowing blue circular arrows chasing each other around a bright blue gem, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794530001340,
+ "started_at": 1794530001352,
+ "finished_at": 1794530008401,
+ "expires_at": 1794789208401,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d252-c188-76a8-866f-2ab7139a6497_0.png?Expires=1794789208&Signature=Xvtx2rLQgyezVDGoAas9H8or0zpO2DYu5sl56EC6uzWDgucD60zdw0WAJS~HiNUL1i0KyqFqZKrOWfT1N6zyr05o~QyVdhZSep0JcTpnJQ1Na11wa4eXQswNK7Z4Unn0B3OaKf6oiNCpk9-9ZDR7x9mK08xlgEBwQFJZdogq-LUYSKHPLJf0BoGITIS6v5ddie7KigHeSWJX0WkwUqo0N7-J4fFqZaCtX9kONVGSPzktDV1cVTRsQ6~RJjEPNXT0~iYXebGiGyyhBLgcD8oKwY6xV0I5rhxgSF1VKeQgtxS8MuZ9OgwwEUAb5kPX6Sd56lTSX-MkMLNa7mpIo5fwZg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

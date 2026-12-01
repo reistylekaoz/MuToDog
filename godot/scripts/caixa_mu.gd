@@ -41,7 +41,7 @@ func _init(textos: Array = [], cancelar := true, com_senha := false) -> void:
 
 func _ready() -> void:
 	for n in ["inv_fundo", "msg_topo", "msg_meio", "msg_baixo", "msg_ok", "msg_cancelar", "btn_vazio"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	linhas = _quebrar_linhas(linhas)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)

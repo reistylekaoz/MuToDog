@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-ed06-7780-9be7-df6cc365af7b",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "sharp blue ice crystals and frozen frost spreading, cold icy blue and white background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573200668,
+ "started_at": 1794573200677,
+ "finished_at": 1794573209134,
+ "expires_at": 1794832409134,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-ed06-7780-9be7-df6cc365af7b_0.png?Expires=1794832409&Signature=kQ~YNYs~ULJPyqWyrCfi0QSLrlokikOXpZM~dokDMyYKn-KNdYLB8zdtAf180~e3UgM3UAxftH1xpwt1E4pbZIlmNswlMyEMECgU-zQyorAa937ZYnKY06IBLILEftnI~K5P2m0hov3K3sINlon-455t0JUrKUIw-mptFVpm~dnEuZ3nkAuau~NdCp~9FSey-L5st6-ZlekKbb37Rhal2AXcwtdXDTrdvuwAeppVJohfN3xexPqnvtIKjaB0YvoX7qgHDDPvS4cJYoOf0xCFsm9w2-AK~Q7wDdoYeYlgtU5rGqK1f-WEy5woIWlJ8HHTpT3q9aB-YKmqN34GHBrOwA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

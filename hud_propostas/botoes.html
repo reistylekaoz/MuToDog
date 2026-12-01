@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Temas de botao</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Temas de botao pras janelas do jogo, no padrao do HUD remaster (03/11): grafite com friso dourado.
+   botoes.html?t=1 Friso · ?t=2 Lamina · ?t=3 Joia. A mesma marcacao nos 3; so o CSS do tema muda. */
+:root { --ouro: #d9b46a; --ouro2: #8a6a2e; --ouro3: #f2d48c; --metal1: #2a2a30; --metal2: #121216; --texto: #f3ead8;
+  --apagado: #8f8676; --perigo: #c8463c; --azul: #7fb2ff; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; position: relative; font: 600 13px Inter, sans-serif; color: var(--texto);
+  background: #000 url(img/jogo.jpg) center/cover; }
+body::before { content: ''; position: absolute; inset: 0 0 130px 0; background: rgba(0,0,0,.35); }
+.cinzel { font-family: Cinzel, serif; }
+
+/* janela (a mesma nos 3 temas) */
+.jan { position: absolute; background: linear-gradient(180deg, rgba(34,34,40,.97), rgba(16,16,20,.97)); border: 1px solid var(--ouro2);
+  border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05); padding: 0 14px 14px; }
+.jan > h3 { font: 700 14px Cinzel, serif; letter-spacing: 1.5px; color: var(--ouro); text-align: center; padding: 11px 0 10px; position: relative; }
+.jan > h3::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--ouro), transparent); }
+.jan > .b.x { position: absolute; right: 8px; top: 8px; }
+.linha { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.linha .rot { width: 86px; color: #d8cdb5; }
+.valor { flex: 1; height: 26px; border-radius: 4px; background: #08080a; border: 1px solid #3a3326; display: flex; align-items: center; justify-content: flex-end; padding: 0 9px; color: var(--ouro3); }
+.info { color: var(--apagado); font-weight: 500; font-size: 12px; margin: 3px 0 0 94px; }
+.campo { width: 100%; height: 28px; border-radius: 4px; background: #08080a; border: 1px solid #3a3326; color: var(--texto); padding: 0 9px; display: flex; align-items: center; }
+.campo.foco { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(217,180,106,.18); }
+.marca { display: flex; align-items: center; gap: 8px; color: #d8cdb5; font-weight: 500; }
+.marca i { width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--ouro2); background: #08080a; display: grid; place-items: center; }
+.marca i.on { border-color: var(--ouro); } .marca i.on::after { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--ouro); }
+.lista { margin-top: 10px; display: flex; gap: 6px; }
+.lista ul { flex: 1; list-style: none; padding: 0; border: 1px solid #2c271e; border-radius: 4px; background: rgba(0,0,0,.35); }
+.lista li { padding: 6px 9px; font-weight: 500; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.04); }
+.lista li span { color: var(--apagado); font-size: 11.5px; } .lista li.sel { background: rgba(217,180,106,.12); color: var(--ouro3); }
+.lista li .on { color: #6fdc8c; }
+.rolar { width: 8px; border-radius: 4px; background: #08080a; border: 1px solid #2c271e; position: relative; }
+.rolar b { position: absolute; left: 1px; right: 1px; top: 8px; height: 46px; border-radius: 3px; background: linear-gradient(180deg, var(--ouro), var(--ouro2)); }
+.pe { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+
+/* folha de estados */
+.folha { position: absolute; right: 24px; top: 24px; width: 470px; padding: 0 16px 14px; }
+.folha table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.folha th { font: 600 10.5px Inter; color: var(--apagado); letter-spacing: .8px; text-transform: uppercase; padding: 8px 0 4px; text-align: center; }
+.folha th:first-child { text-align: left; }
+.folha td { padding: 6px 0; text-align: center; } .folha td:first-child { text-align: left; color: #d8cdb5; font-weight: 500; font-size: 12px; }
+.folha tr + tr td { border-top: 1px solid rgba(255,255,255,.04); }
+
+/* icones */
+svg { display: block; }
+
+/* ===== Tema 1 · Friso: chapa grafite reta, friso dourado de 1px, texto dourado. O irmao do trilho ===== */
+.t1 .b { height: 28px; padding: 0 16px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: linear-gradient(180deg, #2c2c33, #17171b); border: 1px solid var(--ouro2); color: var(--ouro); font: 600 12.5px Inter;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.6); }
+.t1 .b.sob { border-color: var(--ouro); color: var(--ouro3); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 10px rgba(217,180,106,.35); }
+.t1 .b.ap { background: linear-gradient(180deg, #121215, #1d1d22); box-shadow: inset 0 2px 4px rgba(0,0,0,.7); color: var(--ouro2); }
+.t1 .b.off { color: #5c5649; border-color: #3a3428; background: #18181b; box-shadow: none; }
+.t1 .b.pri { background: linear-gradient(180deg, #e9c983, #b48a43); color: #1d150a; border-color: #f2d48c; }
+.t1 .b.pri.sob { background: linear-gradient(180deg, #f5dba0, #c99b4d); box-shadow: 0 0 12px rgba(242,212,140,.5); }
+.t1 .b.pri.ap { background: linear-gradient(180deg, #a07a38, #c49a52); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+.t1 .b.pri.off { background: #3a3428; color: #6c6352; border-color: #4a4232; }
+.t1 .b.per { color: #ff9b8f; border-color: #7a2f28; } .t1 .b.per.sob { border-color: var(--perigo); box-shadow: 0 0 10px rgba(200,70,60,.4); color: #ffc0b8; }
+.t1 .b.per.ap { background: #1a1212; } .t1 .b.per.off { color: #5c4945; border-color: #3a2a28; }
+.t1 .ic { width: 34px; height: 34px; padding: 0; } .t1 .mais { width: 24px; height: 24px; padding: 0; }
+.t1 .red { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+.t1 .x { width: 22px; height: 22px; padding: 0; border-radius: 4px; }
+.t1 .aba { display: flex; border-bottom: 1px solid var(--ouro2); gap: 2px; margin-top: 4px; }
+.t1 .aba span { padding: 6px 14px; color: var(--apagado); border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; }
+.t1 .aba span.on { color: var(--ouro3); border-color: var(--ouro2); background: linear-gradient(180deg, #2c2c33, #1a1a1f); margin-bottom: -1px; }
+
+/* ===== Tema 2 · Lamina: metal com bisel, cantos chanfrados, letra Cinzel em caixa alta. O mais "MU classico" ===== */
+.t2 .b { height: 30px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+  font: 700 11.5px Cinzel, serif; letter-spacing: 1.2px; text-transform: uppercase; color: #e8d6ae;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  background: linear-gradient(180deg, var(--ouro2), #3b2d14 50%, var(--ouro2)); }
+.t2 .b::before { content: ''; position: absolute; inset: 1px; z-index: -1;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  background: linear-gradient(180deg, #3a3a42 0, #24242a 48%, #18181c 52%, #101013 100%); }
+.t2 .b { isolation: isolate; text-shadow: 0 1px 0 #000; }
+.t2 .b.sob { background: linear-gradient(180deg, var(--ouro3), var(--ouro2) 50%, var(--ouro3)); color: #fff1cf; }
+.t2 .b.sob::before { background: linear-gradient(180deg, #46464f 0, #2c2c33 48%, #1f1f24 52%, #151518 100%); }
+.t2 .b.ap::before { background: linear-gradient(180deg, #0e0e10, #1c1c21); } .t2 .b.ap { color: var(--ouro2); }
+.t2 .b.off { background: #2e2a22; color: #5c5649; } .t2 .b.off::before { background: #19191c; }
+.t2 .b.pri { color: #1d150a; text-shadow: 0 1px 0 rgba(255,255,255,.3); background: linear-gradient(180deg, #f6dc9c, #8a6a2e); }
+.t2 .b.pri::before { background: linear-gradient(180deg, #f0d08a 0, #d4ad62 48%, #b88f45 52%, #9c7636 100%); }
+.t2 .b.pri.sob::before { background: linear-gradient(180deg, #fbe2a8 0, #e2bc70 48%, #c99c4f 52%, #ad8540 100%); }
+.t2 .b.pri.ap::before { background: linear-gradient(180deg, #8f6c30, #b38c48); }
+.t2 .b.pri.off { background: #3a3428; color: #6c6352; text-shadow: none; } .t2 .b.pri.off::before { background: #2a261e; }
+.t2 .b.per { color: #ffb1a6; background: linear-gradient(180deg, #a3443a, #4a1a15 50%, #a3443a); }
+.t2 .b.per.sob { color: #ffd8d2; background: linear-gradient(180deg, #e0685b, #7a2f28 50%, #e0685b); }
+.t2 .b.per.ap::before { background: #140c0c; } .t2 .b.per.off { background: #3a2a28; color: #5c4945; }
+.t2 .ic { width: 36px; height: 36px; padding: 0; } .t2 .mais { width: 24px; height: 24px; padding: 0; }
+.t2 .red { width: 32px; height: 32px; padding: 0; }
+.t2 .x { width: 22px; height: 22px; padding: 0; }
+.t2 .folha .b:not(.ic):not(.red):not(.mais):not(.x) { padding: 0 11px; letter-spacing: .6px; }
+.t2 .aba { display: flex; gap: 4px; margin-top: 4px; justify-content: center; }
+.t2 .aba span { font: 700 11px Cinzel, serif; letter-spacing: 1px; text-transform: uppercase; padding: 6px 12px; color: var(--apagado); }
+.t2 .aba span.on { color: var(--ouro3); background: linear-gradient(180deg, transparent, rgba(217,180,106,.15)); border-bottom: 2px solid var(--ouro); }
+.t2 .jan { border-radius: 2px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
+
+/* ===== Tema 3 · Joia: vidro escuro redondo, aro dourado e brilho, como os orbes e as pocoes do HUD ===== */
+.t3 .b { height: 30px; padding: 0 18px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0, #3b3b44, #141418 70%); border: 1px solid var(--ouro2); color: var(--texto); font: 600 12.5px Inter;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.6); }
+.t3 .b::after { content: ''; position: absolute; left: 12%; right: 12%; top: 1px; height: 45%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.18), transparent); }
+.t3 .b.sob { border-color: var(--ouro); box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), 0 0 14px rgba(217,180,106,.45); color: #fff; }
+.t3 .b.ap { background: radial-gradient(ellipse at 50% 100%, #2a2a31, #0c0c0e 70%); } .t3 .b.ap::after { opacity: .2; }
+.t3 .b.off { color: #5c5649; border-color: #3a3428; background: #141417; box-shadow: none; } .t3 .b.off::after { display: none; }
+.t3 .b.pri { background: radial-gradient(ellipse at 50% 0, #ffe2a0, #b4863c 75%); color: #1d150a; border-color: #f2d48c; }
+.t3 .b.pri.sob { box-shadow: 0 0 16px rgba(242,212,140,.6); background: radial-gradient(ellipse at 50% 0, #fff0c8, #c99b4d 75%); }
+.t3 .b.pri.ap { background: radial-gradient(ellipse at 50% 100%, #d9b46a, #8a6a2e 75%); }
+.t3 .b.pri.off { background: #3a3428; color: #6c6352; border-color: #4a4232; }
+.t3 .b.per { background: radial-gradient(ellipse at 50% 0, #e8333f, #5c0710 75%); border-color: #ff7a72; }
+.t3 .b.per.sob { box-shadow: 0 0 14px rgba(232,51,63,.55); } .t3 .b.per.ap { background: radial-gradient(ellipse at 50% 100%, #a3202a, #3a050a 75%); }
+.t3 .b.per.off { background: #2a1a1a; color: #5c4945; border-color: #3a2a28; }
+.t3 .ic { width: 36px; height: 36px; padding: 0; border-radius: 10px; } .t3 .mais { width: 24px; height: 24px; padding: 0; border-radius: 50%; }
+.t3 .red { width: 32px; height: 32px; padding: 0; border-radius: 50%; }
+.t3 .x { width: 22px; height: 22px; padding: 0; border-radius: 50%; }
+.t3 .aba { display: inline-flex; margin: 4px auto 0; padding: 3px; gap: 2px; border-radius: 16px; background: #08080a; border: 1px solid #2c271e; }
+.t3 .aba span { padding: 5px 14px; border-radius: 13px; color: var(--apagado); }
+.t3 .aba span.on { background: radial-gradient(ellipse at 50% 0, #3b3b44, #1a1a1f 70%); color: var(--ouro3); box-shadow: inset 0 0 0 1px var(--ouro2); }
+.t3 .abas-meio { text-align: center; } .t3 .jan { border-radius: 16px; }
+.t3 .campo, .t3 .valor { border-radius: 14px; }
+</style></head><body>
+<div id="raiz"></div>
+<script>
+const t = new URLSearchParams(location.search).get('t') || '1';
+document.body.className = 't' + t;
+const I = {
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  inv: '<path d="M7 8V6a5 5 0 0 1 10 0v2M4 8h16l-1 12H5z"/>',
+  pers: '<circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+  menu: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  pata: '<circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 2s-4 0-4-2z"/>',
+  lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+};
+const ic = (n, tam = 16) => `<svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const nomes = { 1: 'Friso', 2: 'Lâmina', 3: 'Joia' };
+const st = ['', 'sob', 'ap', 'off'];
+const linha = (rot, cls, conteudo) => `<tr><td>${rot}</td>${st.map(s => `<td><span class="b ${cls} ${s}">${conteudo}</span></td>`).join('')}</tr>`;
+document.getElementById('raiz').innerHTML = `
+<div class="jan" style="left:24px;top:24px;width:330px">
+  <h3>PERSONAGEM</h3><span class="b x">${ic('x', 12)}</span>
+  <div class="abas-meio"><div class="aba"><span class="on">Atributos</span><span>Master</span><span>Gens</span></div></div>
+  ${[['Força', 50], ['Agilidade', 50], ['Vitalidade', 50], ['Energia', 50]].map(([n, v], i) =>
+    `<div class="linha"><span class="rot">${n}</span><span class="valor">${v}</span><span class="b mais ${i == 0 ? 'sob' : ''}">${ic('mais', 13)}</span></div>`).join('')}
+  <p class="info">Pontos livres: <b style="color:var(--ouro3)">14</b></p>
+  <div class="pe">${['x', 'inv', 'pata', 'menu'].map((n, i) => `<span class="b ic ${i == 1 ? 'sob' : ''}">${ic(n, 17)}</span>`).join('')}</div>
+</div>
+<div class="jan" style="left:378px;top:24px;width:370px">
+  <h3>VENDER ITEM</h3><span class="b x">${ic('x', 12)}</span>
+  <p style="margin:12px 0 10px;font-weight:500;color:#d8cdb5">Vender <b style="color:var(--azul)">Jewel of Bless</b> por quanto?</p>
+  <div class="campo foco">1.500.000 zen</div>
+  <div class="marca" style="margin-top:10px"><i class="on"></i>Não perguntar de novo hoje</div>
+  <div class="pe"><span class="b pri">Vender</span><span class="b">Cancelar</span></div>
+</div>
+<div class="jan" style="left:378px;top:250px;width:370px">
+  <h3>AMIGOS</h3><span class="b x">${ic('x', 12)}</span>
+  <div class="lista"><ul>
+    <li class="sel">Kaoz <span class="on">online · Noria</span></li><li>Elfa <span>offline</span></li>
+    <li>TyrionGM <span class="on">online · Devias</span></li><li>Oberron <span>offline</span></li></ul><div class="rolar"><b></b></div></div>
+  <div class="pe"><span class="b pri">${ic('mais', 13)}Adicionar</span><span class="b">Carta</span><span class="b per">${ic('lixo', 13)}Tirar</span></div>
+</div>
+<div class="jan folha">
+  <h3>TEMA ${t} · ${nomes[t].toUpperCase()}</h3>
+  <table><tr><th></th><th>normal</th><th>mouse em cima</th><th>apertado</th><th>desligado</th></tr>
+  ${linha('Botão', '', 'Cancelar')}
+  ${linha('Principal', 'pri', 'Vender')}
+  ${linha('Perigo', 'per', 'Apagar')}
+  ${linha('Ícone', 'ic', ic('inv', 17))}
+  ${linha('Redondo', 'red', ic('pers', 15))}
+  ${linha('Ponto (+)', 'mais', ic('mais', 13))}
+  ${linha('Fechar', 'x', ic('x', 12))}
+  </table>
+</div>`;
+</script></body></html>

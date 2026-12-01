@@ -18,11 +18,16 @@ const LINHAS := 20
 const VALOR_A := 16.0
 const PARAM_A := LINHA + VALOR_A + 4
 const BAIXO := 358.0 - LINHA
-const COR_TITULO := Color8(255, 220, 120)
-const COR_NORMAL := Color8(220, 220, 220)
-const COR_DESC := Color8(200, 220, 255)
+# cores do tema (TemaJoia.paleta: azul no HUD dream, ESTILO_HUD.md)
 const COR_FALTA := Color8(255, 150, 150)
-const COR_ACAO := Color8(150, 210, 255)
+var COR_TITULO: Color:
+	get: return TemaJoia.TITULO
+var COR_NORMAL: Color:
+	get: return TemaJoia.TEXTO
+var COR_DESC: Color:
+	get: return TemaJoia.OURO3
+var COR_ACAO: Color:
+	get: return TemaJoia.OURO
 
 var comandos: Array = []      # na ordem do servidor
 var ordem: Array = []         # indices, favoritos primeiro
@@ -191,12 +196,12 @@ func fechar() -> void:
 
 
 func _conteudo() -> void:
-	var titulo := "Chat Commands"
+	var nome := "Chat Commands"
 	if pagina == 2:
-		titulo = "Templates"
+		nome = "Templates"
 	elif pagina == 1:
-		titulo = _cmd(escolhido).get("comando", titulo)
-	texto(Vector2(0, 12 + 9), titulo, L, COR_TITULO, true)
+		nome = _cmd(escolhido).get("comando", nome)
+	titulo(nome)
 	match pagina:
 		0: _pag_comandos()
 		1: _pag_parametros()
@@ -219,7 +224,7 @@ func _pag_comandos() -> void:
 		var t: String = ("* " if fav else "") + c.comando + (" ..." if not c.parametros.is_empty() else "")
 		var y := TOPO + r * LINHA
 		if Rect2(ESQ, y, LARG, LINHA).has_point(_mouse):
-			draw_rect(Rect2(ESQ, y, LARG, LINHA), Color(1, 1, 1, 0.08))
+			draw_rect(Rect2(ESQ, y, LARG, LINHA), Color(TemaJoia.OURO, 0.18))
 		texto(Vector2(ESQ, y + 10), t, 0, COR_TITULO if fav else COR_NORMAL)
 
 
@@ -235,7 +240,8 @@ func _pag_parametros() -> void:
 		var v: String = valores[i]
 		texto(Vector2(ESQ, y + 10), pr.nome + (" *" if pr.obrigatorio else ""), 0,
 				COR_FALTA if pr.obrigatorio and v == "" else COR_NORMAL)
-		draw_rect(Rect2(ESQ, y + LINHA, LARG, VALOR_A), Color8(0, 0, 0, 160))
+		draw_rect(Rect2(ESQ, y + LINHA, LARG, VALOR_A), TemaJoia.FUNDO_CAMPO)
+		draw_rect(Rect2(ESQ, y + LINHA, LARG, VALOR_A), TemaJoia.OURO2, false, 1.0)
 		if editando != i:
 			texto(Vector2(ESQ + 2, y + LINHA + 12), v if v != "" else "|".join(pr.valores), 0, COR_NORMAL if v != "" else COR_DESC)
 	var a := _topo_acao()

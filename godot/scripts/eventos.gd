@@ -25,7 +25,7 @@ var _fonte_grande: Font
 
 
 func _ready() -> void:
-	_tex = load(Inventario.PASTA + "bc_tempo.png")
+	_tex = HudMu.peca(Inventario.PASTA + "bc_tempo.png")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 

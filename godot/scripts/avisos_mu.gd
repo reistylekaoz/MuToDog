@@ -58,7 +58,8 @@ func _draw() -> void:
 	var v := get_viewport_rect().size
 	var e := v.x / 640.0
 	var f := get_theme_default_font()
-	var tam := int(10 * e)
+	# letra 8,5 (era 10 com negrito falso e passava do escuro: painel das HUDs 08/11)
+	var tam := int(8.5 * e)
 	# o vetor de 6 do cliente: a primeira linha em y 300 e as outras embaixo; cheio, sobe uma
 	var ini := 0
 	for i in _linhas.size():
@@ -71,7 +72,8 @@ func _draw() -> void:
 		var y := (300.0 + (ini + i) * 13.0) * v.y / 480.0
 		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 		var x := (v.x - w) / 2.0
-		draw_rect(Rect2(x - 2 * e, y, w + 4 * e, 13.0 * v.y / 480.0), Color(0, 0, 0, 0.5))
-		var base := Vector2(x, y + 10.0 * v.y / 480.0)
+		var h := 13.0 * v.y / 480.0
+		draw_rect(Rect2(x - 5 * e, y, w + 10 * e, h - 1.0 * e), Color(0, 0, 0, 0.55))
+		var base := Vector2(x, y + (h - 1.0 * e + f.get_ascent(tam) - f.get_descent(tam)) / 2.0)
+		draw_string_outline(f, base, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, maxi(1, int(e)), Color(0, 0, 0, 0.8))
 		draw_string(f, base, t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
-		draw_string(f, base + Vector2(0.6 * e, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)

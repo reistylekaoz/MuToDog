@@ -15,7 +15,7 @@ var _esc := 1.0
 
 
 func _ready() -> void:
-	_fundo = load("res://dados/hud/placar_fundo.png")
+	_fundo = HudMu.peca("res://dados/hud/placar_fundo.png")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()

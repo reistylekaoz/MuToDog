@@ -1,0 +1,16 @@
+{
+ "id": "01a1d246-e8bf-775e-8f08-387dbf793f4d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface skill emblem: a round medallion with a thick ornate antique gold rim and a glossy deep crimson red enamel center, bearing a jagged lightning bolt crackling with white energy in raised polished gold, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529225046,
+ "started_at": 1794529225108,
+ "finished_at": 1794529232187,
+ "expires_at": 1794788432187,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d246-e8bf-775e-8f08-387dbf793f4d_0.png?Expires=1794788432&Signature=nltjeFz0cH6Hs2dDkGCYp1VawChh4DGPZ8LMc15fpqzDoslAHE--PVhamd-pTlmEpTUJI5IX-ez26oNF80d9pTfSReT1jePPF7A1bVYaOoNAvs-rXuffd0XBBTOmGrhsmLzqTA-D8SHiQ0Ivh3wl5ue6Qz6hRUuDvn5Lk~JAWFdi8XU6H71UTfjoeukRNOjQROXk~AY5jErtSbP-x~vYEBkmiGd~KwN8IbqDDK1dXXTIkGSEnaWEULm53eVi00mejaUNtHSlqxwSG2yJU6qGdtclWnagffQp290v8okIPHpWs6NyC~zT5RKCi75qpO3jSRy2Mn18E4NHaIm~vvq0XA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

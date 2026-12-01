@@ -1,0 +1,16 @@
+{
+ "id": "01a1b969-13b4-70a2-8af9-a80810a2ae3b",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of dark worn forged iron plate for a fantasy MMORPG user interface, gunmetal grey almost black, fine hammered grain, subtle scratches, slight rust in pores, soft edge wear, flat orthographic top-down view, even neutral lighting, no text, no logo, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794112033725,
+ "started_at": 1794112033734,
+ "finished_at": 1794112040907,
+ "expires_at": 1794371240907,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1b969-13b4-70a2-8af9-a80810a2ae3b_0.png?Expires=1794371240&Signature=VPQsaXH~jK7bCA4ue966hqloaUvYtZZkr7J-SCmK-Y59K6nw6GDa6O-jGn5Y--VyMObgUp4M4rQ3wxOGa7EUK2xdtSXC2jof~lwl8MJYwVozNNTxHk~e71wuLQScM0gpQFa2fyzzFNDoDwE9c1f9G32zUSz6PCzFLglJj2MqQY4VjKETYoJKElxLI5yJxPsDkBr-2xhrZU2NiQScnS6opUFZjBvhfxRt84JDCFRGNBjZ2UTwMvlZJuWX9KdC7tkOdW6iIsSlJ6qvu8YwX41cYIDn2YmF91qHAUdmIg-3-MrfIqDWsSXgJt2s7LLPZPxWGB99xDWqBOa0Yht-L-5Z3w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-e3aa-75eb-a41b-92430f7b6323",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of two crossed golden arrows pointing opposite directions, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178474931,
+ "started_at": 1794178474938,
+ "finished_at": 1794178487203,
+ "expires_at": 1794437687203,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-e3aa-75eb-a41b-92430f7b6323_0.png?Expires=1794437687&Signature=i8moenRkwEz0izkj5BxgFamNemlkxevo9QBVZDYJKqE6LEPm9NmgqzrZ2~6xqBZi6ea3-mgmm2py~AyfVibIMt95oavipF4JcGRaXf8ZW56lGVu1abPkFAuMCnO7RXhDjpmPvS3iXREoOk6Kmu9xjJTkvop7AGycp6kLQi788556MSW348FXknf74Ry1M2u3CNgXTPX6M9E1NRZf54Oxwbr7Tc5~xvJs9C-VXM~MxpYzdl-i0a3CvHG31kJVxEOfdawZNgGpnIQbu-tQs1LfuBMEBy27Nqzm6W3Urc2nNBKLc2HTQP2TRccPxpocFQojd6SX92BeQYWv3GhquOlibg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

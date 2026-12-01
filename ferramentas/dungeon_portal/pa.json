@@ -1,0 +1,16 @@
+{
+ "id": "01a1e28c-4b07-740f-9e15-51742ae84b8d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Small obsidian arch portal: black volcanic glass arch with silver runes and two silver skull ornaments, a swirling violet and blue magic vortex inside the arch, small floating rune stones, cracked obsidian base. MU Online fantasy MMORPG dungeon entrance prop, small standalone portal on a round stone base, game concept art, single object, full view, three quarter view, centered, plain dark background, high detail, polished, no characters, no text, no watermark, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794802207509,
+ "started_at": 1794802207522,
+ "finished_at": 1794802214366,
+ "expires_at": 1795061414366,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1e28c-4b07-740f-9e15-51742ae84b8d_0.png?Expires=1795061414&Signature=kRntXS3dzRilEGYt6jLEKE8lGAiFDGXHRwoTF3kb2qbTgS5bXOJ7vXmD12IcO8Edzn5MzgN~FN9bxEoZ723JNi6-wHe4unhQy20p2bZ4tJkDewnObt5XkM5cSQrHo6bU~iHgzmIuoYgIiu~g-dWdoN~RetW5zFW0xE7G9IrG9wpTVmuUdTi~HxLzgflJPNLYTjLBYl6AWceLHwDFXiut9HMnYb8oJI35ng6bqmyoobJp7u~X9NnpaisVPQpB6inYhTCk4Tx5r1E3itTk9ZeS5disvYDDJHmn01sm61m2FWyxE9vqVW0l621-57tIJOETNBDD5MaF~-q3j04s6d9~6A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

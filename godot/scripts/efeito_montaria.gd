@@ -17,7 +17,7 @@ const FENRIR := {
 	"red": [Color(0.8, 0, 0), 1], "blue": [Color(0.1, 0.1, 0.8), 2],
 	"gold": [Color(0.8, 0.8, 0.1), 4], "black": [Color(1, 1, 0.2), 3],
 }
-const ICARUS := 10
+const ICARUS := -1   # era 10 (sem poeira no ceu); a Crimson Icarus (12/11) tem chao
 const DEVIAS := 2
 const KALIMA := [24, 25, 26, 27, 28, 29, 36]   # InHellas: sem poeira
 static var mapa := -1   # o mapa aberto (jogo._abrir_mapa)

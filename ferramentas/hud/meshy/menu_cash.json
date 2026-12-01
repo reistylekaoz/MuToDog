@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5f-0709-7590-bfe3-8c3794df8619",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a large shining blue diamond gem, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178483989,
+ "started_at": 1794178483994,
+ "finished_at": 1794178496448,
+ "expires_at": 1794437696448,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5f-0709-7590-bfe3-8c3794df8619_0.png?Expires=1794437696&Signature=mg~P0Lu~2blLFTrvxi9Yx6reK0lxdmicvoWV3wvEA0Ns3e1pY-YryaGjz-allLz2C0oCathcBvViecC6mO~0k-DljKsoU6EUX010KXauKWT~0-I1ugHZBnJ8XveNoMagkfil-vjNgQzwqpcFh3jMLlg3~cnsKSgCbAws471jKY-HNyq19pEBJbtDgWopnwP8ZmY2Rz8Fs2RIbnNOZWhNPmJJshssEnpuvOcyH6N1xyqbZSbL668HbZ5nqTYShD0UzhDyv3lFwgUiVeEJvoOHApdXVRy8S~D3zEguFsySgrxKnMaj0YCXnHXWD93XP-EcSxkwp0si2mq2nHsKahjqGg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

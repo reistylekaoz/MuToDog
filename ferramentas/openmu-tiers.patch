@@ -1,0 +1,564 @@
+diff --git a/src/GameLogic/Attributes/Stats.cs b/src/GameLogic/Attributes/Stats.cs
+index f575c14..1f79f74 100644
+--- a/src/GameLogic/Attributes/Stats.cs
++++ b/src/GameLogic/Attributes/Stats.cs
+@@ -127,6 +127,12 @@ public class Stats
+     /// <remarks>So far includes skeleton xfm ring, pet panda, pet skeleton bonus.</remarks>
+     public static AttributeDefinition BonusExperienceRate { get; } = new(new Guid("D48A9D05-533A-4556-9FC3-F71C8BEC4B8E"), "Bonus Experience Rate", "The bonus experience rate which is added to the base experience rate multiplier.");
+ 
++    /// <summary>
++    /// Gets the item drop rate attribute definition, which is added to the base drop chance of 1.0 (0.5 = +50 %).
++    /// </summary>
++    /// <remarks>So far includes the seals of wealth and divinity and the gold channel ticket (VIP).</remarks>
++    public static AttributeDefinition ItemDropRate { get; } = new(new Guid("6E3B1F0A-4C2D-4E8B-9A51-2F7C8D9E0B13"), "Item Drop Rate", "The bonus item drop rate which is added to the base drop chance multiplier of 1.0.");
++
+     /// <summary>
+     /// Gets the master level definition.
+     /// </summary>
+@@ -398,7 +404,7 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition AttackSpeed { get; } = new(new Guid("BACC1115-1E8B-4E62-B952-8F8DDB58A949"), "Attack Speed", string.Empty)
+     {
+-        MaximumValue = 200,
++        // sem teto (estudo mu-online, 04/11/2026: attack speed "meio que ilimitado", o Murilo ajusta depois)
+     };
+ 
+     /// <summary>
+@@ -437,7 +443,7 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition MagicSpeed { get; } = new(new Guid("AE32AA45-9C18-43B3-9F7B-648FD7F4B0AD"), "Magic Speed", string.Empty)
+     {
+-        MaximumValue = 200,
++        // sem teto (estudo mu-online, 04/11/2026)
+     };
+ 
+     /// <summary>
+diff --git a/src/GameLogic/DefaultDropGenerator.cs b/src/GameLogic/DefaultDropGenerator.cs
+index 13ee594..2a37c54 100644
+--- a/src/GameLogic/DefaultDropGenerator.cs
++++ b/src/GameLogic/DefaultDropGenerator.cs
+@@ -20,6 +20,8 @@ public class DefaultDropGenerator : IDropGenerator
+     private const int DropLevelMaxGap = 12;
+     private const int SkillDropChancePercent = 50;
+ 
++    private double _dropRate = 1.0;
++
+     private const byte DefaultMaxItemOptionLevelDrop = 3;
+     private const byte MinItemOptionLevelDrop = 1;
+     private const byte MaxItemOptionLevelDrop = 4;
+@@ -87,7 +89,9 @@ public class DefaultDropGenerator : IDropGenerator
+         }
+ 
+         uint money = 0;
++        this._dropRate = 1.0 + Math.Max(0, player.Attributes?[Stats.ItemDropRate] ?? 0);
+         var (droppedItems, moneyResult) = this.GenerateDrops(monster, gainedExperience);
++        this._dropRate = 1.0;
+         if (moneyResult > 0)
+         {
+             money = moneyResult;
+@@ -310,7 +314,7 @@ public class DefaultDropGenerator : IDropGenerator
+ 
+             for (int i = 0; i < remainingDrops; i++)
+             {
+-                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance);
++                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance, this._dropRate);
+                 if (group is null)
+                 {
+                     continue;
+@@ -414,6 +418,12 @@ public class DefaultDropGenerator : IDropGenerator
+                         .DefaultIfEmpty(0)
+                         .SelectRandom(),
+                 };
++                if (ExcellentTiers.HasTier(newOption))
++                {
++                    // opcao de asa: o Level e o tier (ExcellentTiers)
++                    itemOptionLink.Level = ExcellentTiers.RollTier(this._randomizer);
++                }
++
+                 item.ItemOptions.Add(itemOptionLink);
+             }
+         }
+@@ -469,36 +479,19 @@ public class DefaultDropGenerator : IDropGenerator
+             return;
+         }
+ 
+-        var existingOptionCount = item.ItemOptions.Count(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Excellent));
+-
+-        for (int i = existingOptionCount; i < excellentOptions.MaximumOptionsPerItem; i++)
++        // Tiers (ExcellentTiers): 1, 2 ou 3 linhas sem repetir, cada uma com o seu tier sorteado
++        var lines = Math.Min(ExcellentTiers.RollLineCount(this._randomizer), excellentOptions.PossibleOptions.Count);
++        while (item.ItemOptions.Count(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Excellent)) < lines)
+         {
+-            if (i == 0)
++            var newOption = excellentOptions.PossibleOptions
++                .Where(p => item.ItemOptions.All(o => !object.Equals(o.ItemOption, p)))
++                .SelectRandom(this._randomizer);
++            if (newOption is null)
+             {
+-                // The first option is always added without a chance
+-                var newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
+-                if (newOption is not null)
+-                {
+-                    item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption });
+-                    existingOptionCount++;
+-                }
+-
+-                continue;
++                break;
+             }
+ 
+-            if (this._randomizer.NextRandomBool(excellentOptions.AddChance))
+-            {
+-                var newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
+-                while (item.ItemOptions.Any(o => object.Equals(o.ItemOption, newOption)))
+-                {
+-                    newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
+-                }
+-
+-                if (newOption is not null)
+-                {
+-                    item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption });
+-                }
+-            }
++            item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption, Level = ExcellentTiers.RollTier(this._randomizer) });
+         }
+     }
+ 
+@@ -552,9 +545,9 @@ public class DefaultDropGenerator : IDropGenerator
+         };
+     }
+ 
+-    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance)
++    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance, double dropRate = 1.0)
+     {
+-        var remainingThreshold = this._randomizer.NextDouble();
++        var remainingThreshold = this._randomizer.NextDouble() / dropRate;
+         if (totalChance > 1.0)
+         {
+             remainingThreshold *= totalChance;
+diff --git a/src/GameLogic/ExcellentTiers.cs b/src/GameLogic/ExcellentTiers.cs
+new file mode 100644
+index 0000000..afcd9c6
+--- /dev/null
++++ b/src/GameLogic/ExcellentTiers.cs
+@@ -0,0 +1,178 @@
++// <copyright file="ExcellentTiers.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic;
++
++using MUnique.OpenMU.AttributeSystem;
++using MUnique.OpenMU.DataModel.Configuration.Items;
++using MUnique.OpenMU.GameLogic.Attributes;
++
++/// <summary>
++/// Tiers dos adicionais excelentes e das opcoes de asa (estudo mu-online, aprovado pelo Murilo em 04/11/2026):
++/// 1 Comum, 2 Incomum, 3 Raro, 4 Epico, 5 Lendario. O tier de cada linha fica no <see cref="ItemOptionLink.Level"/>;
++/// fora de 1..5 (itens de antes dos tiers) vale Raro. O cliente Godot tem a mesma tabela em
++/// godot/dados/tiers_excelentes.json, e o tier vai pro cliente nos bytes 8..10 do item (ItemSerializer).
++/// </summary>
++public static class ExcellentTiers
++{
++    /// <summary>O tier dos itens de antes.</summary>
++    public const byte Rare = 3;
++
++    /// <summary>Linhas no drop: no maximo 3 (a 4a so pela joia futura).</summary>
++    public const int MaximumDroppedLines = 3;
++
++    /// <summary>Chance de cada tier por linha, em %: Comum, Incomum, Raro, Epico, Lendario.</summary>
++    public static readonly int[] TierChances = { 50, 28, 15, 6, 1 };
++
++    /// <summary>Chance de o item cair com 1, 2 ou 3 linhas, em %.</summary>
++    public static readonly int[] LineCountChances = { 70, 25, 5 };
++
++    private static readonly Dictionary<AttributeDefinition, (Kind Kind, float[] Values)> Excellent = new()
++    {
++        { Stats.ManaAfterMonsterKillMultiplier, (Kind.Divisor, new[] { 16f, 12, 8, 6, 4 }) },
++        { Stats.HealthAfterMonsterKillMultiplier, (Kind.Divisor, new[] { 16f, 12, 8, 6, 4 }) },
++        { Stats.AttackSpeedAny, (Kind.Add, new[] { 15f, 20, 25, 30, 40 }) },
++        { Stats.PhysicalBaseDmgIncrease, (Kind.PercentMultiplicate, new[] { 5f, 6, 7, 8, 10 }) },
++        { Stats.WizardryBaseDmgIncrease, (Kind.PercentMultiplicate, new[] { 5f, 6, 7, 8, 10 }) },
++        { Stats.PhysicalBaseDmg, (Kind.LevelDivisor, new[] { 40f, 30, 20, 15, 10 }) },
++        { Stats.WizardryBaseDmg, (Kind.LevelDivisor, new[] { 40f, 30, 20, 15, 10 }) },
++        { Stats.ExcellentDamageChance, (Kind.Percent, new[] { 5f, 6, 7, 8, 10 }) },
++        { Stats.MoneyAmountRate, (Kind.PercentMultiplicate, new[] { 5f, 10, 15, 20, 25 }) },
++        { Stats.DefenseRatePvm, (Kind.PercentMultiplicate, new[] { 1f, 2, 3, 4, 5 }) },
++        { Stats.DamageReflection, (Kind.Percent, new[] { 1f, 2, 3, 4, 5 }) },
++        { Stats.ArmorDamageDecrease, (Kind.Percent, new[] { 1f, 2, 3, 4, 5 }) },
++        { Stats.MaximumMana, (Kind.PercentMultiplicate, new[] { 1f, 2, 3, 4, 5 }) },
++        { Stats.MaximumHealth, (Kind.PercentMultiplicate, new[] { 1f, 2, 3, 4, 5 }) },
++    };
++
++    private static readonly Dictionary<AttributeDefinition, (Kind Kind, float[] Values)> Wing = new()
++    {
++        { Stats.MaximumHealth, (Kind.AddPlusItemLevel, new[] { 25f, 50, 75, 100, 125 }) },
++        { Stats.MaximumMana, (Kind.AddPlusItemLevel, new[] { 25f, 50, 75, 100, 125 }) },
++        { Stats.TotalLeadership, (Kind.AddPlusItemLevel, new[] { 5f, 10, 15, 20, 25 }) },
++        { Stats.DefenseIgnoreChance, (Kind.Percent, new[] { 1f, 2, 3, 4, 5 }) },
++        { Stats.FullyReflectDamageAfterHitChance, (Kind.Percent, new[] { 1f, 2, 3, 4, 5 }) },
++        { Stats.FullyRecoverHealthAfterHitChance, (Kind.Percent, new[] { 1f, 2, 3, 4, 5 }) },
++        { Stats.FullyRecoverManaAfterHitChance, (Kind.Percent, new[] { 1f, 2, 3, 4, 5 }) },
++    };
++
++    private enum Kind
++    {
++        /// <summary>Soma o numero.</summary>
++        Add,
++
++        /// <summary>Soma numero / 100 (chance).</summary>
++        Percent,
++
++        /// <summary>Multiplica por 1 + numero / 100.</summary>
++        PercentMultiplicate,
++
++        /// <summary>Soma 1 / numero (vida e mana ao matar).</summary>
++        Divisor,
++
++        /// <summary>Soma o nivel total / numero.</summary>
++        LevelDivisor,
++
++        /// <summary>Soma o numero + 5 por nivel do item (asas e capa).</summary>
++        AddPlusItemLevel,
++    }
++
++    /// <summary>
++    /// O tier da linha: 1..5, ou Raro pros itens de antes.
++    /// </summary>
++    /// <param name="link">A linha do item.</param>
++    /// <returns>O tier.</returns>
++    public static byte TierOf(ItemOptionLink link) => link.Level is >= 1 and <= 5 ? (byte)link.Level : Rare;
++
++    /// <summary>
++    /// Se a opcao tem tier (excelente ou opcao de asa).
++    /// </summary>
++    /// <param name="option">A opcao.</param>
++    /// <returns>Se tem tier.</returns>
++    public static bool HasTier(IncreasableItemOption? option)
++        => option?.PowerUpDefinition?.TargetAttribute is { } target
++           && ((option.OptionType == ItemOptionTypes.Excellent && Excellent.ContainsKey(target))
++               || (option.OptionType == ItemOptionTypes.Wing && Wing.ContainsKey(target)));
++
++    /// <summary>
++    /// Sorteia o tier de uma linha nova.
++    /// </summary>
++    /// <param name="randomizer">O sorteador.</param>
++    /// <returns>O tier, 1..5.</returns>
++    public static byte RollTier(IRandomizer randomizer) => (byte)(Roll(randomizer, TierChances) + 1);
++
++    /// <summary>
++    /// Sorteia quantas linhas o item cai (1..3).
++    /// </summary>
++    /// <param name="randomizer">O sorteador.</param>
++    /// <returns>A quantidade.</returns>
++    public static int RollLineCount(IRandomizer randomizer) => Roll(randomizer, LineCountChances) + 1;
++
++    /// <summary>
++    /// Os power ups da linha no tier dela, ou null quando a opcao nao tem tier.
++    /// </summary>
++    /// <param name="link">A linha.</param>
++    /// <param name="item">O item.</param>
++    /// <param name="attributeHolder">Os atributos do personagem.</param>
++    /// <returns>Os power ups.</returns>
++    public static IReadOnlyList<PowerUpWrapper>? CreatePowerUps(ItemOptionLink link, Item item, AttributeSystem attributeHolder)
++    {
++        var option = link.ItemOption;
++        if (!HasTier(option))
++        {
++            return null;
++        }
++
++        var target = option!.PowerUpDefinition!.TargetAttribute!;
++        var (kind, values) = option.OptionType == ItemOptionTypes.Wing ? Wing[target] : Excellent[target];
++        var v = values[TierOf(link) - 1];
++
++        // as mesmas excecoes do ItemPowerUpFactory pras opcoes excelentes de dano
++        AggregateType? aggregateOverride = null;
++        if (option.OptionType == ItemOptionTypes.Excellent)
++        {
++            if (item.ItemSlot == InventoryConstants.PendantSlot && target == Stats.PhysicalBaseDmg)
++            {
++                aggregateOverride = AggregateType.AddFinal;
++            }
++            else if (target == Stats.PhysicalBaseDmgIncrease
++                     && item.Definition!.BasePowerUpAttributes.Any(pu => pu.TargetAttribute == Stats.DoubleWieldWeaponCount))
++            {
++                aggregateOverride = AggregateType.AddRaw;
++            }
++        }
++
++        if (kind == Kind.LevelDivisor)
++        {
++            var relationship = new AttributeRelationship(target, 1f / v, Stats.TotalLevel);
++            return new[] { new PowerUpWrapper(attributeHolder.CreateRelatedAttribute(relationship, attributeHolder, AggregateType.AddRaw), target, attributeHolder, aggregateOverride) };
++        }
++
++        var element = kind switch
++        {
++            Kind.Add => new SimpleElement(v, AggregateType.AddRaw),
++            Kind.Percent => new SimpleElement(v / 100f, AggregateType.AddRaw),
++            Kind.PercentMultiplicate => new SimpleElement(1f + (v / 100f), AggregateType.Multiplicate),
++            Kind.Divisor => new SimpleElement(1f / v, AggregateType.AddRaw),
++            Kind.AddPlusItemLevel => new SimpleElement(v + (5f * item.Level), AggregateType.AddRaw),
++            _ => throw new ArgumentOutOfRangeException(nameof(link)),
++        };
++        return new[] { new PowerUpWrapper(element, target, attributeHolder, aggregateOverride) };
++    }
++
++    private static int Roll(IRandomizer randomizer, int[] chances)
++    {
++        var x = randomizer.NextDouble() * chances.Sum();
++        for (var i = 0; i < chances.Length; i++)
++        {
++            x -= chances[i];
++            if (x < 0)
++            {
++                return i;
++            }
++        }
++
++        return chances.Length - 1;
++    }
++}
+diff --git a/src/GameLogic/ItemPowerUpFactory.cs b/src/GameLogic/ItemPowerUpFactory.cs
+index 8ce6164..dc3b0d5 100644
+--- a/src/GameLogic/ItemPowerUpFactory.cs
++++ b/src/GameLogic/ItemPowerUpFactory.cs
+@@ -52,7 +52,7 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
+             yield break;
+         }
+ 
+-        if (item.ItemSlot < InventoryConstants.FirstEquippableItemSlotIndex || item.ItemSlot > InventoryConstants.LastEquippableItemSlotIndex)
++        if (!InventoryConstants.IsEquippedSlot(item.ItemSlot))
+         {
+             yield break;
+         }
+@@ -263,6 +263,17 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
+                 continue;
+             }
+ 
++            // excelentes e opcoes de asa: o valor sai do tier da linha (ExcellentTiers)
++            if (ExcellentTiers.CreatePowerUps(optionLink, item, attributeHolder) is { } tiered)
++            {
++                foreach (var wrapper in tiered)
++                {
++                    yield return wrapper;
++                }
++
++                continue;
++            }
++
+             var level = option.LevelType == LevelType.ItemLevel ? item.Level : optionLink.Level;
+ 
+             var optionOfLevel = option.LevelDependentOptions?.FirstOrDefault(l => l.Level == level);
+diff --git a/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs b/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs
+index b6615f4..af12b72 100644
+--- a/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs
++++ b/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs
+@@ -76,6 +76,7 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
+             {
+                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
+                 link.ItemOption = wingOption.PossibleOptions.ElementAt(type);
++                link.Level = ExcellentTiers.RollTier(Rand.GetRandomizer()); // tier da linha (ExcellentTiers)
+                 resultItem.ItemOptions.Add(link);
+             }
+         }
+diff --git a/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs b/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs
+index 6929f98..fe5337d 100644
+--- a/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs
++++ b/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs
+@@ -199,6 +199,11 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
+                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
+                 link.ItemOption = optionDefinition.PossibleOptions
+                     .Except(resultItem.ItemOptions.Select(io => io.ItemOption)).SelectRandom();
++                if (ExcellentTiers.HasTier(link.ItemOption))
++                {
++                    link.Level = ExcellentTiers.RollTier(Rand.GetRandomizer());
++                }
++
+                 resultItem.ItemOptions.Add(link);
+                 if (resultItem.Definition.Skill != null)
+                 {
+diff --git a/src/GameServer/RemoteView/ItemSerializer.cs b/src/GameServer/RemoteView/ItemSerializer.cs
+index eb9747d..26b9d29 100644
+--- a/src/GameServer/RemoteView/ItemSerializer.cs
++++ b/src/GameServer/RemoteView/ItemSerializer.cs
+@@ -114,6 +114,32 @@ public class ItemSerializer : IItemSerializer
+         target[6] = (byte)(GetHarmonyByte(item) | GetSocketBonusByte(item));
+         SetSocketBytes(target.Slice(7, MaximumSockets), item);
+ 
++        // Tiers dos excelentes e das opcoes de asa (ExcellentTiers): item sem socket leva 3 bits por linha
++        // (numero 1..6 da opcao, bits 3*(n-1)) nos bytes 8..10, big endian; 7 = sem linha. O cliente Godot le.
++        if (item.SocketCount == 0 && item.Definition.MaximumSockets == 0)
++        {
++            var bits = 0xFFFFFF;
++            foreach (var link in item.ItemOptions)
++            {
++                if (ExcellentTiers.HasTier(link.ItemOption) && link.ItemOption!.Number is >= 1 and <= 6)
++                {
++                    var shift = 3 * (link.ItemOption.Number - 1);
++                    bits = (bits & ~(7 << shift)) | (ExcellentTiers.TierOf(link) << shift);
++                }
++            }
++
++            target[8] = (byte)(bits >> 16);
++            target[9] = (byte)(bits >> 8);
++            target[10] = (byte)bits;
++        }
++
++        // Tier do item excelente da Box of Kundun: item sem socket leva 0xE0 | tier no ultimo byte (o cliente Godot le).
++        if (item.SocketCount == 0 && item.Definition.MaximumSockets == 0 && item.Definition.PetExperienceFormula is null
++            && item.PetExperience is >= 1 and <= 15)
++        {
++            target[7 + MaximumSockets - 1] = (byte)(0xE0 | item.PetExperience);
++        }
++
+         return this.NeededSpace;
+     }
+ 
+diff --git a/tests/MUnique.OpenMU.Tests/ExcellentTiersTest.cs b/tests/MUnique.OpenMU.Tests/ExcellentTiersTest.cs
+new file mode 100644
+index 0000000..70cb373
+--- /dev/null
++++ b/tests/MUnique.OpenMU.Tests/ExcellentTiersTest.cs
+@@ -0,0 +1,140 @@
++// <copyright file="ExcellentTiersTest.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.Tests;
++
++using Moq;
++using MUnique.OpenMU.AttributeSystem;
++using MUnique.OpenMU.DataModel.Attributes;
++using MUnique.OpenMU.DataModel.Configuration;
++using MUnique.OpenMU.DataModel.Configuration.Items;
++using MUnique.OpenMU.DataModel.Entities;
++using MUnique.OpenMU.GameLogic;
++using MUnique.OpenMU.GameLogic.Attributes;
++
++/// <summary>
++/// Tiers dos adicionais excelentes e das opcoes de asa (estudo mu-online, 04/11/2026).
++/// </summary>
++[TestFixture]
++public class ExcellentTiersTest
++{
++    /// <summary>
++    /// Velocidade de ataque: +15, +20, +25, +30, +40 do Comum ao Lendario; nivel fora de 1..5 vale Raro (+25).
++    /// </summary>
++    /// <param name="tier">O tier gravado na linha.</param>
++    /// <param name="expected">O valor esperado.</param>
++    [TestCase(1, 15f)]
++    [TestCase(2, 20f)]
++    [TestCase(3, 25f)]
++    [TestCase(4, 30f)]
++    [TestCase(5, 40f)]
++    [TestCase(0, 25f)]
++    public void AttackSpeed(int tier, float expected)
++    {
++        var item = this.GetItem(0);
++        var link = this.GetLink(ItemOptionTypes.Excellent, Stats.AttackSpeedAny, tier);
++        var result = ExcellentTiers.CreatePowerUps(link, item, this.GetAttributeSystem());
++        Assert.That(result, Is.Not.Null);
++        Assert.That(result!.Single().Value, Is.EqualTo(expected));
++        Assert.That(result!.Single().AggregateType, Is.EqualTo(AggregateType.AddRaw));
++    }
++
++    /// <summary>
++    /// Vida maxima excelente: multiplica por 1 + tier%.
++    /// </summary>
++    [Test]
++    public void MaximumHealthPercent()
++    {
++        var link = this.GetLink(ItemOptionTypes.Excellent, Stats.MaximumHealth, 5);
++        var result = ExcellentTiers.CreatePowerUps(link, this.GetItem(0), this.GetAttributeSystem())!.Single();
++        Assert.That(result.Value, Is.EqualTo(1.05f).Within(0.0001f));
++        Assert.That(result.AggregateType, Is.EqualTo(AggregateType.Multiplicate));
++    }
++
++    /// <summary>
++    /// Chance de dano excelente: soma tier% como fracao.
++    /// </summary>
++    [Test]
++    public void ExcellentDamageChance()
++    {
++        var link = this.GetLink(ItemOptionTypes.Excellent, Stats.ExcellentDamageChance, 2);
++        var result = ExcellentTiers.CreatePowerUps(link, this.GetItem(0), this.GetAttributeSystem())!.Single();
++        Assert.That(result.Value, Is.EqualTo(0.06f).Within(0.0001f));
++    }
++
++    /// <summary>
++    /// Vida da asa de 2a: valor do tier + 5 por nivel do item (Incomum +11 = 50 + 55).
++    /// </summary>
++    [Test]
++    public void WingHealthPlusItemLevel()
++    {
++        var link = this.GetLink(ItemOptionTypes.Wing, Stats.MaximumHealth, 2);
++        var result = ExcellentTiers.CreatePowerUps(link, this.GetItem(11), this.GetAttributeSystem())!.Single();
++        Assert.That(result.Value, Is.EqualTo(105f));
++    }
++
++    /// <summary>
++    /// Opcao sem tier (a +4 normal) segue pelo caminho antigo.
++    /// </summary>
++    [Test]
++    public void NormalOptionHasNoTier()
++    {
++        var link = this.GetLink(ItemOptionTypes.Option, Stats.MaximumHealth, 1);
++        Assert.That(ExcellentTiers.CreatePowerUps(link, this.GetItem(0), this.GetAttributeSystem()), Is.Null);
++    }
++
++    /// <summary>
++    /// O sorteio segue as chances aprovadas (50, 28, 15, 6, 1 por linha; 70, 25, 5 pra 1, 2, 3 linhas).
++    /// </summary>
++    [Test]
++    public void RollFollowsChances()
++    {
++        var randomizer = Rand.GetRandomizer();
++        const int n = 200_000;
++        var tiers = new int[6];
++        var lines = new int[4];
++        for (var i = 0; i < n; i++)
++        {
++            tiers[ExcellentTiers.RollTier(randomizer)]++;
++            lines[ExcellentTiers.RollLineCount(randomizer)]++;
++        }
++
++        TestContext.Out.WriteLine($"tiers: {string.Join(", ", tiers.Skip(1).Select(t => (100.0 * t / n).ToString("0.00")))}");
++        TestContext.Out.WriteLine($"linhas: {string.Join(", ", lines.Skip(1).Select(t => (100.0 * t / n).ToString("0.00")))}");
++        for (var t = 1; t <= 5; t++)
++        {
++            Assert.That(100.0 * tiers[t] / n, Is.EqualTo(ExcellentTiers.TierChances[t - 1]).Within(0.5));
++        }
++
++        for (var l = 1; l <= 3; l++)
++        {
++            Assert.That(100.0 * lines[l] / n, Is.EqualTo(ExcellentTiers.LineCountChances[l - 1]).Within(0.5));
++        }
++    }
++
++    private ItemOptionLink GetLink(ItemOptionType type, AttributeDefinition target, int tier)
++    {
++        var option = new IncreasableItemOption
++        {
++            OptionType = type,
++            Number = 1,
++            PowerUpDefinition = new PowerUpDefinition { TargetAttribute = target },
++        };
++        return new ItemOptionLink { ItemOption = option, Level = tier };
++    }
++
++    private Item GetItem(byte level)
++    {
++        var definition = new Mock<ItemDefinition>();
++        definition.Setup(d => d.BasePowerUpAttributes).Returns(new List<ItemBasePowerUpDefinition>());
++        var item = new Mock<Item>();
++        item.SetupAllProperties();
++        item.Object.Definition = definition.Object;
++        item.Object.ItemSlot = 0;
++        item.Object.Level = level;
++        return item.Object;
++    }
++
++    private AttributeSystem GetAttributeSystem() => new(Enumerable.Empty<IAttribute>(), Enumerable.Empty<IAttribute>(), Enumerable.Empty<AttributeRelationship>());
++}

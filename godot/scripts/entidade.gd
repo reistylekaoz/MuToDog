@@ -19,7 +19,8 @@ var id := 0
 var tipo := "outro"
 var nome := ""
 var numero := -1        # monstro ou NPC: o numero dele (Monster.txt)
-var dano_visto := 0     # dano que vi esse monstro levar (pra estimar a barra de vida do foco)
+var dano_visto := 0     # dano que vi esse monstro levar (pra estimar a barra de vida na cabeca)
+var dano_em := -100000  # quando levou o ultimo dano (ms): a barra de vida fica na cabeca por uns segundos
 var heroi := 3          # estado de heroi (0 novo .. 6 PK de segundo nivel); muda a cor do nome
 var tile := Vector2i.ZERO
 var fila: Array[Vector2i] = []
@@ -43,7 +44,10 @@ var gens := 0                 # F8 05 e F8 07: 1 Duprian, 2 Vanert; titulo 1 (Gr
 var gens_titulo := 0
 var gens_contribuicao := 0
 var _auras := {}       # efeito -> EfeitoMU que fica enquanto o buff durar
+var aura_forca := 0    # degrau da aura por forca que o servidor mandou (C1 FB 70); o jogo.gd liga no boneco
 var placa := -1        # quadro da FormationMark que aparece (-1 nenhuma)
+var _icone := ""
+var _icone_de := -2
 
 
 func montar(m: Node3D, i: int, t: String, n: String, x: int, y: int, b: Boneco = null) -> void:
@@ -138,6 +142,12 @@ static func _em_linha(de: Vector2i, para: Vector2i) -> Array[Vector2i]:
 	return r
 
 
+# tempo do proximo passo: diagonal 1,41 vezes, gelo mais lento, montaria (Fenrir, Dark Horse) mais rapida
+func _duracao_passo() -> float:
+	var vel := boneco.ritmo_andar() if boneco else 1.0
+	return PASSO / (lento * vel) * (1.41 if (fila[0] - tile).abs() == Vector2i.ONE else 1.0)
+
+
 func _proximo() -> void:
 	if fila.is_empty():
 		_t = 0.0
@@ -145,7 +155,7 @@ func _proximo() -> void:
 		return
 	_animar("anda")
 	_de = position
-	_t = PASSO / lento * (1.41 if (fila[0] - tile).abs() == Vector2i.ONE else 1.0)
+	_t = _duracao_passo()
 	var d: Vector3 = mundo.no_tile(fila[0].x, fila[0].y) - position
 	if Vector2(d.x, d.z).length() > 0.01:
 		rotation.y = atan2(-d.x, -d.z)
@@ -154,7 +164,7 @@ func _proximo() -> void:
 func _process(dt: float) -> void:
 	if _t <= 0.0 or fila.is_empty():
 		return
-	var total := PASSO / lento * (1.41 if (fila[0] - tile).abs() == Vector2i.ONE else 1.0)
+	var total := _duracao_passo()
 	_t -= dt
 	# quadro lento: o tempo que sobrou do passo vai pro proximo
 	while _t <= 0.0 and not fila.is_empty():
@@ -165,7 +175,7 @@ func _process(dt: float) -> void:
 		if fila.is_empty():
 			return
 		_t -= sobra
-		total = PASSO / lento * (1.41 if (fila[0] - tile).abs() == Vector2i.ONE else 1.0)
+		total = _duracao_passo()
 	var alvo: Vector3 = mundo.no_tile(fila[0].x, fila[0].y)
 	position = _de.lerp(alvo, clampf(1.0 - _t / total, 0.0, 1.0))
 
@@ -184,6 +194,7 @@ func _animar(a: String) -> void:
 
 
 func morrer() -> void:
+	contorno(false)
 	morto = true
 	fila.clear()
 	_t = 0.0
@@ -202,7 +213,18 @@ func altura() -> float:
 
 
 func nome_visivel() -> bool:
-	return _destaque or not _nome_escondido() or falando()
+	return _destaque or not _nome_escondido() or falando() or icone_npc() != ""
+
+
+# o tipo do icone em cima do NPC (IconesNpc): "" pra monstro, guarda e objeto do mapa. NPC com icone fica com o nome
+# sempre a mostra (12/11, como na MuDream)
+func icone_npc() -> String:
+	if tipo != "npc":
+		return ""
+	if _icone_de != numero:
+		_icone_de = numero
+		_icone = IconesNpc.tipo(nome, numero)
+	return _icone
 
 
 func falando() -> bool:
@@ -213,6 +235,19 @@ func destacar(sim: bool) -> void:
 	if sim == _destaque:
 		return
 	_destaque = sim
+
+
+# contorno do mouse em cima (Select = 1 do RenderCharacter): verde no NPC, vermelho no resto
+# (monstro e jogador, o cliente pinta tudo que nao e KIND_NPC de vermelho)
+var _contorno := false
+
+
+func contorno(sim: bool) -> void:
+	if sim == _contorno:
+		return
+	_contorno = sim
+	var cor = Contorno.cor_de(tipo) if sim else null
+	Contorno.aplicar(boneco if boneco else _corpo, cor, altura())
 
 
 func andando() -> bool:
@@ -246,37 +281,40 @@ func tocar_skill(acao: String, ponto: Vector3) -> void:
 # escudo = dano no SD, em verde-amarelo 25 acima. Dano 0 e Miss.
 func mostrar_dano(dano: int, tipo_dano := 0, escudo := 0) -> void:
 	dano_visto += dano
+	if dano > 0:
+		dano_em = Time.get_ticks_msec()
 	if boneco and dano > 0 and not andando() and (boneco.acao.begins_with("parado") or boneco.acao == "voa"):
 		boneco.tocar("golpe")
 	var t := TextosMU.atual
 	if t == null:
 		return
-	var esc := 15.0
+	# 08/11: um numero por golpe na letra do jogo (TextosMU.ponto); o especial entra maior e o duplo e o combo
+	# ganham a palavra em cima, no lugar das 3 copias do cliente
+	var tam := 22.0
+	var forte := false
 	var cor := Color(1, 1, 1)
 	var dt := tipo_dano & 0x0F
 	if dano == 0:
-		cor = Color(1, 1, 1) if tipo == "eu" else Color(0.5, 0.5, 0.5)
+		cor = Color(1, 1, 1) if tipo == "eu" else Color(0.75, 0.75, 0.75)
+		tam = 18.0
 	else:
 		match dt:
-			0: cor = Color(1, 0, 0) if tipo == "eu" else Color(1, 0.6, 0)
-			1: cor = Color(0, 1, 1); esc = 50.0
-			2: cor = Color(0, 1, 0.6); esc = 50.0
-			3: cor = Color(0, 0.6, 1); esc = 50.0
-			4: cor = Color(1, 0, 1)
-			5: cor = Color(0, 1, 0)
-			6: cor = Color(0.7, 0.4, 1.0)
+			0: cor = Color(1, 0.25, 0.2) if tipo == "eu" else Color(1, 0.72, 0.2)
+			1: cor = Color(0.3, 1, 1); forte = true
+			2: cor = Color(0.3, 1, 0.65); forte = true
+			3: cor = Color(0.35, 0.7, 1); forte = true
+			4: cor = Color(1, 0.35, 1)
+			5: cor = Color(0.4, 1, 0.3)
+			6: cor = Color(0.75, 0.5, 1.0)
+	var rotulo := ""
 	if dano > 0 and (tipo_dano & 0xC0):
-		if tipo_dano & 0x80:
-			esc = 50.0
-		var c1 := Color(cor.r - 0.4, cor.g - 0.4, cor.b - 0.4)
-		var c2 := Color(cor.r - 0.2, cor.g - 0.2, cor.b - 0.2)
-		t.ponto(self, dano, c1, esc)
-		t.ponto(self, dano, c2, esc + 5.0, 10.0)
-		if tipo_dano & 0x80:
-			t.ponto(self, dano, cor, esc + 10.0, 20.0)
-	t.ponto(self, dano, cor, esc)
+		forte = true
+		rotulo = "COMBO" if tipo_dano & 0x80 else "DUPLO"
+	if forte:
+		tam = 30.0
+	t.ponto(self, dano, cor, tam, forte, rotulo)
 	if escudo > 0:
-		t.ponto(self, escudo, Color(0.8, 1, 0), 15.0, 25.0)
+		t.ponto(self, escudo, Color(0.85, 1, 0.3), 16.0)
 
 
 # liga ou desliga um efeito (g_CharacterRegisterBuff / UnRegisterBuff do cliente) e refaz o visual
@@ -296,8 +334,12 @@ func trocar_boneco(b: Boneco) -> void:
 	add_child(b)
 	b.rotation = Vector3.ZERO
 	b.tocar("parado")
+	if aura_forca > 0:
+		b.por_aura_forca(aura_forca)   # o boneco de monstro (anel) nao acende: familia monstro
 	_cor_buffs()
 	marca_guilda()
+	if _contorno:
+		Contorno.aplicar(b, Contorno.cor_de(tipo), altura())
 
 
 # marca da guilda no braco direito (osso 26), se o cliente ja conhece a guilda

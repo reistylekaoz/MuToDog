@@ -1,0 +1,16 @@
+{
+ "id": "01a1b969-7a2d-76ee-92e4-cba72dc1b807",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Full frame close-up material texture of dark slate stone for a fantasy game interface slot, almost black blue-grey, fine grain, tiny chips and scratches, edge to edge, flat orthographic view, even soft lighting, no border, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794112059967,
+ "started_at": 1794112059974,
+ "finished_at": 1794112067955,
+ "expires_at": 1794371267955,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1b969-7a2d-76ee-92e4-cba72dc1b807_0.png?Expires=1794371267&Signature=haErJxsXvgtWt2aj6k82rGZgit2ADIIysCEc9ZOzbuie9OZ0agzObI7WFUTs2pji2lnVQ9BSIHSnn7TlAmmkMY2BMb12MeenRPqZ8oXhcCay3gKC9SpBaprhHq7UDLntYz1jSmpW1eBLD0XJTjwMLXJzwLbp0oYtVEdz1ybXMOQrJz9iPkcOY-JAMeofNUaNmCUyONzn-kRp9PAoo-en7YNpM2BxI8aB5C7Af7o~hdmyAco1lZtrys0UxXwRmtJ1kXrJdeNwOf7dgmVmrnBidgG6c6oOI94vD7iGNYy4L8hcHyq5g6YPCh920VSPWbfvDEEEx86PgcsvsffE0jdEUw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

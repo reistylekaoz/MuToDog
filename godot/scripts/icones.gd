@@ -24,6 +24,7 @@ func _ready() -> void:
 	cam.near = 1.0
 	cam.far = 20000.0
 	vp.add_child(cam)
+	_luz(vp)
 	# prateleiras: itens em linhas de 1024 px
 	var chaves := modelos.keys()
 	chaves.sort_custom(func(a, b): return _tam(info, a).y > _tam(info, b).y)
@@ -57,6 +58,31 @@ func _ready() -> void:
 	print("ICONES PRONTO")
 
 
+# Os modelos do MU sao sem luz (unshaded) e ignoram isto. Os do Meshy (joias da casa, Dragon Spirit) sao PBR
+# metalicos e saiam pretos no atlas (14/11/2026): ganham luz de frente e ambiente, e a pedra perde parte do metal.
+static func _luz(onde: Node) -> void:
+	var amb := WorldEnvironment.new()
+	amb.environment = Environment.new()
+	amb.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	amb.environment.ambient_light_color = Color(1, 1, 1)
+	amb.environment.ambient_light_energy = 0.9
+	onde.add_child(amb)
+	var sol := DirectionalLight3D.new()
+	sol.rotation_degrees = Vector3(-35, 25, 0)
+	sol.light_energy = 1.6
+	onde.add_child(sol)
+
+
+static func _menos_metal(no: Node) -> void:
+	for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		for i in m.get_surface_override_material_count():
+			var mat := m.get_active_material(i) as StandardMaterial3D
+			if mat and mat.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and mat.metallic > 0.35:
+				mat = mat.duplicate()
+				mat.metallic = 0.35
+				m.set_surface_override_material(i, mat)
+
+
 func _tam(info: Dictionary, k: String) -> Vector2i:
 	var i: Array = info.get(k.get_slice("+", 0), [1, 1])   # variante por nivel (14,11+8) tem o tamanho do item
 	return Vector2i(int(i[0]), int(i[1]))
@@ -68,6 +94,7 @@ func _foto(modelo: String, tam: Vector2i) -> Image:
 		return null
 	var no: Node3D = load(c).instantiate()
 	vp.add_child(no)
+	_menos_metal(no)
 	vp.size = tam
 	# caixa do modelo (coordenadas do MU ja giradas como no inventario)
 	var caixa := AABB()

@@ -3,7 +3,7 @@
 // modo 0: sprite virado pra camera, girando (CreateSprite / RenderSprite);
 // modo 1: malha como esta (chao, fita entre dois pontos, modelo).
 shader_type spatial;
-render_mode blend_add, unshaded, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode blend_add, fog_disabled, unshaded, depth_draw_never, cull_disabled, shadows_disabled;
 
 uniform sampler2D tex : source_color, filter_linear, repeat_enable;
 uniform vec4 cor : source_color = vec4(1.0);

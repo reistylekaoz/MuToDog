@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-e3b7-7539-9fc9-b52254cb731e",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a red guild war banner on a pole with golden emblem, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178474944,
+ "started_at": 1794178474952,
+ "finished_at": 1794178481417,
+ "expires_at": 1794437681417,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-e3b7-7539-9fc9-b52254cb731e_0.png?Expires=1794437681&Signature=NxDsxxcaf8oESNeW4c~u-RKYX0Zt6VK6lsRC1FD75imyi6METnb3EgBQPUgrd3PIwqlX4ZtzpAqdiknS61CGXMjCOziO1IawkVPMCjV54DKZw-6kQeku9PptcQPuxpPszhOByv1lPsFhoELiwh206-yNGJW980jyYEQzg1iJ4VSpsEXwNzKugopyfbFGskjgIoj4MAqilbwnJgPTDnHk2RwH2JMlCHkTSu2G695Cd1iIPQZVo51CFqYQjYxsC~oSymgz0LttMehwajUSbAiPMDpYTK0mGSi4idOcK2MHbMslL~7jFpeGoaPkr2cm~zBiMDKosXh8Kzv6~a7g4IbKhw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

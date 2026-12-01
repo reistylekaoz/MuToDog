@@ -8,6 +8,11 @@ extends Control
 
 signal aprender(skill: int)
 
+# 14/11 (o Murilo: "desative a master tree por hora"): false = a janela A nao abre (tecla, botao do C e F10) e o
+# botao some; o servidor recusa pela chave dele (ChavesEstudo.MasterTreeLigada). As master ja aprendidas seguem
+# valendo. Religar: true aqui e la.
+const LIGADA := false
+
 const L := 640.0
 const A := 428.0
 const TAM := 10
@@ -43,7 +48,8 @@ var _mouse := Vector2(-100, -100)
 func _ready() -> void:
 	for n in ["master_fundo1", "master_fundo2", "master_icones", "master_icones_apagados", "master_caixa",
 			"master_fechar", "btn_vazio"]:
-		_tex[n] = load(PASTA + n + ".png")
+		# btn_vazio direto do S6: a arvore foi aprovada assim (painel das HUDs 08/11), fora das pecas dream
+		_tex[n] = load(HudMu.PASTA + n + ".png") if n == "btn_vazio" else HudMu.textura(n)
 	for i in range(1, 9):
 		_tex["seta%d" % i] = load(PASTA + "master_seta%d.png" % i)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -87,7 +93,7 @@ static func base(n: int) -> int:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	var esc := minf(v.x / L, (v.y - barra) / A)
 	scale = Vector2(esc, esc)
 	size = Vector2(L, A)

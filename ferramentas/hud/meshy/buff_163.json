@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-fdac-75cf-957a-aed28fedcd5b",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a cracked shield covered in creeping purple curse runes, dark purple background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573204921,
+ "started_at": 1794573204935,
+ "finished_at": 1794573214817,
+ "expires_at": 1794832414817,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-fdac-75cf-957a-aed28fedcd5b_0.png?Expires=1794832414&Signature=Iji5CVbpZNduLBU-XD9AnhclJTSXTzzAm44mz1gDX3RYFQ2bq1jSTCQEvRn6RHXeIzOtDb7bTIcTOuqvke2L~pMK-wbz3WtBuBYpe~mXeOIz2ECSx17GKC-QEvXzqOq7inEareT6DQjhlw8QW-mwo14fbf1pZsoPi~Zi5TKOfTWwBdsQvtjT9sSnZn8KnPOHIVl1gCPbPt5hBn4PyamPizPsY4FU0hR0QslgHvMCHpgayD6NY9n1gAuALPbwzx3Vzs80Z6CMv4ZQtvPckL0jUo3kEZcCEM8qsu09K3FxwiVvrfmk8kWOfia~6nTIpu6YWP1yi-11c~OpncjP38HFpQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

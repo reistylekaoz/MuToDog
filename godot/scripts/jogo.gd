@@ -33,14 +33,30 @@ var aviso: Label
 var lista: VBoxContainer
 var hud: Control
 var hud_texto: PlacaPosicao
+var barra_boss: BarraBoss   # boss da casa (Sephora): vida e quem leva o drop, no topo
+var janela_dungeon: JanelaDungeon   # janela do portal (NPC 913): dificuldade e Confirmar do lider
+var painel_dungeon: PainelDungeon   # Dungeon das 3 etapas: espera, Iniciar e monstros vivos (canto inferior direito)
+var _caixa_portal: CaixaMU         # a pergunta do portal da Dungeon (uma por vez)
+var _golpes_vistos := 0     # avisos de golpe especial do boss (roteiro y:)
 var janela_ajuda: JanelaAjuda
+var janela_atalhos: JanelaAtalhos
+var janela_bau_joias: JanelaBauJoias
+var janela_mercado: JanelaMercado
+var janela_eventos: JanelaEventos
+var janela_quests_main: JanelaQuestsMain
+var rastreio_quests: RastreioQuests
+var log_caca: LogCaca   # 16/11: log de caca (K) e o dano no Boneco de Treino de Lorencia
+var janela_reset: JanelaReset          # Reset System do F10 (12/11)
+var _reset_estado := {}
+var janela_colecoes: JanelaColecoes    # colecoes (12/11, rodada 27)
+var janela_alma: JanelaAlma            # alma (12/11, rodada 28)
 var barra_mu: HudMu
 var janela_personagem: JanelaPersonagem
 var comandos: JanelaComandos
 var seguindo := -1          # comando Seguir da janela D: id do jogador que eu sigo
 var _seguir_t := 0.0
 var meus_pontos := 0
-var registro: RichTextLabel
+var registro: RegistroChat
 
 # combate e itens
 const ALCANCE := 1          # ataque sem skill: do lado do monstro
@@ -52,6 +68,11 @@ var sobre: Entidade         # debaixo do mouse
 var textos: TextosMU
 var item_sob: ItemChao      # item do chao debaixo do mouse (cursor de pegar)
 var _marca: EfeitoMU        # marca do ultimo clique no chao
+var _segura_esquerdo := false   # botao de andar seguro depois de um clique no chao: segue o mouse (como no cliente)
+var _segura_t := 0.0
+var _segura_tile := Vector2i(-1, -1)
+var _segurar_andar_teste := false   # testes: --andar_segurando faz de conta que o botao segue apertado
+var _tile_andar_teste := Vector2i(-1, -1)
 var _cursor_tipo := ""
 var _cursor_lado := 0
 var _recarga := 0.0
@@ -123,10 +144,13 @@ var borda_direita := -1.0                     # x da janela aberta mais a esquer
 var _gens_vistos := {}                        # id -> F8 05 de quem ainda nao entrou na tela
 var guerra := {}                              # guerra ou Battle Soccer em curso: guilda, tipo, time, meu, dele (C1 62 e 64)
 var placar: PlacarGuerra                      # placar de 131x70 acima da barra (rodada 8)
+var _cacar_numero := 0                       # roteiro X:900: so esse monstro (o boss)
 var _cacar_jogador := ""                      # roteiro A:Nome: ataca esse jogador sempre que der (teste da guerra)
 var _chutar := false                          # roteiro F: leva a bola do Battle Soccer pro gol do meu time
 var _bola_inicio := Vector2i(-1, -1)
 var troca: Troca            # troca com outro jogador (D > Troca)
+# loja pessoal (S e a de quem vende) desligada: vai pro site (painel das HUDs 08/11, Murilo)
+const LOJA_PESSOAL := false
 var loja_pessoal: LojaPessoal   # a minha loja (S) e a de quem vende (clique no titulo)
 var helper: MuHelper        # MU Helper (Z configura, Home liga)
 var janela_helper: JanelaHelper
@@ -150,6 +174,10 @@ const RECARGA_SKILL := 0.8  # sem boneco; com boneco vale o fim da animacao (_es
 const RAGE := [260, 261, 262, 265, 269]   # golpes do Rage Fighter: C3 4A (animacao pros outros) antes do C3 19
 const EM_VOLTA := [264, 270, 41, 42, 9, 14, 235, 76, 236, 237, 62, 67]   # skills de area em volta de quem solta
 const CASTELO_ALVO := [68, 69, 70, 71, 72]   # skills da batalha que vao em alguem (SendRequestMagic, sem andar ate ele)
+# recarga propria (17/11, o Murilo: "a earth shake do dl esta sem cooldown, tem que ter pelo menos 10 seg"): skill
+# base -> segundos ate poder soltar de novo (a master vai pela base: JanelaMaster.base). O OpenMU nao tem recarga
+const RECARGA_PROPRIA := {62: 10.0}
+var _recarga_ate := {}   # skill base -> Time.get_ticks_msec em que libera
 # QWER: categorias de pocao do MU (vida, mana, SD, complexa); a maior primeiro
 const POCOES := [["14,3", "14,2", "14,1", "14,0"], ["14,6", "14,5", "14,4"], ["14,37", "14,36", "14,35"], ["14,40", "14,39", "14,38"]]
 var pocao_escolhida: Array = ["", "", "", ""]   # chave do item que a pessoa pos na tecla
@@ -157,6 +185,7 @@ var pocao_escolhida: Array = ["", "", "", ""]   # chave do item que a pessoa pos
 
 func _ready() -> void:
 	PacoteMapa.montar_pc()
+	VisualDream.ler(_parametros())
 	# o visualizador de mapa (main.tscn) segue abrindo no navegador com ?vista=1
 	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("vista="):
 		get_tree().change_scene_to_file.call_deferred("res://main.tscn")
@@ -172,6 +201,7 @@ func _ready() -> void:
 		add_child(n)
 		return
 	monstros = _json("res://dados/monstros.json")
+	monstros[str(Boneco.SEPHORA)] = ["Séphora", 0]   # boss da casa (06/11): nao vem do Monster.txt
 	monstros_vida = _json("res://dados/monstros_vida.json") if FileAccess.file_exists("res://dados/monstros_vida.json") else {}
 	mapas = _json("res://dados/mapas.json")
 	classes = _json("res://dados/classes.json")
@@ -236,9 +266,9 @@ func _ready() -> void:
 	cli.vida_invocacao.connect(func(v): print("TESTE vida da invocacao %d%%" % v))
 	cli.rage_alvos.connect(func(sk, l):
 		print("TESTE rage %d alvos %s" % [sk, l])
-		for a in l:
-			if entidades.has(a) and eu:
-				EfeitoSkill.criar(mundo, sk, eu, entidades[a]))
+		# 15/11: o RF se repete em cada alvo (DarksideRendering), no lugar do efeito do lancamento de novo em cada um
+		if eu:
+			EfeitoSkill.dark_side_alvos(mundo, eu, l.filter(func(a): return entidades.has(a)).map(func(a): return entidades[a])))
 	cli.grupo_saiu.connect(func():
 		print("TESTE grupo: sai")
 		if not janela_grupo.membros.is_empty():
@@ -254,20 +284,38 @@ func _ready() -> void:
 	cli.itens_cairam.connect(_itens_cairam)
 	cli.itens_sumiram.connect(_itens_sumiram)
 	cli.pegou.connect(_pegou)
-	cli.nao_pegou.connect(func(m): _msg("[color=#e8b04a]Nao deu pra pegar (%s).[/color]" % {253: "juntou com o que ja tinha", 254: "limite de zen"}.get(m, "inventario cheio ou longe")))
+	cli.nao_pegou.connect(func(m):
+		if helper and helper.ligado and helper._item >= 0 and m < 253:
+			return   # o helper vai pedir de novo sozinho (mu_helper.gd _pegar): sem repetir o aviso
+		_msg("[color=#e8b04a]Nao deu pra pegar (%s).[/color]" % {253: "juntou com o que ja tinha", 254: "limite de zen"}.get(m, "inventario cheio ou longe")))
 	cli.zen.connect(func(v):
 		if inv:
 			inv.zen = v
 			inv.queue_redraw()
 		if v > meu_zen:
-			_msg("[color=#f0c860]+%s Zen[/color]" % ItemChao._milhar(v - meu_zen))
+			_msg("[color=#f0c860]+%s Zen[/color]" % ItemChao._milhar(v - meu_zen), "ganho")
+			if log_caca and meu_zen > 0:
+				log_caca.ganhou_zen(v - meu_zen)
 			print("TESTE zen +%d (total %d)" % [v - meu_zen, v])
 		meu_zen = v
 		_hud_nivel())
 	_ligar_loja_e_amigos()
 	cli.golpe.connect(func(id, dano, tipo, escudo):
+		if Time.get_ticks_msec() < _roar_meu_ate and id != cli.meu_id and entidades.has(id) and not _roar_meu.has(id):
+			# Dragon Roar meu: o OpenMU nao manda o aviso de cada alvo (ReceiveMagic) pra quem soltou; o golpe faz as vezes
+			_roar_meu[id] = true
+			EfeitoSkill.dragon_roar_alvo(mundo, entidades[id], _roar_meu.size())
+			print("TESTE rf dragon roar alvo %d (%do)" % [id, _roar_meu.size()])
+		if _cacar > 0 and dano > 0:
+			print("TESTE golpe %d em %d%s" % [dano, id, " duplo" if tipo & 0x40 else ""])
 		if entidades.has(id):
-			entidades[id].mostrar_dano(dano, tipo, escudo))
+			entidades[id].mostrar_dano(dano, tipo, escudo)
+			if log_caca and id != cli.meu_id and dano > 0:
+				var n: int = entidades[id].numero
+				log_caca.golpe(dano, n)
+				# bateu no boneco de treino: o log aparece sozinho
+				if n == LogCaca.BONECO and not log_caca.visible:
+					log_caca.alternar())
 	cli.ataque.connect(func(id, alvo):
 		if alvo == cli.meu_id and helper:
 			helper.me_atacou(id)
@@ -295,6 +343,8 @@ func _ready() -> void:
 	if p.has("sair"):
 		get_tree().create_timer(float(p.sair)).timeout.connect(func():
 			print("TESTE fim: %d objetos na tela, eu em %s" % [entidades.size(), eu.tile if eu else "-"])
+			if log_caca and log_caca.comeco >= 0:
+				print("TESTE log de caca %s" % [log_caca._linhas().filter(func(x): return not x.is_empty())])
 			cli._fechar()
 			get_tree().quit())
 	if p.has("cacar"):
@@ -377,6 +427,23 @@ var _sem_modelo := {}  # monstro sem modelo ja avisado no log
 var _tentados := []  # itens do chao que o cacador ja foi pegar
 
 
+# ?tema=azul no navegador: as pecas azuis vem no mapas/mundo991.pck; ate chegar, a peca do S6
+func _baixar_azul() -> void:
+	if await PacoteMapa.carregar(self, PacoteMapa.AZUL):
+		HudMu._pecas.clear()
+		for c in find_children("*", "CanvasItem", true, false):
+			(c as CanvasItem).queue_redraw()
+
+
+# ?tema=azul ou 0: o azul; 1 e 2 so se a fonte do tema existir (fora do export); o resto: 3, o padrao
+static func tema_pedido(t: String) -> int:
+	if t == "azul" or t == "0":
+		return 0
+	if t in ["1", "2"] and ResourceLoader.exists("res://fontes/" + HudMu.FONTES_TEMA[int(t)][0]):
+		return int(t)
+	return 3
+
+
 func _parametros() -> Dictionary:
 	var p := {}
 	if OS.has_feature("web"):
@@ -403,7 +470,7 @@ func _json(c: String) -> Dictionary:
 # p: pega o item do chao mais perto, u:grupo,numero[,nivel]: usa o item da mochila, e:N: espera N s,
 # f:1 ou f:2: Create ou Decrease na caixa da fruta, b: mostra os buffs (janela e boneco),
 # x:12-50: larga no chao o que esta nesses slots, t: tira o que esta vestido, v: veste de volta,
-# O: OK na caixa do MU aberta por cima, T:N: tira so o slot N
+# O: OK na caixa do MU aberta por cima, T:N: tira so o slot N, V: mostra o que esta vestido
 var _teste_tirados := []
 
 
@@ -429,6 +496,12 @@ func _teste_roteiro(passos: Array) -> void:
 				print("TESTE roteiro diz %s (%d ms)" % [a, Time.get_ticks_msec()])
 				if not comando_local(a):
 					cli.dizer(meu_nome, a)
+			"H":
+				# H: aperta a tecla H (horario dos eventos)
+				_atalho_do_menu(KEY_H)
+			"E":
+				# bau de joias (10/11): E:lista / E:abrir / E:guardar,14,13 / E:retirar,14,13,N / E:separar,14,13,N / E:juntar,14,13 / E:agrupar
+				await _roteiro_bau_joias(a.split(","))
 			"M":
 				# mensageiro (rodada 10): M:diz,texto / M:carta,para,titulo,texto / M:ler,0 / M:sala,Nome ...
 				await correio.roteiro(a.replace("_", " ").split(","))
@@ -614,12 +687,75 @@ func _teste_roteiro(passos: Array) -> void:
 					print("TESTE roteiro diz /crywolf (estado %d, quer %s)" % [crywolf.estado, a])
 					cli.dizer(meu_nome, "/crywolf")
 					await _esperar(4.0)
+			"R":
+				# R:31 aceita a missao do Zoak aberto, R:32 entrega, R:33 abandona a escolhida na lista; R:T abre a lista (T)
+				if a == "T":
+					janela_quests_main.abrir_lista()
+				else:
+					var cq: int = janela_quests_main.zoak if a != "33" else janela_quests_main.escolhida
+					print("TESTE roteiro main quest %s cadeia %d" % [a, cq])
+					cli.quest_main(a.hex_to_int(), cq)
 			"N":
 				# N:numero fala com o NPC do templo desse numero (o mais perto)
 				for e: Entidade in entidades.values():
 					if e.tipo == "npc" and e.numero == int(a):
 						falar_com(e.id)
 						break
+			"X":
+				# X:900 bate so no monstro desse numero (o boss), sem parar; X:0 para
+				_cacar_numero = int(a)
+				_cacar = 999999 if _cacar_numero > 0 else 0
+				if _cacar_numero <= 0:
+					alvo_id = -1   # larga o alvo de agora (senao segue batendo)
+				_mortos = 0
+				print("TESTE roteiro bate no monstro %d" % _cacar_numero)
+			"h":
+				# h:900 some (ou volta) com os monstros desse numero; h:-1 com os outros monstros; pra medir quanto pesam
+				if a == "opcao":
+					# h:opcao abre a janela Option do menu (pra foto)
+					menu.alternar(brilho)
+					menu.pagina = "opcao"
+					menu._ajustar()
+				if a in ["sombra", "msaa", "glow", "split"]:
+					# h:sombra / h:msaa / h:glow / h:split liga e desliga cada custo da tela, pra medir
+					for sol: DirectionalLight3D in mundo.find_children("*", "DirectionalLight3D", false, false):
+						if a == "sombra":
+							sol.shadow_enabled = not sol.shadow_enabled
+						elif a == "split":
+							sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if sol.directional_shadow_mode != DirectionalLight3D.SHADOW_ORTHOGONAL else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+					if a == "msaa":
+						get_viewport().msaa_3d = Viewport.MSAA_DISABLED if get_viewport().msaa_3d != Viewport.MSAA_DISABLED else Viewport.MSAA_2X
+					if a == "glow":
+						var we := mundo.get_node("WorldEnvironment") as WorldEnvironment
+						we.environment.glow_enabled = not we.environment.glow_enabled
+				for e: Entidade in entidades.values():
+					if a.is_valid_int() and e.tipo == "monstro" and (e.numero == int(a) or (int(a) < 0 and e.numero != Boneco.SEPHORA)):
+						e.visible = not e.visible
+				print("TESTE roteiro esconde/volta %s" % a)
+			"z":
+				# z:/caminho,N,ms tira N fotos da tela, uma a cada ms (caminho_0.png...), pra ver acao e efeito de skill
+				# em quadros (testes/sum_skills_vivo.sh); so com tela
+				var zz := a.split(",")
+				for i in int(zz[1]):
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png("%s_%d.png" % [zz[0], i])
+					await _esperar(int(zz[2]) / 1000.0)
+				print("TESTE roteiro fotos %s" % zz[0])
+			"q":
+				# q: o que a barra do boss mostra agora; q:/caminho.png tambem tira foto
+				print("TESTE roteiro barra do boss: visivel %s %s" % [barra_boss.visible, barra_boss.dados])
+				for e: Entidade in entidades.values():
+					if e.numero == Boneco.SEPHORA:
+						print("TESTE roteiro boss %s em %s (eu em %s)" % [e.nome, e.tile, eu.tile])
+				if a.ends_with(".png"):
+					# q:/caminho.png tira a foto da tela (so com tela, nao no headless)
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(a)
+					print("TESTE roteiro foto %s" % a)
+			"l":
+				# l:tipo,metros[,foto.png][,clica]: poe o mouse a tantos metros do lado do monstro/npc mais perto (no peito),
+				# foto com o contorno e, com "clica", clica ali e diz se mirou e se ele levou dano (testes/mouse_vivo.sh)
+				await _teste_mouse(a.split(","))
 			"A":
 				_cacar_jogador = a.replace("_", " ")
 				print("TESTE roteiro ataca o jogador %s sempre que der" % a)
@@ -642,8 +778,160 @@ func _teste_roteiro(passos: Array) -> void:
 				print("TESTE roteiro usa %s no slot %d" % [ItensMU.nome(inv.itens[s]) if s >= 0 else a, s])
 				if s >= 0:
 					inv.usar_ou_equipar(s)
+			"s":
+				# s:botao clica no botao do reset do canto (se estiver la); s:f10 abre pelo item do F10; s:menu abre o F10; s:fazer aperta Fazer da janela
+				print("TESTE roteiro reset %s (icone %d, estado %s)" % [a, barra_mu.reset_pronto, _reset_estado])
+				match a:
+					"botao":
+						# clica no icone do reset da barra
+						_botao_barra("reset")
+					"f10":
+						_abrir_reset(-1)
+					"menu":
+						janela_atalhos.alternar()
+					"col":
+						_abrir_colecoes()
+					"alma":
+						_abrir_alma()
+					_ when a.begins_with("almaaba,"):
+						# s:almaaba,<aba> troca a aba da alma (foto)
+						janela_alma._apertou("aba" + a.split(",")[1])
+					_ when a.begins_with("almapoe,"):
+						# s:almapoe,<elemento>,<1 ou 10> aperta o +1 ou o +10 do elemento
+						var ap := a.split(",")
+						janela_alma.aba = int(ap[1]) / 4
+						janela_alma._apertou("m%s_%s" % [ap[1], ap[2]])
+					_ when a.begins_with("almarefazer"):
+						# s:almarefazer abre a confirmacao (foto); s:almarefazer,zen ou ,joia confirma
+						janela_alma.mochila = inv.itens
+						janela_alma.zen_meu = meu_zen
+						janela_alma._apertou("refazer")
+						if a.contains(","):
+							janela_alma._apertou("sim_" + a.split(",")[1])
+					"mm":
+						# s:mm abre e fecha o minimapa (foto dos icones dos NPCs)
+						hud.move_child(minimapa, -1)
+						minimapa.alternar(mapa_atual)
+					"c":
+						# s:c abre a janela C (foto do bonus das colecoes)
+						if not janela_personagem.visible:
+							_botao_barra("personagem")
+					_ when a.begins_with("buffmouse,"):
+						# s:buffmouse,<posicao na fila> poe o mouse em cima do buff (foto da dica do GS e da colecao)
+						janela_buffs._mouse = janela_buffs._rect(int(a.split(",")[1])).get_center()
+						janela_buffs.queue_redraw()
+					_ when a.begins_with("colmouse,"):
+						# s:colmouse,<linha>,<peca> poe o mouse em cima da peca (foto da dica)
+						var cm := a.split(",")
+						janela_colecoes._mouse = janela_colecoes._rect_peca(int(cm[1]), int(cm[2])).get_center()
+						janela_colecoes.queue_redraw()
+					_ when a.begins_with("colpeca,"):
+						# s:colpeca,<colecao>,<peca> clica na peca da janela e aperta Entregar
+						var cp := a.split(",")
+						janela_colecoes.mochila = inv.itens
+						janela_colecoes.zen_meu = meu_zen
+						janela_colecoes.clicar_peca(int(cp[1]), int(cp[2]))
+						janela_colecoes._apertou("entregar")
+					_ when a.begins_with("colaba,"):
+						# s:colaba,<aba>[,<parte ou set>[,<classe>]] troca a aba (0 itens, 1 sets, 2 adicionar) pra foto
+						var ca := a.split(",")
+						var jc := janela_colecoes
+						jc.classe = int(ca[3]) if ca.size() > 3 else -1
+						if int(ca[1]) == 2:
+							jc._apertou("add")
+						else:
+							jc._apertou("aba%d" % int(ca[1]))
+							if ca.size() > 2:
+								if jc.aba == 0:
+									jc.parte = int(ca[2])
+								else:
+									jc.set_id = int(ca[2])
+					_ when a.begins_with("coldireito,"):
+						# s:coldireito,<grupo>,<numero> faz o clique direito do inventario nessa peca da mochila
+						var cd := a.split(",")
+						janela_colecoes.mochila = inv.itens
+						janela_colecoes.zen_meu = meu_zen
+						for k in inv.itens:
+							if k >= Inventario.MOCHILA and inv.itens[k].grupo == int(cd[1]) and inv.itens[k].numero == int(cd[2]):
+								janela_colecoes.colocar(k)
+								break
+					_ when a.begins_with("colitem,"):
+						# s:colitem,<grupo>,<numero> manda o FB 41 direto com esse item da mochila (pra ver a recusa do servidor)
+						var ci := a.split(",")
+						for k in inv.itens:
+							if k >= Inventario.MOCHILA and inv.itens[k].grupo == int(ci[1]) and inv.itens[k].numero == int(ci[2]):
+								print("TESTE colecoes manda slot %d direto" % k)
+								cli.entregar_colecao(k)
+								break
+					"helper":
+						# s:helper liga o MU Helper so pegando joias, alcance 6 de pegar e 1 de caca (teste da coleta)
+						helper.c.pegar = 6
+						helper.c.caca = 1
+						helper.c.pegar_tudo = false
+						helper.c.pegar_escolhidos = true
+						helper.c.joia = true
+						cli.salvar_helper(helper.serializar())
+						helper.alternar()
+					"helperfim":
+						var no_chao := itens.values().filter(func(x: ItemChao): return TextosMU._joia(x.dados))
+						print("TESTE helper fim ligado=%s eu em %s origem %s, joias no chao %d: %s" % [helper.ligado, eu.tile, helper._origem,
+							no_chao.size(), no_chao.map(func(x: ItemChao): return "%s d%d" % [x.tile, MuHelper._dist(x.tile, eu.tile)])])
+						if helper.ligado:
+							helper.alternar()
+					_ when a.begins_with("pontos,"):
+						# s:pontos,<atributo>,<quantos> distribui como o + da janela C com a caixa de quantos
+						var pv := a.split(",")
+						distribuir_pontos(int(pv[1]), int(pv[2]))
+					_ when a.begins_with("colcompra,"):
+						# s:colcompra,<colecao>,<peca> clica no carrinho da peca e aperta Comprar
+						var cc := a.split(",")
+						janela_colecoes.zen_meu = meu_zen
+						janela_colecoes.abrir_compra(int(cc[1]), int(cc[2]))
+						janela_colecoes._apertou("sim_compra")
+					_ when a.begins_with("colcarrinho,"):
+						# s:colcarrinho,<colecao>,<peca> so abre a confirmacao (foto)
+						var ck := a.split(",")
+						janela_colecoes.zen_meu = meu_zen
+						janela_colecoes.abrir_compra(int(ck[1]), int(ck[2]))
+					"colentregar":
+						janela_colecoes._apertou("entregar")
+					"fazer":
+						janela_reset._apertou("fazer")
 			"e":
 				await _esperar(float(a))
+			"y":
+				# y:20,216,224 espera (ate 20 s) o aviso do proximo golpe especial do boss (C1 FA 03) e, no mesmo passo
+				# (os passos tem 2 s entre eles), para de bater e foge pra 216,224
+				var yv := a.split(",")
+				var antes := _golpes_vistos
+				for i in int(float(yv[0]) * 10):
+					if _golpes_vistos > antes:
+						break
+					await _esperar(0.1)
+				if yv.size() >= 3:
+					_cacar = 0
+					_cacar_numero = 0
+					alvo_id = -1
+					print("TESTE roteiro foge do golpe pra %s,%s" % [yv[1], yv[2]])
+					andar_ate(Vector2i(int(yv[1]), int(yv[2])))
+			"w":
+				# w:+4,-2 anda ate esse tile (com + ou - e relativo ao tile de agora); espera chegar
+				# w:o guarda o tile de agora; w:@3,-2 e relativo a ele
+				if a == "o":
+					set_meta("w_origem", eu.tile)
+					continue
+				var wv := a.trim_prefix("@").split(",")
+				var wt := Vector2i(int(wv[0]), int(wv[1]))
+				if a.begins_with("@"):
+					wt += get_meta("w_origem", eu.tile)
+				elif wv[0].begins_with("+") or wv[0].begins_with("-"):
+					wt += eu.tile
+				andar_ate(wt)
+				for i in 60:
+					await _esperar(0.1)
+					if not eu.andando():
+						break
+				print("TESTE roteiro andou pra %s (pediu %s)" % [eu.tile, wt])
 			"L":
 				# L:14,28: larga no chao o primeiro item da mochila com esse grupo e numero (o Lost Map abre o portao)
 				var v := a.split(",")
@@ -678,7 +966,17 @@ func _teste_roteiro(passos: Array) -> void:
 						if inv.itens.has(x[1]):
 							inv._mandar(x[1], x[0])
 							await get_tree().create_timer(0.5).timeout
-				print("TESTE roteiro %s: vestidos agora %s" % [passo, inv.itens.keys().filter(func(k): return k < Inventario.MOCHILA)])
+				print("TESTE roteiro %s: vestidos agora %s" % [passo, inv.itens.keys().filter(func(k): return Inventario.vestido(k))])
+			"V":
+				# V: mostra o que esta vestido (slot e nome), brincos e pet inclusive; V:abre tambem abre o inventario (foto)
+				if a == "abre":
+					inv.visible = true
+				var ks: Array = inv.itens.keys().filter(func(x): return Inventario.vestido(x))
+				ks.sort()  # numerico: 8 antes de 237/238/239
+				var l := []
+				for k in ks:
+					l.append("%d %s" % [k, ItensMU.nome(inv.itens[k])])
+				print("TESTE roteiro vestidos: %s" % ", ".join(l))
 			"f":
 				print("TESTE roteiro fruta: %s (%s)" % [DicaItem.t(CaixaFruta.BOTOES[int(a) - 1]), caixa_fruta.titulo()])
 				caixa_fruta.escolher(int(a) - 1)
@@ -871,7 +1169,22 @@ func _montar_ui() -> void:
 	var tema := Theme.new()
 	tema.default_font_size = 17
 	# o que nao e desenhado a mao sai com as texturas do cliente (botao vazio, campo preto, pedra das caixas)
+	# HUD remaster (03/11) ou a barra do S6 com ?hud=classico; decide antes do tema (o Joia vem junto do remaster)
+	# 06/11: o padrao e o "dream" (o jeito do MuDream); ?hud=remaster volta a de 03/11
+	var estilo_hud := str(_parametros().get("hud", ""))
+	HudMu.estilo = estilo_hud if estilo_hud in ["classico", "remaster"] else "dream"
+	# 08/11: ?hud=dream1 (ou "New HUD art" desmarcado no Option) volta a arte de 06/11
+	HudMu.arte_dream = "dream1" if estilo_hud == "dream1" or not Polido.opcao_grafico("hud_nova") else "dream"
+	# 09/11: a HUD dream usa as pecas do tema em tudo que o TemaJoia desenha (janelas, botoes, campos, chat)
+	# 14/11: o Tema 3 Obsidiana e prata e o padrao; ?tema=azul (ou 0) volta o azul de 09/11, 1 e 2 so no editor
+	HudMu.tema = tema_pedido(str(_parametros().get("tema", "3"))) if HudMu.dream() else 0
+	TemaJoia.paleta(HudMu.dream())
+	JanelaMU.paleta(HudMu.dream())
+	if HudMu.tema == 0 and HudMu.dream():
+		_baixar_azul()
 	JanelaMU.tema_mu(tema)
+	if HudMu.tema > 0:
+		tema.default_font = HudMu.fonte_tema(2)
 	tema.set_color("font_color", "Label", Color(0.88, 0.88, 0.92))
 	var raiz := Control.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -896,6 +1209,7 @@ func _montar_ui() -> void:
 	painel.ok.connect(_entrar)
 	painel.servidor.connect(func(id: int):
 		aviso.text = ""
+		hud_texto.canal = id + 1
 		cli.pedir_servidor(id))
 	painel.pedir_lista.connect(func(): cli.pedir_lista_servidores())
 	painel.cancelou.connect(func(): _voltar(""))
@@ -911,6 +1225,9 @@ func _montar_ui() -> void:
 	# canto de cima: a placa do mapa e da posicao do cliente, com os botoes do MU Helper e a ajuda
 	hud_texto = PlacaPosicao.new()
 	hud.add_child(hud_texto)
+	barra_boss = BarraBoss.new()
+	barra_boss.nomes_monstros = monstros
+	hud.add_child(barra_boss)
 	# MU Helper: configurar (Z) e ligar ou desligar (Home), como no quadro da posicao do MuMain
 	var bt_config := _botao_quadros("helper_config", "Configurar o MU Helper (Z)")
 	bt_config.pressed.connect(func(): _alternar_janela_helper())
@@ -920,10 +1237,11 @@ func _montar_ui() -> void:
 	hud_texto.botao(botao_helper, 59)
 	janela_ajuda = JanelaAjuda.new()
 	janela_ajuda.visible = false
+	hud_texto.menu.connect(func(): _atalho_do_menu(KEY_F10))
 	hud_texto.ajuda.connect(func():
 		hud.move_child(janela_ajuda, -1)
 		janela_ajuda.alternar())
-	# a barra do MU embaixo
+	# a barra do MU embaixo: remaster (03/11) ou a do S6 com ?hud=classico
 	barra_mu = HudMu.new()
 	barra_mu.botao.connect(_botao_barra)
 	barra_mu.escolheu_skill.connect(_escolher_skill)
@@ -953,7 +1271,7 @@ func _montar_ui() -> void:
 	caixa_fruta.escolheu.connect(func(slot, uso):
 		print("TESTE fruta slot %d uso %d" % [slot, uso])
 		# o OpenMU recusa com qualquer item vestido e nao responde (PreventedByEquippedItems sem pacote): avisa aqui
-		if inv.itens.keys().any(func(k): return k < Inventario.MOCHILA):
+		if inv.itens.keys().any(func(k): return Inventario.vestido(k)):
 			print("TESTE fruta recusada: item vestido")
 			_msg("[color=#e8b04a]%s[/color]" % DicaItem.t(1909 if uso == 1 else 1908))
 			return
@@ -985,6 +1303,10 @@ func _montar_ui() -> void:
 			cli.gens_pedir_premio(r - 905)
 		elif r == 901:
 			cli.quests_disponiveis()
+		elif r == 920:
+			# Guardiao da Dungeon das 3 etapas: o servidor confere nivel, dia, lider e party (/dungeon)
+			cli.dizer(meu_nome, "/dungeon")
+			_fechar_loja()
 		else:
 			_msg("[color=#9a9ab0]As quests desse NPC ainda nao foram feitas neste cliente.[/color]"))
 	dialogo.fechar.connect(_fechar_loja)
@@ -1069,6 +1391,12 @@ func _montar_ui() -> void:
 			_msg("[color=#e8b04a]Mochila cheia.[/color]")
 			return
 		cli.mover_item(s, para, guarda.itens[s].bytes, 2 if guarda.modo == "bau" else 3, 0))
+	guarda.retirar_em.connect(func(s, para):
+		cli.mover_item(s, para, guarda.itens[s].bytes, 2 if guarda.modo == "bau" else 3, 0))
+	guarda.mover_grade.connect(func(de, para):
+		var arm := 2 if guarda.modo == "bau" else 3
+		cli.mover_item(de, para, guarda.itens[de].bytes, arm, arm))
+	inv.bau = guarda
 	guarda.zen_guardar.connect(func(v):
 		if v <= 0 or v > meu_zen:
 			_msg("[color=#e8b04a]Escreva quanto zen guardar (voce tem %s).[/color]" % ItemChao._milhar(meu_zen))
@@ -1094,6 +1422,20 @@ func _montar_ui() -> void:
 	avisos = AvisosMU.new()
 	hud.add_child(avisos)
 	hud.add_child(janela_ajuda)
+	janela_atalhos = JanelaAtalhos.new()
+	janela_atalhos.visible = false
+	janela_atalhos.atalho.connect(_atalho_do_menu)
+	hud.add_child(janela_atalhos)
+	janela_eventos = JanelaEventos.new()
+	janela_eventos.visible = false
+	janela_eventos.nivel_de = func(): return meu_nivel
+	hud.add_child(janela_eventos)
+	cli.eventos.connect(janela_eventos.definir)
+	_ligar_quests_main()
+	_ligar_reset()
+	_ligar_colecoes()
+	_ligar_alma()
+	_ligar_bau_joias()
 	helper = MuHelper.new()
 	helper.jogo = self
 	add_child(helper)
@@ -1102,6 +1444,7 @@ func _montar_ui() -> void:
 	janela_helper.skills_de = func(): return minhas_skills.values()
 	janela_helper.info_de = _info_skill
 	janela_helper.icone_de = func(n): return barra_mu.icone_skill(n)
+	barra_mu.recarga = recarga_fracao
 	janela_helper.classe_de = func(): return janela_personagem.classe_base()
 	janela_helper.fechar.connect(func(): janela_helper.visible = false)
 	janela_helper.salvar.connect(func(d):
@@ -1148,6 +1491,22 @@ func _montar_ui() -> void:
 			Polido.trocar(mundo, v)
 		else:
 			Polido.guardar_opcao(v))
+	menu.sombra.connect(func(v): Polido.trocar_sombra(mundo, v))
+	menu.msaa.connect(func(v):
+		Polido.guardar_grafico("msaa", v)
+		Polido.aplicar_msaa(get_viewport(), v))
+	Polido.aplicar_msaa(get_viewport(), Polido.opcao_grafico("msaa"))
+	menu.aura.connect(func(minha: bool, v: bool):
+		Polido.guardar_grafico("aura_minha" if minha else "aura_outros", v)
+		if minha:
+			aura_minha = v
+		else:
+			aura_outros = v
+		auras_forca())
+	menu.hud_nova.connect(func(v):
+		Polido.guardar_grafico("hud_nova", v)
+		HudMu.arte_dream = "dream" if v else "dream1"
+		barra_mu.carregar_arte())
 	menu.trocar_personagem.connect(func(): cli.sair_para(1))
 	menu.sair_jogo.connect(func(): cli.sair_para(0))
 	menu.trocar_servidor.connect(func(): cli.sair_para(2))
@@ -1160,6 +1519,7 @@ func _montar_ui() -> void:
 	# janela do personagem (C)
 	janela_personagem = JanelaPersonagem.new()
 	janela_personagem.inventario = inv
+	janela_buffs.inventario = inv
 	janela_personagem.adicionar.connect(func(a): cli.adicionar_ponto(a))
 	janela_personagem.quantos.connect(_pontos_quantos)
 	janela_personagem.abrir_quests.connect(func(): if not janela_minhas_quests.visible: janela_minhas_quests.alternar())
@@ -1174,12 +1534,14 @@ func _montar_ui() -> void:
 	comandos = JanelaComandos.new()
 	comandos.executar.connect(_comando)
 	hud.add_child(comandos)
+	# botao Menu no canto de cima (03/11, no lugar do Sair): abre a lista com Atalhos, Ajuda, Opcoes e Sair
 	var sair := Button.new()
-	sair.text = "Sair"
+	sair.text = "Menu"
 	JanelaMU.botao_mu(sair, "btn_pequeno")
 	sair.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	sair.position = Vector2(-90, 12)
-	sair.pressed.connect(_sair)
+	sair.pressed.connect(func(): _menu_topo(sair))
+	sair.visible = not HudMu.dream()   # no dream o menu mora na faixa "Menu (F10)" de cima a esquerda
 	hud.add_child(sair)
 	# o Sair sai da frente das janelas coladas na direita (inventario, loja, bau, C e D)
 	var direita: Array[Control] = [inv, loja, dialogo, janela_quest, janela_evento, janela_quest_nova, janela_minhas_quests, guarda, janela_personagem, comandos, troca, loja_pessoal, janela_helper, pets.janela]
@@ -1192,14 +1554,8 @@ func _montar_ui() -> void:
 		sair.position.x = x - 90
 	for j in direita:
 		j.visibility_changed.connect(mover_sair, CONNECT_DEFERRED)
-	registro = RichTextLabel.new()
-	registro.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	registro.position = Vector2(12, -250)
-	registro.size = Vector2(560, 158)
-	registro.scroll_following = true
-	registro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	registro.add_theme_stylebox_override("normal", _estilo(Color(0, 0, 0, 0.45)))
-	registro.add_theme_font_size_override("normal_font_size", 15)
+	# o registro do chat (03/11: abas, filtros, tamanho e as linhas velhas somem; registro_chat.gd)
+	registro = RegistroChat.new()
 	hud.add_child(registro)
 
 
@@ -1226,6 +1582,8 @@ func _trocar_icone_helper(ligado: bool) -> void:
 		var a: AtlasTexture = botao_helper.get(k)
 		a.atlas = tex
 	botao_helper.tooltip_text = "Desligar o MU Helper (Home)" if ligado else "Ligar o MU Helper (Home)"
+	barra_mu.helper_ligado = ligado
+	barra_mu.queue_redraw()
 
 
 func _alternar_janela_helper() -> void:
@@ -1348,6 +1706,7 @@ func _servidores(l: Array) -> void:
 	if _auto:
 		var g := LoginCena.montar_grupos(l, painel._script_grupos, painel._textos)
 		painel.servidor_nome = g[0].servidores[0].login if g.size() > 0 else "[OpenMU-%d Server]" % (l[0].id + 1)
+		hud_texto.canal = l[0].id + 1
 		cli.pedir_servidor(l[0].id)
 		return
 	print("TESTE servidores %s" % [l])
@@ -1426,7 +1785,7 @@ func _escolher(nome: String) -> void:
 func _entrou(info: Dictionary) -> void:
 	meu_heroi = info.get("heroi", 3)
 	painel.visible = false
-	hud.visible = true
+	hud.visible = not _parametros().has("sem_hud")   # testes: ?sem_hud=1, o mundo sem o HUD (fundo dos desenhos de HUD)
 	barra_mu.vida = info.vida
 	barra_mu.vida_max = maxi(info.vida_max, 1)
 	barra_mu.mana = info.mana
@@ -1445,12 +1804,17 @@ func _entrou(info: Dictionary) -> void:
 	inv.zen = info.zen
 	_hud_nivel()
 	cli.pedir_quests()
+	cli.pedir_quests_main()
+	cli.pedir_reset()
+	cli.pedir_colecoes()
+	cli.pedir_alma()
 	if not _pediu_comandos:
 		_pediu_comandos = true
 		cli.pedir_comandos_chat()
 	Conexao.segurar(true)   # gravacao: a fita espera o mapa carregar, pro roteiro andar junto com ela
 	await _abrir_mapa(info.mapa, info.x, info.y)
 	Conexao.segurar(false)
+	helper.retomar_mapa()
 	_msg("Entrou em %s (%d, %d)." % [mapas.get(str(info.mapa), "mapa %d" % info.mapa), info.x, info.y])
 	print("TESTE entrou %s" % info)
 	if _parametros().has("chao_teste"):
@@ -1461,22 +1825,32 @@ func _entrou(info: Dictionary) -> void:
 		_ui_teste()
 	if _parametros().has("helper_teste"):
 		_helper_teste()
+	if _parametros().has("chat_teste"):
+		_chat_teste(str(_parametros().chat_teste))
 	if _parametros().has("avisos_teste"):
 		_avisos_teste()
 	if _parametros().has("uma_skill"):
 		_teste_uma_skill(int(_parametros().uma_skill))
 	if _parametros().has("roteiro"):
 		_teste_roteiro(str(_parametros().roteiro).split(";"))
+	if _parametros().has("bau_teste"):
+		_teste_bau_foto(str(_parametros().bau_teste))
+	if _parametros().has("mercado_teste"):
+		_teste_mercado_foto(str(_parametros().mercado_teste))
 	if _parametros().has("ver_monstros"):
 		_teste_ver_monstros(str(_parametros().ver_monstros).split(","))
 	if _parametros().has("segurar"):
 		_teste_segurar(int(_parametros().segurar))
+	if _parametros().has("andar_segurando"):
+		_teste_andar_segurando()
 	if _parametros().has("comando"):
 		_teste_comando(str(_parametros().comando).split(","))
 	if _parametros().has("ponto"):
 		_teste_ponto(int(_parametros().ponto))
 	if _parametros().has("falar"):
 		_teste_falar(str(_parametros().falar))
+	if _parametros().has("dizer"):
+		_teste_dizer(str(_parametros().dizer))
 	if _parametros().has("minimapa"):
 		_teste_minimapa(str(_parametros().minimapa))
 	if _parametros().has("foco_tab"):
@@ -1501,7 +1875,7 @@ func _limpar_mundo() -> void:
 		troca.visible = false
 		loja_pessoal.visible = false
 		loja_pessoal.aberta = false
-		helper.parar("")
+		helper.pausar_mapa()
 	titulos_lojas.clear()
 	npc_falando = -1
 	npc_alvo = -1
@@ -1574,6 +1948,7 @@ func _abrir_mapa(mapa: int, x: int, y: int) -> void:
 	mundo.distancia = 20.0
 	mundo.inclinacao = 50.0
 	var cam_t: String = _parametros().get("camera", "")  # testes: camera=dist,inclinacao,giro
+	mundo.curva = cam_t == ""
 	if cam_t != "":
 		var c := cam_t.split(",")
 		mundo.distancia = float(c[0])
@@ -1600,6 +1975,7 @@ func _abrir_mapa(mapa: int, x: int, y: int) -> void:
 		if not _marca_castelo.is_empty():
 			mundo.marca_castelo(_marca_castelo)
 	Bichos.som = som
+	EfeitoSkill.som = som
 	mundo.brilho_mudou.connect(func(v: float) -> void:
 		brilho = v
 		_msg("Brilho %s (o padrao e 2,0)" % str(snappedf(v, 0.1)).replace(".", ",")))
@@ -1628,6 +2004,8 @@ func _abrir_mapa(mapa: int, x: int, y: int) -> void:
 func _objeto_entrou(o: Dictionary) -> void:
 	if mundo == null:
 		return
+	if o.get("tipo", "") == "jogador" and o.has("equip"):
+		print("TESTE outro %s montaria %s pet %s" % [o.get("nome", ""), o.equip.get(8, "-"), o.equip.get(239, "-")])
 	if o.id == cli.meu_id:
 		for x in o.get("efeitos", []):
 			_efeito(true, o.id, x)
@@ -1672,6 +2050,8 @@ func _objeto_entrou(o: Dictionary) -> void:
 	# NPC parado nasce de frente pra camera padrao (rotacao 0 deixava todos de costas)
 	if tipo == "npc":
 		e.rotation.y = PI
+	if o.tipo == "npc" and o.numero == Boneco.ZOAK:
+		_zoak_virar(e)
 	if o.tipo == "npc":
 		e.numero = o.numero
 		if e.boneco == null and not _sem_modelo.has(o.numero):
@@ -1709,6 +2089,7 @@ func _baixar_monstros() -> void:
 			o.ax = t.x
 			o.ay = t.y
 			if entidades[o.id] == sobre:
+				sobre.contorno(false)
 				sobre = null
 			_objeto_entrou(o)
 
@@ -1733,12 +2114,15 @@ func _objeto_moveu(id: int, x: int, y: int) -> void:
 		entidades[id].teleportar(x, y)
 		if id == cli.meu_id:
 			_restante.clear()
+			print("TESTE servidor me pos em (%d, %d)" % [x, y])
 
 
 func _objeto_morreu(id: int) -> void:
 	if not entidades.has(id):
 		return
 	var e: Entidade = entidades[id]
+	if e == eu:
+		print("TESTE eu morri em %s" % [eu.tile])
 	e.morrer()
 	helper.morreu(id)
 	# os baus do Doppelganger abrem morrendo (MODEL_DOPPELGANGER_NPC_BOX e GOLDENBOX)
@@ -1806,6 +2190,7 @@ func _mapa_mudou(mapa: int, x: int, y: int) -> void:
 		Conexao.segurar(true)
 		await _abrir_mapa(mapa, x, y)
 		Conexao.segurar(false)
+		helper.retomar_mapa()
 		_msg("Foi pra %s (%d, %d)." % [mapas.get(str(mapa), "mapa %d" % mapa), x, y])
 		# gravacao com --andar (a gravacao do --mover): anda de novo no mapa novo, como no teste
 		var p := _parametros()
@@ -1866,12 +2251,68 @@ func _conferir_portal() -> void:
 	cli.entrar_portal(int(g[0]))
 
 
-func _msg(t: String) -> void:
-	if registro:
-		registro.append_text(t + "\n")
+# categoria vazia: pela cor (as de aviso e erro, a da exp) ou sistema; quem sabe a categoria passa
+func _msg(t: String, categoria := "") -> void:
+	if not registro:
+		return
+	if categoria == "":
+		categoria = "sistema"
+		for c in ["#e8b04a", "#ff5050", "#e05050", "#9a9ab0", "#ff9a4a"]:
+			if t.begins_with("[color=" + c):
+				categoria = "aviso"
+		if t.begins_with("[color=#f0d070]"):
+			categoria = "ganho"
+	registro.adicionar(t, categoria)
+
+
+# a lista do botao Menu: abre embaixo dele, alinhada pela direita; clique fora (ou Esc) fecha
+var menu_topo: Control
+
+
+func _menu_topo(bt: Button) -> void:
+	if menu_topo and is_instance_valid(menu_topo):
+		_fechar_menu_topo()
+		return
+	menu_topo = Control.new()
+	menu_topo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu_topo.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu_topo.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			_fechar_menu_topo())
+	var painel := PanelContainer.new()
+	JanelaMU.painel_mu(painel, 6)
+	var lista := VBoxContainer.new()
+	lista.add_theme_constant_override("separation", 4)
+	painel.add_child(lista)
+	for o in [["Atalhos (F10)", KEY_F10], ["Ajuda (F1)", KEY_F1], ["Opcoes (U)", KEY_U], ["Sair", 0]]:
+		var b := Button.new()
+		b.text = o[0]
+		JanelaMU.botao_mu(b, "btn_pequeno")
+		b.custom_minimum_size = Vector2(130, 0)
+		var tecla: int = o[1]
+		b.pressed.connect(func():
+			_fechar_menu_topo()
+			print("TESTE menu de cima %s" % b.text)
+			if tecla == 0:
+				_sair()
+			else:
+				_atalho_do_menu(tecla))
+		lista.add_child(b)
+	menu_topo.add_child(painel)
+	hud.add_child(menu_topo)
+	painel.reset_size()
+	painel.position = Vector2(bt.position.x + bt.size.x - painel.size.x, bt.position.y + bt.size.y + 2)
+	print("TESTE menu de cima aberto")
+
+
+func _fechar_menu_topo() -> void:
+	if menu_topo and is_instance_valid(menu_topo):
+		menu_topo.queue_free()
+	menu_topo = null
 
 
 func _sair() -> void:
+	_fechar_menu_topo()
 	cli._fechar()
 	meu_nome = ""
 	_voltar("Saiu. Entre de novo quando quiser.")
@@ -1954,6 +2395,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		andar_ate(t)
 		if eu.andando():
 			_marcar_clique(t)
+		_segura_esquerdo = true
+		_segura_tile = t
+		_segura_t = 0.2
 
 
 # cursor do cliente (RenderCursor do ZzzInterface): 24 de 640 de largura, ponta em (2, 2);
@@ -2019,6 +2463,24 @@ func andar_ate(t: Vector2i) -> void:
 	_mandar_trecho()
 
 
+# botao seguro no chao: a cada 0,2 s, se o mouse foi pra outro tile, anda pra la (sem esperar outro clique)
+func _andar_segurando(dt: float) -> void:
+	if not _segura_esquerdo:
+		return
+	if not (_segurar_andar_teste or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) or eu.morto:
+		_segura_esquerdo = false
+		return
+	_segura_t -= dt
+	if _segura_t > 0.0 or get_viewport().gui_get_hovered_control() != null:
+		return
+	_segura_t = 0.2
+	var t: Vector2i = _tile_andar_teste if _segurar_andar_teste else mundo.tile_na_tela(get_viewport().get_mouse_position())
+	if t.x < 0 or t == _segura_tile:
+		return
+	_segura_tile = t
+	andar_ate(t)
+
+
 # botao direito no minimapa: anda ate o tile (ou o livre mais perto dele)
 func _andar_pelo_minimapa(t: Vector2i) -> void:
 	var alvo := Vector2i(-1, -1)
@@ -2069,14 +2531,121 @@ func _mandar_trecho() -> void:
 	_fim_enviado = ant
 
 
+# aura por forca (14/11): degrau de cada jogador no C1 FB 70; Option desliga a minha e a dos outros; com muita
+# gente na tela so os AURA_CHEIAS mais perto do meu personagem ficam com a aura cheia, o resto leve (Aura.leve)
+const AURA_CHEIAS := 10
+var _aura_t := 0.0
+var aura_minha := true
+var aura_outros := true
+var _perf_t := -1.0   # MU_PERF=1: a cada 2 s imprime quadros, nos, desenhos e tempo de script (pra achar queda de FPS)
+
+
+# FPS baixo por 6 s seguidos (06/11/2026, a Sephora a 8 fps no PC do Murilo): desliga o anti-serrilhado; se
+# continuar baixo, a sombra. Cada passo uma vez, guardado no Option (U), que liga de novo. Nao conta os 10 s
+# depois de entrar num mapa (o carregamento derruba o FPS) nem sem tela.
+const FPS_BAIXO := 25
+var _auto_seg := 0.0
+var _auto_baixo := 0
+var _auto_mapa := -2
+var _auto_espera := 0.0
+
+
+func _qualidade_auto(dt: float) -> void:
+	if DisplayServer.get_name() == "headless" or mundo == null:
+		return
+	if mapa_atual != _auto_mapa:
+		_auto_mapa = mapa_atual
+		_auto_espera = 10.0
+		_auto_baixo = 0
+	if _auto_espera > 0.0:
+		_auto_espera -= dt
+		return
+	_auto_seg += dt
+	if _auto_seg < 1.0:
+		return
+	_auto_seg = 0.0
+	_auto_baixo = _auto_baixo + 1 if Engine.get_frames_per_second() < FPS_BAIXO else 0
+	if _auto_baixo < 6:
+		return
+	_auto_baixo = 0
+	if get_viewport().msaa_3d != Viewport.MSAA_DISABLED:
+		Polido.guardar_grafico("msaa", false)
+		Polido.aplicar_msaa(get_viewport(), false)
+		_msg("FPS baixo: desliguei o anti-serrilhado. Pra ligar de novo: U > Option > Anti-aliasing.")
+		print("TESTE qualidade auto: msaa desligado")
+	elif Polido.opcao_grafico("sombra") and Polido.luz:
+		Polido.trocar_sombra(mundo, false)
+		_msg("FPS baixo: desliguei a sombra. Pra ligar de novo: U > Option > Shadows.")
+		print("TESTE qualidade auto: sombra desligada")
+
+
+# liga a aura por forca de cada jogador no boneco (degrau, Option e LOD dos AURA_CHEIAS mais perto)
+func auras_forca() -> void:
+	if eu == null:
+		return
+	var l := []
+	var vistos := {}
+	for e in entidades.values() + [eu]:
+		if not is_instance_valid(e) or vistos.has(e) or e.boneco == null or e.tipo not in ["eu", "jogador"]:
+			continue
+		vistos[e] = true
+		var d: int = e.aura_forca if (aura_minha if e == eu else aura_outros) else 0
+		if d == 0:
+			e.boneco.por_aura_forca(0)
+		else:
+			l.append([e.global_position.distance_squared_to(eu.global_position), e, d])
+	l.sort_custom(func(a, b): return a[0] < b[0])
+	for i in l.size():
+		l[i][1].boneco.por_aura_forca(l[i][2], i >= AURA_CHEIAS)
+
+
 func _process(dt: float) -> void:
 	if eu == null:
 		return
+	_aura_t += dt
+	if _aura_t >= 0.5:
+		_aura_t = 0.0
+		auras_forca()
+	if _perf_t > -0.5 or OS.get_environment("MU_PERF") != "":
+		if _perf_t < -0.5:
+			RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+		_perf_t += dt
+		if _perf_t >= 2.0:
+			_perf_t = 0.0
+			var vp := get_viewport().get_viewport_rid()
+			print("TESTE perf fps %d gpu %.1f ms cpu %.1f ms nos %d objetos %d desenhos %d prims %d script %.1f ms orfaos %d" % [
+				Engine.get_frames_per_second(), RenderingServer.viewport_get_measured_render_time_gpu(vp),
+				RenderingServer.viewport_get_measured_render_time_cpu(vp), Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+				Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
+			if OS.get_environment("MU_PERF") == "2":
+				# MU_PERF=2: quem sao os visiveis (classe e pai), os 8 mais comuns
+				var conta := {}
+				for n: Node in get_tree().root.find_children("*", "VisualInstance3D", true, false):
+					if n.is_visible_in_tree():
+						var k := "%s<%s" % [n.get_class(), n.get_parent().name.rstrip("0123456789@")]
+						conta[k] = conta.get(k, 0) + 1
+				var ks := conta.keys()
+				ks.sort_custom(func(x, y): return conta[x] > conta[y])
+				print("TESTE perf quem %s" % ", ".join(ks.slice(0, 8).map(func(k): return "%s %d" % [k, conta[k]])))
+	_qualidade_auto(dt)
 	_combate(dt)
 	_seguir(dt)
 	_skills(dt)
+	_andar_segurando(dt)
 	_templo_quadro(dt)
 	_guerra_quadro(dt)
+	_sobre_t -= dt
+	if _sobre_t <= 0.0:
+		# o cliente refaz o SelectCharacter todo quadro: monstro que anda pra baixo do mouse parado acende
+		_sobre_t = 0.1
+		if get_viewport().gui_get_hovered_control() != null:
+			_sobre(null)
+		elif not _segurar_andar_teste:
+			_sobre(_entidade_na_tela(get_viewport().get_mouse_position()))
 	_cursor_mu()
 	if not _restante.is_empty() and eu.tile == _fim_enviado:
 		_mandar_trecho()
@@ -2126,40 +2695,75 @@ func _notification(what: int) -> void:
 
 # --- combate e itens -----------------------------------------------------------
 
-# quem esta debaixo do mouse: o retangulo do boneco na tela (do pe a cabeca)
+# quem esta debaixo do mouse: o raio da camera contra a caixa de colisao folgada de cada um (AlvoMouse)
 func _entidade_na_tela(tela: Vector2) -> Entidade:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return null
-	var melhor: Entidade = null
-	var perto := INF
+	var lista := []
 	for e: Entidade in entidades.values():
-		if e == eu or e.morto or not is_instance_valid(e):
+		if e == eu or not is_instance_valid(e) or e.morto:
 			continue
-		var pe := e.global_position
-		var cabeca := pe + Vector3.UP * e.altura()
-		if cam.is_position_behind(pe):
-			continue
-		var a := cam.unproject_position(pe)
-		var b := cam.unproject_position(cabeca)
-		var alto := maxf(a.y - b.y, 24.0)
-		var largo := maxf(alto * 0.45, 22.0)
-		if absf(tela.x - (a.x + b.x) / 2.0) <= largo / 2.0 and tela.y <= a.y + 6 and tela.y >= b.y - 6:
-			var d := cam.global_position.distance_to(pe)
-			if d < perto:
-				perto = d
-				melhor = e
-	return melhor
+		lista.append({"e": e, "pe": e.global_position, "altura": e.altura(), "tipo": e.tipo})
+	return AlvoMouse.escolher(cam.project_ray_origin(tela), cam.project_ray_normal(tela), lista)
+
+
+var _sobre_t := 0.0
+
+
+func _teste_mouse(v: PackedStringArray) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var perto: Entidade = null
+	for e: Entidade in entidades.values():
+		if e != eu and not e.morto and e.tipo == v[0].get_slice("=", 0) and (not "=" in v[0] or e.nome.containsn(v[0].get_slice("=", 1))) and (perto == null or _distancia(eu.tile, e.tile) < _distancia(eu.tile, perto.tile)):
+			perto = e
+	if perto == null or cam == null:
+		print("TESTE mouse nenhum %s perto" % v[0])
+		return
+	var m := float(v[1]) if v.size() > 1 else 0.0
+	var p := cam.unproject_position(perto.global_position + cam.global_basis.x * m + Vector3.UP * perto.altura() * 0.5)
+	Input.warp_mouse(p)
+	var mov := InputEventMouseMotion.new()
+	mov.position = p
+	_unhandled_input(mov)
+	var achou := _entidade_na_tela(p)
+	print("TESTE mouse %s %s a %.2f m do lado (tela %s): sob o mouse %s, contorno %s" % [v[0], perto.nome, m, p,
+		achou.nome if achou else "ninguem", perto._contorno])
+	for x in v.slice(2):
+		if x.ends_with(".png"):
+			# o monstro anda: o mouse vai junto, sempre a m metros do lado
+			var fim := Time.get_ticks_msec() + 2500
+			while Time.get_ticks_msec() < fim and is_instance_valid(perto):
+				p = cam.unproject_position(perto.global_position + cam.global_basis.x * m + Vector3.UP * perto.altura() * 0.5)
+				Input.warp_mouse(p)
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(x)
+			print("TESTE mouse foto %s em %s (fps %d, contorno %s)" % [x, Vector2i(p), Engine.get_frames_per_second(), perto._contorno])
+		elif x == "clica":
+			var dano0 := perto.dano_visto
+			var ev := InputEventMouseButton.new()
+			ev.position = p
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			_unhandled_input(ev)
+			print("TESTE mouse clicou: alvo %s (%s)" % [alvo_id, "mirou" if alvo_id == perto.id else "nao mirou"])
+			await _esperar(5.0)
+			print("TESTE mouse depois de 5 s: dano visto %d -> %d, morto %s" % [dano0, perto.dano_visto if is_instance_valid(perto) else -1,
+				perto.morto if is_instance_valid(perto) else true])
 
 
 func _sobre(e: Entidade) -> void:
 	if e == sobre:
 		return
-	if is_instance_valid(sobre) and sobre.id != alvo_id:
-		sobre.destacar(false)
+	if is_instance_valid(sobre):
+		sobre.contorno(false)
+		if sobre.id != alvo_id:
+			sobre.destacar(false)
 	sobre = e
 	if e:
 		e.destacar(true)
+		e.contorno(true)
 
 
 func _item_perto(t: Vector2i) -> ItemChao:
@@ -2222,13 +2826,14 @@ func _cacador(dt: float) -> void:
 		return
 	var melhor: Entidade = null
 	for e: Entidade in entidades.values():
-		if e.tipo == "monstro" and not e.morto and not mundo.zona_segura(e.tile.x, e.tile.y):
+		if e.tipo == "monstro" and not e.morto and not mundo.zona_segura(e.tile.x, e.tile.y) and (_cacar_numero <= 0 or e.numero == _cacar_numero):
 			if melhor == null or _distancia(e.tile, eu.tile) < _distancia(melhor.tile, eu.tile):
 				melhor = e
 	if melhor:
 		print("TESTE mirando %s (%d) em %s" % [melhor.nome, melhor.id, melhor.tile])
 		if _cacar_skill:
 			skill_numero = _skill_teste
+			barra_mu.skill_atual = _skill_teste   # a barra mostra a skill do teste (e a recarga dela)
 			skill_alvo = melhor.id
 			if int(_info_skill(_skill_teste)[2]) == 30 or _skill_teste == 63:
 				skill_alvo = cli.meu_id
@@ -2267,6 +2872,8 @@ func _combate(dt: float) -> void:
 		elif not eu.andando() and _repensar <= 0.0:
 			_repensar = 1.0
 			_ir_perto(it.tile, 0)
+			if not eu.andando():
+				_ir_perto(it.tile, 1)   # item num tile sem caminho ate ele: para do lado (pegar aceita 1 tile)
 		return
 	if alvo_id < 0:
 		return
@@ -2308,11 +2915,11 @@ func _velocidade_ataque() -> void:
 		Boneco.vel_magia = v[1]
 
 
-# o proximo golpe sai quando a animacao acaba (como no cliente), nunca antes do que o OpenMU aceita
-# (SpeedHackDetect: 450 ms - AttackSpeed x 1,2, no minimo 60 ms; passar disso derruba a conexao)
+# o proximo golpe sai quando a animacao acaba (como no cliente); o SpeedHackDetect do OpenMU esta desligado
+# desde 04/11/2026 (velocidade sem teto), entao fica so um piso de 80 ms pra nao inundar o servidor
 func _espera_golpe(sem_boneco: float) -> float:
 	var f := eu.boneco.falta_acao() if eu.boneco else -1.0
-	return maxf(f if f >= 0.0 else sem_boneco, maxf(0.45 - Boneco.vel_ataque * 0.0012, 0.06) + 0.02)
+	return maxf(f if f >= 0.0 else sem_boneco, 0.08)
 
 
 func _experiencia(_morto: int, ganho: int) -> void:
@@ -2325,6 +2932,9 @@ func _experiencia(_morto: int, ganho: int) -> void:
 	else:
 		exp_atual += ganho
 		print("TESTE experiencia +%d (total %d de %d)" % [ganho, exp_atual, exp_prox])
+	if log_caca:
+		log_caca.falta_exp = (master.exp_prox - master.exp) if _master_ativo() else (exp_prox - exp_atual)
+		log_caca.ganhou_exp(ganho)
 		_msg("[color=#f0d070]+%d de experiencia[/color]" % ganho)
 	_hud_nivel()
 
@@ -2394,6 +3004,9 @@ func _alternar_pet() -> void:
 
 
 func _alternar_master() -> void:
+	if not JanelaMaster.LIGADA:
+		_msg("[color=#9a9ab0]A arvore de master esta desativada por enquanto.[/color]")
+		return
 	if not janela_master.e_master(minha_classe) or master.is_empty():
 		_msg("[color=#9a9ab0]A arvore de skills master (A) e da classe master (3a classe) no nivel 400.[/color]")
 		return
@@ -2422,6 +3035,8 @@ func _nivel(info: Dictionary) -> void:
 	barra_mu.mana = info.mana_max
 	meus_pontos = info.pontos
 	exp_prox = exp_do_nivel(meu_nivel)
+	if log_caca:
+		log_caca.subiu()
 	if eu:
 		EfeitoMU.subiu_nivel(mundo, eu, not master.is_empty())
 	_msg("[color=#ffd84a]Subiu pro nivel %d! (%d pontos pra distribuir)[/color]" % [meu_nivel, info.pontos])
@@ -2443,6 +3058,7 @@ func _hud_nivel() -> void:
 	if barra_mu == null:
 		return
 	barra_mu.master = _master_ativo()
+	barra_mu.pontos = meus_pontos
 	if barra_mu.master:
 		barra_mu.exp_antes = exp_do_master(master.nivel)
 		barra_mu.exp_atual = master.exp
@@ -2659,10 +3275,244 @@ func _ponto(ok: bool, atributo: int, maximo_dep: int, sd_max: int, ag_max: int) 
 	_hud_nivel()
 
 
-# + da janela C: caixa com quantos pontos (vem 1, selecionado). 1 vai no C1 F3 06 do original; mais de 1
-# vai no /add do OpenMU (AddStatChatCommandPlugIn, ate 65535 por vez), que pro cliente S6 manda a ficha
-# de novo (F3 03) e recarrega o mapa no mesmo lugar: _entrou ja poe os numeros novos na janela.
-const COMANDO_ATRIBUTO := ["str", "agi", "vit", "ene", "cmd"]
+# --- bau de joias (10/11) ---
+# ?bau_teste=1 (foto): pilhas de exemplo na mochila, o bau aberto com saldo e, com =2, a pergunta do Retirar
+func _teste_bau_foto(modo: String) -> void:
+	await _esperar(3.0)
+	var exemplo := {28: ["14,13", 255], 29: ["14,13", 37], 30: ["14,14", 120], 31: ["12,15", 3], 36: ["14,16", 9], 37: ["14,22", 2],
+		38: ["14,42", 1], 39: ["14,151", 12]}
+	for sl in exemplo:
+		var it := JanelaBauJoias.item_falso(exemplo[sl][0])
+		it.durabilidade = exemplo[sl][1]
+		inv.itens[sl] = it
+	if not inv.visible:
+		inv.alternar()
+	inv.queue_redraw()
+	hud.move_child(janela_bau_joias, -1)
+	janela_bau_joias.abrir()
+	var l := []
+	var q := [1520, 840, 96, 31, 12, 0, 455, 3000, 0, 7, 25, 4, 0]
+	for i in ItensMU.JOIAS_BAU.size():
+		var p: PackedStringArray = ItensMU.JOIAS_BAU[i].split(",")
+		l.append({"grupo": int(p[0]), "numero": int(p[1]), "quantidade": q[i]})
+	janela_bau_joias.definir(l)
+	if modo == "2":
+		janela_bau_joias._apertou("r0")
+	elif modo == "3":
+		inv.separar.emit(28)
+	await _esperar(1.0)
+	print("TESTE bau foto pronto")
+
+
+# ?mercado_teste= (foto, testes/tela_mercado.mjs): 1 = Mercado com ofertas e entregas, 2 = escolher a moeda,
+# 3 = horario dos eventos (H), 4 = F10 com o H
+func _teste_mercado_foto(modo: String) -> void:
+	await _esperar(3.0)
+	var arma := func(g: int, n: int, nv: int) -> Dictionary:
+		return {"grupo": g, "numero": n, "nivel": nv, "sorte": true, "skill": true, "exc": 0x05, "durabilidade": 60,
+			"opcao": 3, "anc": 0, "tier": 0, "bytes": PackedByteArray(), "tiers": [4, 3, 0, 0, 0, 0]}
+	match modo:
+		"1", "2":
+			_ligar_mercado_se_preciso()
+			if not inv.visible:
+				inv.alternar()
+			hud.move_child(janela_mercado, -1)
+			var lo := [{"id": 3, "moeda_grupo": 255, "moeda_numero": 255, "preco": 120, "item": arma.call(0, 13, 11)},
+				{"id": 5, "moeda_grupo": 14, "moeda_numero": 14, "preco": 30, "item": JanelaBauJoias.item_falso("14,13")}]
+			var le := [{"id": 2, "motivo": 1, "item": arma.call(5, 5, 9)}, {"id": 4, "motivo": 2, "item": JanelaBauJoias.item_falso("14,16")}]
+			if modo == "1":
+				janela_mercado.abrir()
+			else:
+				inv.itens[30] = arma.call(0, 13, 11)
+				inv.queue_redraw()
+				janela_mercado.escolher_moeda(30, inv.itens[30])
+			janela_mercado.definir(lo, le)
+		"3":
+			var l := []
+			var agora := int(Time.get_unix_time_from_system()) % 86400 / 60
+			for e in [[0, 15, 15, 400, [agora - 5, agora + 115]], [1, 20, 15, 400, [agora + 37]], [2, 15, 15, 400, [agora + 8]],
+					[3, 60, 0, 0, [agora + 150]], [4, 30, 0, 0, [agora - 10]], [5, 30, 0, 0, [agora + 300]], [6, 30, 0, 0, [agora + 420]], [7, 30, 350, 400, [agora + 75]]]:
+				var hs: Array = e[4].map(func(m): return posmod(m, 1440))
+				hs.sort()
+				l.append({"tipo": e[0], "duracao": e[1], "nivel_min": e[2], "nivel_max": e[3], "horas": hs})
+			hud.move_child(janela_eventos, -1)
+			janela_eventos.abrir()
+			janela_eventos.definir(l)
+		"4":
+			janela_atalhos.alternar()
+	await _esperar(1.0)
+	print("TESTE mercado foto pronto")
+
+
+func _pilhas(k: String) -> Array:
+	var l := inv.itens.keys().filter(func(sl): return sl >= Inventario.MOCHILA and sl < Inventario.FIM and ItensMU.chave(inv.itens[sl]) == k)
+	l.sort()
+	return l
+
+
+func _roteiro_bau_joias(a: Array) -> void:
+	var k: String = "%s,%s" % [a[1], a[2]] if a.size() >= 3 else ""
+	match a[0]:
+		"lista":
+			var l := []
+			for sl in inv.itens:
+				if ItensMU.joia_bau(inv.itens[sl]):
+					l.append("%s@%d=%d" % [ItensMU.chave(inv.itens[sl]), sl, int(inv.itens[sl].durabilidade)])
+			l.sort()
+			print("TESTE roteiro joias na mochila %s" % [l])
+		"bytes":
+			for sl in inv.itens:
+				if sl >= Inventario.MOCHILA and ItensMU.chave(inv.itens[sl]) == k:
+					print("TESTE roteiro bytes %s slot %d %s" % [k, sl, (inv.itens[sl].bytes as PackedByteArray).hex_encode()])
+		"abrir":
+			inv.abrir_bau_joias.emit()
+		"guardar":
+			var p := _pilhas(k)
+			if not p.is_empty():
+				inv.guardar_joia.emit(p[0])
+		"retirar":
+			print("TESTE retirar joia %s: %s" % [k, a[3]])
+			cli.retirar_joia(int(a[1]), int(a[2]), int(a[3]))
+		"separar":
+			var p := _pilhas(k)
+			if not p.is_empty():
+				print("TESTE separar slot %d: %s" % [p[0], a[3]])
+				cli.separar_pilha(p[0], int(a[3]))
+		"agrupar":
+			inv.pedir_agrupar()
+		"juntar":
+			var p := _pilhas(k)
+			if p.size() >= 2:
+				inv.na_mao = p[1]
+				print("TESTE juntar %d em %d (empilha %s)" % [p[1], p[0], inv._empilha_em(p[0])])
+				inv._mandar(p[1], p[0])
+		# mercado: vender,<grupo>,<numero>,<moeda g>,<moeda n>,<preco> poe a venda o primeiro item com essa chave;
+		# mercado pede a lista; cancelar,<n> e retirar_entrega,<n> agem na linha n (0 = primeira); passe pede o passe do site
+		"mercado":
+			_ligar_mercado_se_preciso()
+			janela_mercado.abrir()
+			cli.pedir_mercado()
+		"vender":
+			var alvo := -1
+			for sl in inv.itens:
+				if sl >= Inventario.MOCHILA and ItensMU.chave(inv.itens[sl]) == k:
+					alvo = sl
+					break
+			print("TESTE mercado vender %s slot %d por %s em %s,%s" % [k, alvo, a[5], a[3], a[4]])
+			if alvo >= 0:
+				cli.vender_mercado(alvo, int(a[3]), int(a[4]), int(a[5]))
+		"cancelar":
+			if janela_mercado.ofertas.size() > int(a[1]):
+				cli.cancelar_oferta(janela_mercado.ofertas[int(a[1])].id)
+		"retirar_entrega":
+			if janela_mercado.entregas.size() > int(a[1]):
+				cli.retirar_entrega(janela_mercado.entregas[int(a[1])].id)
+		"passe":
+			cli.pedir_passe_site()
+
+
+# Mercado (10/11): Alt + direito ou Vender item escolhe o item, a janela pergunta a moeda e a caixa o preco; a compra
+# e no site (Comprar no site abre o mercado com um passe de 2 min); o que foi comprado ou cancelado volta por Retirar.
+func _ligar_mercado_se_preciso() -> void:
+	if janela_mercado:
+		return
+	janela_mercado = JanelaMercado.new()
+	janela_mercado.visible = false
+	hud.add_child(janela_mercado)
+	cli.mercado.connect(janela_mercado.definir)
+	cli.mercado_passe.connect(func(codigo):
+		var site := OS.get_environment("MU_SITE")
+		if OS.has_feature("web"):
+			site = str(JavaScriptBridge.eval("location.host"))
+		if site == "":
+			site = "mu-estudo.integraction.com.br"
+		var url := "https://%s/mercado/?passe=%s" % [site, codigo]
+		print("TESTE mercado passe %s" % url)
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("window.open(%s, '_blank')" % JSON.stringify(url))
+		elif not OS.has_feature("headless") and DisplayServer.get_name() != "headless":
+			OS.shell_open(url))
+	inv.abrir_mercado.connect(func():
+		hud.move_child(janela_mercado, -1)
+		janela_mercado.alternar()
+		if janela_mercado.visible:
+			cli.pedir_mercado())
+	inv.vender.connect(func(slot):
+		if not inv.itens.has(slot):
+			return
+		hud.move_child(janela_mercado, -1)
+		janela_mercado.escolher_moeda(slot, inv.itens[slot])
+		cli.pedir_mercado())
+	janela_mercado.vender_item.connect(func():
+		if not inv.visible:
+			inv.alternar()
+		inv.ligar_vender())
+	janela_mercado.moeda_escolhida.connect(func(slot, g, n):
+		if not inv.itens.has(slot):
+			return
+		var nome := ItensMU.nome(inv.itens[slot])
+		var c := _caixa_mu([[nome, Color8(230, 230, 0)], "Preco em %s? (o comprador paga isso no site)" % JanelaMercado.nome_moeda(g, n)], func(ok, t):
+			var q := int(t) if ok and str(t).is_valid_int() else 0
+			if q >= 1 and inv.itens.has(slot):
+				print("TESTE mercado vender slot %d por %d em %d,%d" % [slot, q, g, n])
+				cli.vender_mercado(slot, g, n, q))
+		if is_instance_valid(c):
+			c.campo_numero("1"))
+	janela_mercado.cancelar.connect(func(id):
+		print("TESTE mercado cancelar %d" % id)
+		cli.cancelar_oferta(id))
+	janela_mercado.retirar.connect(func(id):
+		print("TESTE mercado retirar %d" % id)
+		cli.retirar_entrega(id))
+	janela_mercado.abrir_site.connect(cli.pedir_passe_site)
+
+
+# Ctrl + direito na joia guarda a pilha; o botao Bau de joias do inventario abre a janela; Retirar e Separar
+# perguntam quantas. O servidor responde o saldo (C1 FB 00) depois de guardar e de retirar.
+func _ligar_bau_joias() -> void:
+	_ligar_mercado_se_preciso()
+	janela_bau_joias = JanelaBauJoias.new()
+	janela_bau_joias.visible = false
+	hud.add_child(janela_bau_joias)
+	cli.bau_joias.connect(janela_bau_joias.definir)
+	inv.abrir_bau_joias.connect(func():
+		hud.move_child(janela_bau_joias, -1)
+		janela_bau_joias.alternar()
+		if janela_bau_joias.visible:
+			cli.pedir_bau_joias())
+	inv.guardar_joia.connect(func(slot):
+		print("TESTE guardar joia slot %d (%s x %d)" % [slot, ItensMU.nome(inv.itens[slot]), int(inv.itens[slot].durabilidade)])
+		cli.guardar_joia(slot)
+		if not janela_bau_joias.visible:
+			hud.move_child(janela_bau_joias, -1)
+			janela_bau_joias.abrir())
+	inv.agrupar.connect(func():
+		print("TESTE agrupar joias")
+		cli.agrupar_joias())
+	inv.separar.connect(func(slot):
+		var tem := int(inv.itens[slot].durabilidade)
+		var c := _caixa_mu([[ItensMU.nome(inv.itens[slot]), Color8(230, 230, 0)], "Quantas separar? (1 a %d)" % (tem - 1)], func(ok, t):
+			var q := int(t) if ok and str(t).is_valid_int() else 0
+			if q >= 1 and q < tem and inv.itens.has(slot):
+				print("TESTE separar slot %d: %d" % [slot, q])
+				cli.separar_pilha(slot, q))
+		if is_instance_valid(c):
+			c.campo_numero("1"))
+	janela_bau_joias.retirar.connect(func(g, n, nome, tem):
+		var c := _caixa_mu([[nome, Color8(230, 230, 0)], "Quantas colocar no inventario? (1 a %d)" % tem], func(ok, t):
+			var q := mini(int(t) if ok and str(t).is_valid_int() else 0, tem)
+			if q >= 1:
+				print("TESTE retirar joia %d,%d: %d" % [g, n, q])
+				cli.retirar_joia(g, n, q))
+		if is_instance_valid(c):
+			c.campo_numero(str(mini(tem, ItensMU.PILHA))))
+
+
+# + da janela C: caixa com quantos pontos (vem 1, selecionado). Cada ponto vai num C1 F3 06, como o original.
+# 17/11 (o Murilo: "quando eu distribuo os pontos, o jogo da uma travada"): mais de 1 ia no /add do OpenMU, que pro
+# cliente S6 manda a ficha de novo (F3 03) e o mapa recarregava inteiro no mesmo lugar (e desligava o helper). Agora
+# sao varios F3 06, PONTOS_POR_QUADRO por quadro; cada resposta soma 1 sem recarregar nada.
+const PONTOS_POR_QUADRO := 50
 var _caixa_pontos: CaixaMU
 
 
@@ -2685,16 +3535,13 @@ func distribuir_pontos(a: int, n: int) -> void:
 	var j := janela_personagem
 	j.esperando = true
 	j.queue_redraw()
-	if n == 1:
-		cli.adicionar_ponto(a)
-		j._desistir()
-		return
 	while n > 0:
-		var vez := mini(n, 65535)
-		cli.dizer(meu_nome, "/add %s %d" % [COMANDO_ATRIBUTO[clampi(a, 0, 4)], vez])
+		var vez := mini(n, PONTOS_POR_QUADRO)
+		for i in vez:
+			cli.adicionar_ponto(a)
 		n -= vez
 		if n > 0:
-			await get_tree().create_timer(1.5).timeout
+			await get_tree().process_frame
 	j._desistir()
 
 
@@ -2715,6 +3562,17 @@ func _botao_barra(qual: String) -> void:
 		amigos.alternar()
 	elif qual == "menu":
 		menu.alternar(brilho)
+	elif qual == "helper":
+		helper.alternar()
+	elif qual == "helper_config":
+		_alternar_janela_helper()
+	elif qual == "pontos":
+		if not janela_personagem.visible:
+			_botao_barra("personagem")
+	elif qual == "agenda":
+		_atalho_do_menu(KEY_H)
+	elif qual == "reset":
+		_abrir_reset(1 if barra_mu.reset_pronto == 2 else (0 if barra_mu.reset_pronto == 1 else -1))
 	else:
 		_alternar_loja_cash()
 
@@ -3583,6 +4441,7 @@ func _doppel_texturas(e: Entidade) -> void:
 		e.boneco.mudar_malha(1, func(mt: BaseMaterial3D) -> void:
 			mt.albedo_texture = brilho
 			mt.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			mt.disable_fog = true
 			mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mt.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED)
@@ -3906,6 +4765,88 @@ func _teste_loja(quem: String) -> void:
 	_fechar_loja()
 
 
+# testes: --guarda Baz cliques: o mouse de verdade no bau aberto (botao direito manda pro outro lado, esquerdo
+# segura e solta em outra casa da grade ou da mochila); usa o ultimo item 1x1 da grade
+func _clicar(c: Control, p: Vector2, botao: int) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = p
+	c._gui_input(m)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = botao
+	ev.pressed = true
+	ev.position = p
+	c._gui_input(ev)
+
+
+func _esperar_movido() -> void:
+	await cli.item_movido
+	await get_tree().create_timer(0.4).timeout
+
+
+func _no_bau(it: Dictionary) -> int:
+	for k in guarda.itens:
+		if ItensMU.chave(guarda.itens[k]) == ItensMU.chave(it):
+			return k
+	return -1
+
+
+func _na_mochila(it: Dictionary) -> int:
+	for k in inv.itens:
+		if k >= Inventario.MOCHILA and k < Inventario.FIM and ItensMU.chave(inv.itens[k]) == ItensMU.chave(it):
+			return k
+	return -1
+
+
+func _centro_mochila(slot: int) -> Vector2:
+	return Inventario.GRADE + (Vector2(Inventario.casa(slot)) + Vector2(0.5, 0.5)) * Inventario.CASA
+
+
+func _teste_cliques_bau() -> void:
+	var g := -1
+	for k in guarda.itens:
+		if ItensMU.tamanho(guarda.itens[k]) == Vector2i.ONE and k > g:
+			g = k
+	if g < 0:
+		print("TESTE cliques: sem item 1x1 no bau")
+		return
+	var it: Dictionary = guarda.itens[g]
+	# 1) direito no bau: vai pra mochila
+	_clicar(guarda, guarda._rect(g).get_center(), MOUSE_BUTTON_RIGHT)
+	await _esperar_movido()
+	var m := _na_mochila(it)
+	print("TESTE cliques 1 direito no bau %d (%s): mochila %d, bau ainda tem %s" % [g, ItensMU.nome(it), m, guarda.itens.has(g)])
+	# 2) direito na mochila: volta pro bau
+	_clicar(inv, _centro_mochila(m), MOUSE_BUTTON_RIGHT)
+	await _esperar_movido()
+	var g2 := _no_bau(it)
+	print("TESTE cliques 2 direito na mochila %d: bau %d, mochila ainda tem %s" % [m, g2, inv.itens.has(m)])
+	# 3) esquerdo segura, esquerdo solta na ultima casa livre da grade
+	var livre := -1
+	for k in range(Guarda.COLUNAS * 15 - 1, -1, -1):
+		if guarda.cabe(it, Vector2i(k % Guarda.COLUNAS, k / Guarda.COLUNAS)):
+			livre = k
+			break
+	_clicar(guarda, guarda._rect(g2).get_center(), MOUSE_BUTTON_LEFT)
+	print("TESTE cliques 3 segurando %d: na_mao %d, ainda na grade %s" % [g2, guarda.na_mao, guarda.itens.has(g2)])
+	_clicar(guarda, Guarda.GRADE + (Vector2(guarda.casa(livre)) + Vector2(0.5, 0.5)) * Guarda.CASA, MOUSE_BUTTON_LEFT)
+	await _esperar_movido()
+	print("TESTE cliques 3 soltou na casa %d: bau tem %d, casa antiga ocupada %s" % [livre, _no_bau(it), guarda.itens.has(g2)])
+	# 4) esquerdo segura no bau, esquerdo solta na ultima casa livre da mochila
+	var alvo := -1
+	for k in range(Inventario.FIM - 1, Inventario.MOCHILA - 1, -1):
+		if inv.cabe(it, Inventario.casa(k)):
+			alvo = k
+			break
+	_clicar(guarda, Guarda.GRADE + (Vector2(guarda.casa(livre)) + Vector2(0.5, 0.5)) * Guarda.CASA, MOUSE_BUTTON_LEFT)
+	_clicar(inv, _centro_mochila(alvo), MOUSE_BUTTON_LEFT)
+	await _esperar_movido()
+	print("TESTE cliques 4 do bau %d pra mochila %d: mochila tem %d, bau tem %d" % [livre, alvo, _na_mochila(it), _no_bau(it)])
+	# 5) direito na mochila: volta pro bau
+	_clicar(inv, _centro_mochila(alvo), MOUSE_BUTTON_RIGHT)
+	await _esperar_movido()
+	print("TESTE cliques 5 direito na mochila %d: mochila tem %d, bau tem %d" % [alvo, _na_mochila(it), _no_bau(it)])
+
+
 # testes: --guarda Baz (bau) ou --guarda Goblin (maquina do caos): abre, guarda e tira 1 zen
 # (so no bau), poe o primeiro item da mochila na grade, combina (so na maquina) e traz de volta
 func _teste_guarda(quem: String) -> void:
@@ -3926,6 +4867,11 @@ func _teste_guarda(quem: String) -> void:
 	print("TESTE guarda aberta: %s, %d itens, zen no bau %d" % [guarda.modo, guarda.itens.size(), guarda.zen_bau])
 	if _parametros().has("so_abrir"):
 		return
+	if _parametros().has("cliques"):
+		await _teste_cliques_bau()
+		_fechar_loja()
+		print("TESTE cliques ok")
+		return
 	if guarda.modo == "bau":
 		var antes := meu_zen
 		guarda.zen_guardar.emit(1)
@@ -3934,11 +4880,7 @@ func _teste_guarda(quem: String) -> void:
 		guarda.zen_tirar.emit(1)
 		await cli.bau_zen
 		print("TESTE tirou 1 zen: bau %d, mochila %d" % [guarda.zen_bau, meu_zen])
-	var s := -1
-	for k in inv.itens:
-		if k >= Inventario.MOCHILA:
-			s = k
-			break
+	var s := _primeiro_da_mochila()
 	if s < 0:
 		print("TESTE guarda: mochila vazia")
 		_fechar_loja()
@@ -3996,6 +4938,8 @@ func _esperar_jogador(nome: String) -> Entidade:
 
 
 func _primeiro_da_mochila() -> int:
+	if _parametros().has("slot") and inv.itens.has(int(_parametros().slot)):   # testes: --slot N escolhe o item
+		return int(_parametros().slot)
 	var k := inv.itens.keys()
 	k.sort()
 	for s in k:
@@ -4214,6 +5158,28 @@ func _ui_teste() -> void:
 
 
 # testes (?avisos_teste=1): aviso global e da guilda no meio da tela, a janela Move e a ajuda (testes/tela_avisos.mjs)
+# ?chat_teste=1: uma linha de cada canal e do jogo no registro (fotos do chat remaster, testes/tela_chat.mjs);
+# =caixa abre a caixa do Enter; =config abre tambem a engrenagem
+func _chat_teste(modo: String) -> void:
+	correio.linha("normal", "Kaoz", "alguem vende Jewel of Bless?")
+	correio.linha("grupo", "Elfa", "vou buffar, fiquem perto")
+	_msg("[color=#f0d070]+340 de experiencia[/color]")
+	_msg("[color=#f0c860]+1.200 Zen[/color]", "ganho")
+	correio.linha("guilda", "TyrionGM", "BC as 20h, quem vem?")
+	_msg("[color=#e8b04a]Falta mana pra Twisting Slash.[/color]")
+	correio.linha("cochicho", "Oberron", "te mando a carta depois")
+	correio.linha("gens", "Vanert", "ataque em Kalima")
+	correio.linha("sistema", "", "[Sistema] O Blood Castle abre em 5 minutos.")
+	_msg("[color=#9fe0a0]Pegou Jewel of Chaos.[/color]", "ganho")
+	correio.linha("gm", "GM", "evento de drop em Lorencia agora")
+	if modo in ["caixa", "config"]:
+		correio.caixa.abrir()
+	if modo == "config":
+		registro.config_aberta = true
+		registro.queue_redraw()
+	print("TESTE chat_teste %d linhas, %d na tela" % [registro.linhas.size(), registro.visiveis().size()])
+
+
 func _avisos_teste() -> void:
 	await get_tree().create_timer(1.5).timeout
 	avisos.criar("[Lorencia] O evento Blood Castle abre em 5 minutos. Fale com o Messenger of Archangel.", 0)
@@ -4273,15 +5239,32 @@ func _inv_teste() -> void:
 	var l := {}
 	var lista := [[14, 13, 0, 12], [14, 14, 0, 13], [14, 16, 0, 14], [14, 22, 0, 15], [14, 11, 8, 16], [14, 11, 12, 17],
 		[13, 71, 0, 18], [14, 1, 0, 19], [0, 1, 7, 20], [0, 1, 9, 21], [0, 1, 11, 22], [0, 1, 13, 23],
-		[0, 1, 15, 24], [6, 2, 0, 25], [8, 5, 9, 44], [12, 36, 13, 46], [5, 0, 0, 51]]
+		[0, 1, 15, 24], [6, 2, 0, 25], [8, 5, 9, 44], [12, 36, 13, 46], [5, 0, 0, 51], [14, 151, 0, 27], [13, 8, 15, 35], [14, 152, 0, 41], [14, 153, 0, 42], [14, 156, 0, 43], [14, 157, 0, 69],
+		[14, 154, 10, 72], [14, 154, 12, 73], [14, 155, 0, 66]]   # Box of Weapon +3 e +5, Box of Necklace (testes/tela_caixas.mjs)
 	for e in lista:
 		l[e[3]] = {"grupo": e[0], "numero": e[1], "nivel": e[2], "sorte": false, "skill": false, "exc": 0,
 			"durabilidade": 1 if e[0] == 14 else 50, "opcao": 0, "anc": 0, "tier": 0, "bytes": PackedByteArray()}
-	l[3] = {"grupo": 8, "numero": 5, "nivel": 11, "sorte": false, "skill": false, "exc": 0, "durabilidade": 50,
-		"opcao": 0, "anc": 0, "tier": 0, "bytes": PackedByteArray()}
+	# Excellent Bonus Options (testes/tela_joia.mjs): armadura vestida (soma na janela C); a armadura +9 (casa 44) e o
+	# escudo (casa 25, vale o dobro) da mochila viram excelentes com semente
+	l[3] = {"grupo": 8, "numero": 5, "nivel": 11, "sorte": false, "skill": false, "exc": 0x01, "durabilidade": 50,
+		"opcao": 0, "anc": 0, "tier": 0, "bytes": PackedByteArray(), "tiers": [2, 0, 0, 0, 0, 0], "bonus": 6}
+	l[44].merge({"exc": 0x05, "sorte": true, "opcao": 2, "tiers": [4, 0, 5, 0, 0, 0], "bonus": 262}, true)
+	l[25].merge({"exc": 0x02, "nivel": 7, "opcao": 1, "tiers": [0, 3, 0, 0, 0, 0], "bonus": 0}, true)
+	# tiers dos excelentes (testes/tela_tiers.mjs): pendente com as 6 linhas de Comum a Lendario e anel com 3
+	l[68] = {"grupo": 13, "numero": 12, "nivel": 0, "sorte": false, "skill": false, "exc": 0x3F, "durabilidade": 50,
+		"opcao": 0, "anc": 0, "tier": 0, "bytes": PackedByteArray(), "tiers": [1, 2, 3, 4, 5, 3]}
+	l[70] = {"grupo": 13, "numero": 8, "nivel": 0, "sorte": false, "skill": false, "exc": 0x07, "durabilidade": 50,
+		"opcao": 0, "anc": 0, "tier": 0, "bytes": PackedByteArray(), "tiers": [5, 4, 1, 0, 0, 0]}
 	inv.definir(l)
 	if not inv.visible:
 		inv.alternar()
+	if _parametros().has("bau_teste"):
+		# testes/tela_bau_cliques.mjs: bau de mentira do lado da mochila (casas 0, 2, 3 e 4)
+		var b := {}
+		for e in [[7, 30, 15, 0], [5, 12, 15, 2], [13, 24, 15, 3], [14, 151, 0, 4]]:
+			b[e[3]] = {"grupo": e[0], "numero": e[1], "nivel": e[2], "sorte": e[0] != 14, "skill": false, "exc": 0x0F if e[0] != 14 else 0,
+				"durabilidade": 1 if e[0] == 14 else 50, "opcao": 4, "anc": 0, "tier": 0, "bytes": PackedByteArray(), "tiers": [5, 5, 5, 5, 0, 0]}
+		guarda.abrir_guarda("bau", "Baz The Vault Keeper", b)
 	print("TESTE inv pronto")
 
 
@@ -4293,10 +5276,12 @@ func _chao_teste(x: int, y: int) -> void:
 		# niveis e opcoes variados, pra ver as cores do nome no chao
 		l.append({"id": 60000 + k, "x": x - 3 + k % 4 * 2, "y": y + 2 + k / 4 * 2, "grupo": int(chaves[k].get_slice(",", 0)),
 			"numero": int(chaves[k].get_slice(",", 1)), "nivel": [0, 1, 3, 5, 7, 9, 0, 0, 0, 0, 0, 2][k],
-			"exc": 0x21 if k == 7 else 0, "tier": 2 if k == 7 else 0, "sorte": k == 6, "skill": k == 6, "opcao": 1 if k == 6 else 0})
+			"exc": 0x21 if k == 7 else 0, "tier": 2 if k == 7 else 0, "tiers": [5, 0, 0, 0, 0, 1] if k == 7 else [], "sorte": k == 6, "skill": k == 6, "opcao": 1 if k == 6 else 0})
 	l.append({"id": 60100, "x": x + 5, "y": y + 4, "zen": 5000})
 	# Box of Kundun +3 (nivel 10): o bau dourado do MagicBox08
 	l.append({"id": 60101, "x": x + 5, "y": y + 2, "grupo": 14, "numero": 11, "nivel": 10})
+	# Jewel of Shimmer (joia nova da casa, 05/11/2026): do lado do boneco, pra foto de aprovacao
+	l.append({"id": 60102, "x": x - 1, "y": y, "grupo": 14, "numero": 151, "nivel": 0})
 	_itens_cairam(l)
 	# onde ficam na tela o item excelente e o NPC mais perto (o roteiro de foto passa o mouse neles)
 	await get_tree().create_timer(1.0).timeout
@@ -4369,6 +5354,10 @@ func _buff_teste(lista: Array) -> void:
 		janela_buffs.por(35, 1920)
 		janela_buffs.por(78, 1800)
 	print("TESTE buff_teste janela %s" % [janela_buffs.lista()])
+	var r0 := janela_buffs._rect(0)   # na tela de 640 (no remaster a janela mora na barra de baixo)
+	var y0 := r0.position.y + janela_buffs.position.y / janela_buffs.scale.y
+	var passo := JanelaBuffs.BARRA_PASSO if HudMu.remaster() else JanelaBuffs.PASSO.x
+	print("TESTE buff rect %d %d %d %d %d" % [r0.position.x, y0, r0.size.x, r0.size.y, passo])
 	for x: String in lista:
 		if eu == null:
 			return
@@ -4437,7 +5426,7 @@ func _pegou(slot: int, item: Dictionary) -> void:
 	inv.entrou(slot, item)
 	_contar_pocoes()
 	var n: String = itens_nomes.get("%d,%d" % [item.grupo, item.numero], "item")
-	_msg("[color=#9fe0a0]Pegou %s.[/color]" % ItensMU.nome(item))
+	_msg("[color=#9fe0a0]Pegou %s.[/color]" % ItensMU.nome(item), "ganho")
 	print("TESTE pegou %s" % n)
 
 
@@ -4641,6 +5630,176 @@ func _contexto_quest() -> void:
 
 
 # C1 A3: o premio vem pra quem esta perto tambem; so o meu muda o personagem
+# reset e grand reset (12/11, GameLogic/Resets/GrandResetAction.cs): janela Reset System (F10 ou o icone do lado da
+# agenda na barra, que pisca quando o reset ou o grand reset libera). O estado vem no C1 FB 34 ao entrar e depois de cada pedido.
+func _ligar_reset() -> void:
+	janela_reset = JanelaReset.new()
+	janela_reset.visible = false
+	hud.add_child(janela_reset)
+	janela_atalhos.abrir_reset.connect(func(): _abrir_reset(-1))
+	janela_reset.fazer.connect(func(g: bool): cli.fazer_reset(g))
+	cli.reset_estado.connect(func(e: Dictionary):
+		_reset_estado = e
+		janela_reset.definir(e)
+		_atualizar_reset())
+	# nivel e zen mudam por muitos pacotes: confere a cada meio segundo (barato)
+	var t := Timer.new()
+	t.wait_time = 0.5
+	t.autostart = true
+	t.timeout.connect(_atualizar_reset)
+	add_child(t)
+
+
+# colecoes (12/11, rodada 27, GameLogic/Colecoes.cs): janela pelo F10; a lista vem no C2 FB 40 ao entrar e depois de
+# cada entrega (C1 FB 42)
+func _ligar_colecoes() -> void:
+	janela_colecoes = JanelaColecoes.new()
+	janela_colecoes.visible = false
+	hud.add_child(janela_colecoes)
+	janela_colecoes.inv = inv
+	inv.colecoes = janela_colecoes
+	janela_atalhos.abrir_colecoes.connect(_abrir_colecoes)
+	janela_colecoes.entregar.connect(func(slot: int): cli.entregar_colecao(slot))
+	janela_colecoes.comprar.connect(func(id: int, peca: int): cli.comprar_colecao(id, peca))
+	cli.colecoes.connect(func(l: Dictionary):
+		print("TESTE colecoes estado %s" % l)
+		janela_colecoes.pedidos = cli.colecao_pedidos
+		janela_colecoes.definir(l)
+		janela_buffs.colecoes = l
+		janela_buffs.queue_redraw()
+		if janela_personagem:
+			janela_personagem.colecoes = JanelaColecoes.soma(l)
+			janela_personagem.queue_redraw())
+	cli.colecao_resultado.connect(func(ok: bool, id: int, m: int):
+		print("TESTE colecoes resultado %s %d %d" % [ok, id, m])
+		janela_colecoes.mochila = inv.itens
+		janela_colecoes.zen_meu = meu_zen)
+
+
+# alma (12/11, rodada 28, GameLogic/Alma.cs): janela pelo F10; o estado vem no C2 FB 50 ao entrar e depois de cada
+# ponto posto ou refeito
+func _ligar_alma() -> void:
+	janela_alma = JanelaAlma.new()
+	janela_alma.visible = false
+	hud.add_child(janela_alma)
+	janela_atalhos.abrir_alma.connect(_abrir_alma)
+	janela_alma.por.connect(func(e: int, q: int): cli.por_alma(e, q))
+	janela_alma.refazer.connect(func(j: bool): cli.refazer_alma(j))
+	aura_minha = Polido.opcao_grafico("aura_minha")
+	aura_outros = Polido.opcao_grafico("aura_outros")
+	cli.aura_forca.connect(func(quem: int, d: int, gs: int):
+		var ea: Entidade = eu if quem == cli.meu_id else entidades.get(quem)
+		if ea == null or not is_instance_valid(ea):
+			return
+		ea.aura_forca = d
+		auras_forca()
+		var ab: Aura = ea.boneco.aura_forca if ea.boneco else null
+		print("TESTE aura %s degrau %d gs %d boneco %d%s" % [ea.nome, d, gs, ab.degrau if ab else 0, " leve" if ab and ab.leve else ""]))
+	cli.alma.connect(func(t: int, l: int, p: Array):
+		print("TESTE alma estado %d livres %d %s" % [t, l, p])
+		janela_alma.definir(t, l, p)
+		if janela_personagem:
+			janela_personagem.alma = JanelaAlma.soma(p)
+			janela_personagem.queue_redraw())
+
+
+func _abrir_alma() -> void:
+	janela_alma.mochila = inv.itens
+	janela_alma.zen_meu = meu_zen
+	hud.move_child(janela_alma, -1)
+	janela_alma.abrir()
+	cli.pedir_alma()
+
+
+func _abrir_colecoes() -> void:
+	janela_colecoes.mochila = inv.itens
+	janela_colecoes.zen_meu = meu_zen
+	hud.move_child(janela_colecoes, -1)
+	janela_colecoes.abrir()
+	cli.pedir_colecoes()
+
+
+func _atualizar_reset() -> void:
+	if not _reset_estado:
+		return
+	# o icone do reset do lado da agenda (barra da HUD) pisca quando libera; grand reset na frente
+	var pronto := JanelaReset.pronto(_reset_estado, meu_nivel)
+	if pronto != barra_mu.reset_pronto:
+		print("TESTE reset icone %s" % ["some", "reset", "grand"][pronto])
+		barra_mu.reset_pronto = pronto
+		barra_mu.queue_redraw()
+	if janela_reset.nivel != meu_nivel or janela_reset.zen_meu != meu_zen:
+		janela_reset.nivel = meu_nivel
+		janela_reset.zen_meu = meu_zen
+		janela_reset.queue_redraw()
+
+
+func _abrir_reset(aba: int) -> void:
+	janela_reset.nivel = meu_nivel
+	janela_reset.zen_meu = meu_zen
+	hud.move_child(janela_reset, -1)
+	janela_reset.abrir(aba)
+	cli.pedir_reset()
+
+
+# main quests (11/11, GameLogic/QuestsMain.cs): janela (T), conversa com o Zoak e o rastreio no canto direito
+func _ligar_quests_main() -> void:
+	janela_quests_main = JanelaQuestsMain.new()
+	janela_quests_main.visible = false
+	hud.add_child(janela_quests_main)
+	log_caca = LogCaca.new()
+	log_caca.visible = false
+	hud.add_child(log_caca)
+	hud.move_child(log_caca, 0)
+	rastreio_quests = RastreioQuests.new()
+	rastreio_quests.janela = janela_quests_main
+	rastreio_quests.visible = false
+	hud.add_child(rastreio_quests)
+	hud.move_child(rastreio_quests, 0)
+	rastreio_quests.abrir.connect(func():
+		hud.move_child(janela_quests_main, -1)
+		janela_quests_main.abrir_lista())
+	janela_quests_main.pedir.connect(func(acao: int, cadeia: int): cli.quest_main(acao, cadeia))
+	cli.quests_main.connect(func(l: Array):
+		janela_quests_main.definir(l)
+		rastreio_quests.atualizar())
+	cli.quests_main_morte.connect(func(c: int, a: int, m: int):
+		janela_quests_main.morte(c, a, m)
+		rastreio_quests.atualizar())
+	cli.quests_main_zoak.connect(func(c: int):
+		hud.move_child(janela_quests_main, -1)
+		janela_quests_main.abrir_zoak(c)
+		_zoak_fala())
+
+
+# o Zoak mais perto toca a conversa uma vez e volta pro parado
+func _zoak_fala() -> void:
+	var perto: Entidade = null
+	for e in entidades.values():
+		if e is Entidade and e.tipo == "npc" and e.numero == Boneco.ZOAK and is_instance_valid(e) and e.boneco:
+			if perto == null or e.global_position.distance_to(eu.global_position) < perto.global_position.distance_to(eu.global_position):
+				perto = e
+	if perto:
+		_zoak_virar(perto)
+		perto.boneco.tocar("conversa")
+
+
+# o Zoak so olha pra uma das diagonais de baixo da tela (12/11, pedido do Murilo): a do lado onde o heroi esta
+func _zoak_virar(e: Entidade) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var direita := Vector2(cam.global_basis.x.x, cam.global_basis.x.z).normalized()   # direita da tela, no chao (x, z)
+	var baixo := Vector2(cam.global_basis.z.x, cam.global_basis.z.z).normalized()     # pra baixo da tela (pra camera)
+	var lado := 1.0
+	if eu and is_instance_valid(eu):
+		var d := Vector2(eu.position.x - e.position.x, eu.position.z - e.position.z)
+		lado = 1.0 if d.dot(direita) >= 0.0 else -1.0
+	var f := baixo + direita * lado
+	e.rotation.y = atan2(-f.x, -f.y)
+	print("TESTE zoak olha pra baixo e %s" % ("direita" if lado > 0 else "esquerda"))
+
+
 func _premio_quest(id: int, tipo: int, valor: int) -> void:
 	print("TESTE quest premio id %d tipo %d valor %d" % [id, tipo, valor])
 	if id != cli.meu_id:
@@ -4678,6 +5837,46 @@ func _teste_quest(lista: Array) -> void:
 
 
 # testes: --falar <parte do nome> anda ate o NPC e fala com ele
+# --dizer "/dungeon|/dungeon iniciar|esperar 20|/killall": manda cada linha no chat, 6 s entre elas
+# ("esperar N" so espera N segundos, "andar x,y" anda ate o tile); testes/dungeon_vivo.sh
+func _teste_dizer(roteiro: String) -> void:
+	for linha in roteiro.split("|", false):
+		if linha.begins_with("esperar "):
+			await get_tree().create_timer(float(linha.substr(8))).timeout
+			continue
+		if linha.begins_with("largar "):   # Item Personal: o servidor recusa jogar no chao
+			print("TESTE dizer largar slot %s" % linha.substr(7))
+			cli.largar_item(eu.tile.x, eu.tile.y, int(linha.substr(7)))
+			await get_tree().create_timer(2.0).timeout
+			continue
+		if linha.begins_with("inv "):   # abre a mochila com o mouse em cima do slot (a caixa do item aparece)
+			if not inv.visible:
+				inv.alternar()
+			await get_tree().process_frame
+			inv._mouse = inv._rect_slot(int(linha.substr(4))).get_center()
+			inv.queue_redraw()
+			await get_tree().create_timer(1.0).timeout
+			continue
+		if linha.begins_with("foto "):
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(linha.substr(5))
+			print("TESTE foto %s" % linha.substr(5))
+			continue
+		if linha.begins_with("janela_dungeon "):   # abre a janela do portal (foto), 1 = lider
+			janela_dungeon.abrir(linha.substr(15) == "1")
+			await get_tree().create_timer(1.0).timeout
+			continue
+		if linha.begins_with("andar "):
+			var xy := linha.substr(6).split(",")
+			andar_ate(Vector2i(int(xy[0]), int(xy[1])))
+			print("TESTE dizer andar ate %s,%s (eu em %s, %d passos)" % [xy[0], xy[1], eu.tile, eu.fila.size()])
+			continue
+		await get_tree().create_timer(6.0).timeout
+		print("TESTE dizer %s (eu em %s)" % [linha, eu.tile if eu else Vector2i(-1, -1)])
+		correio.caixa.falar.emit(linha, "")
+	print("TESTE dizer fim")
+
+
 func _teste_falar(quem: String) -> void:
 	await get_tree().create_timer(2.0).timeout
 	for e: Entidade in entidades.values():
@@ -4738,6 +5937,13 @@ func _ligar_inventario_e_skills() -> void:
 	cli.inventario.connect(func(l):
 		inv.definir(l)
 		print("TESTE inventario %d itens" % l.size())
+		for it in (l.values() if l is Dictionary else l):
+			if it is Dictionary and not it.get("tiers", []).is_empty():
+				print("TESTE tiers %s exc %d: %s" % [ItensMU.chave(it), it.exc, it.tiers])
+			if it is Dictionary and int(it.get("bonus", -1)) >= 0:
+				print("TESTE bonus %s semente %d: %s" % [ItensMU.chave(it), it.bonus, DicaItem.bonus_excelente(it)])
+		if janela_personagem:
+			print("TESTE status dos itens %s" % [janela_personagem.status_itens()])
 		_vestir_eu()
 		_contar_pocoes())
 	cli.item_movido.connect(func(slot, it, arm):
@@ -4826,7 +6032,7 @@ func _ligar_inventario_e_skills() -> void:
 		minhas_skills.erase(i)
 		_atualizar_skills())
 	cli.skill_animacao.connect(_skill_de_outro)
-	cli.aparencia_mudou.connect(func(quem, slot, chave, nivel):
+	cli.aparencia_mudou.connect(func(quem, slot, chave, nivel, exc, anc):
 		var e: Entidade = entidades.get(quem)
 		if quem == cli.meu_id or e == null or e.boneco == null:
 			return
@@ -4834,10 +6040,18 @@ func _ligar_inventario_e_skills() -> void:
 		if chave == "":
 			d.erase(slot)
 			d.niveis.erase(slot)
+			d.exc.erase(slot)
+			d.anc.erase(slot)
 		else:
 			d[slot] = chave
 			d.niveis[slot] = nivel
-		e.boneco.vestir(d))
+			d.exc[slot] = exc
+			d.anc[slot] = anc
+		# o C1 25 nao diz se o set ancient segue inteiro: tirou peca ancient, desliga
+		if chave == "" or not anc:
+			d.anc_completo = false
+		e.boneco.vestir(d)
+		print("TESTE outro mudou %s slot %d = %s (montaria %s pet %s)" % [e.nome, slot, chave, d.get(8, "-"), d.get(239, "-")]))
 	cli.area_animacao.connect(func(n, quem, x, y, _giro):
 		if quem == cli.meu_id or not entidades.has(quem) or mundo == null:
 			return
@@ -4976,6 +6190,8 @@ func _ligar_troca_loja_helper() -> void:
 		for k in l:
 			lista[int(k) - LojaPessoal.PRIMEIRO] = l[k]
 		print("TESTE loja de %s: %s com %d itens" % [n, t, lista.size()])
+		if not LOJA_PESSOAL:
+			return
 		titulos_lojas[id] = t
 		if atualizacao and not (loja_pessoal.visible and loja_pessoal.modo == "outro" and loja_pessoal.dono_id == id):
 			return
@@ -5048,6 +6264,7 @@ func _ligar_troca_loja_helper() -> void:
 			_msg("[color=#7fe0ff]%s[/color]" % ("Buff da Elf Soldier: dano e defesa maiores." if a else "O buff da Elf Soldier acabou.")))
 	helper.mudou.connect(_trocar_icone_helper)
 	cli.mensagem.connect(func(t):
+		print("TESTE mensagem %s" % t)
 		if helper.pedindo and t.to_lower().contains("helper"):
 			helper.pedindo = false)
 	cli.aviso.connect(func(tipo, t):
@@ -5061,6 +6278,9 @@ func _ligar_troca_loja_helper() -> void:
 
 
 func _alternar_minha_loja() -> void:
+	if not LOJA_PESSOAL:
+		_msg("[color=#9ad0ff]A loja pessoal vai funcionar pelo site. Por enquanto ela fica desligada no jogo.[/color]")
+		return
 	if loja_pessoal.visible and loja_pessoal.modo == "minha":
 		_fechar_loja_pessoal()
 		return
@@ -5135,6 +6355,18 @@ func _usar_pocao(i: int) -> void:
 			return
 
 
+# botao do menu do F10: o mesmo que apertar a tecla (o C mora fora de _teclas)
+func _atalho_do_menu(k: int) -> void:
+	print("TESTE atalho do menu %s" % OS.get_keycode_string(k))
+	if k == KEY_C:
+		_botao_barra("personagem")
+		return
+	var ev := InputEventKey.new()
+	ev.keycode = k
+	ev.pressed = true
+	_teclas(ev)
+
+
 # teclas do jogo; devolve true se usou a tecla
 func _teclas(ev: InputEventKey) -> bool:
 	var k := ev.keycode
@@ -5144,11 +6376,16 @@ func _teclas(ev: InputEventKey) -> bool:
 	if k in [KEY_I, KEY_V]:
 		inv.alternar()
 		return true
+	if k == KEY_L and inv.visible:
+		inv.alternar_separar()
+		return true
 	if k == KEY_X:
 		_alternar_loja_cash()
 		return true
 	if k == KEY_T:
-		janela_minhas_quests.alternar()
+		# 11/11: T abre as main quests (Quest System da MuDream); as quests do S6 seguem no botao da janela C
+		hud.move_child(janela_quests_main, -1)
+		janela_quests_main.alternar()
 		return true
 	if k == KEY_A:
 		_alternar_master()
@@ -5175,6 +6412,17 @@ func _teclas(ev: InputEventKey) -> bool:
 	if k == KEY_G:
 		_alternar_guilda()
 		return true
+	if k == KEY_K:
+		# log de caca (16/11, o "Instant Hunting Log" da MuDream)
+		log_caca.alternar()
+		return true
+	if k == KEY_H:
+		# horario dos eventos (10/11, "Events Timer" da MuDream); pede de novo a cada abertura (o servidor guarda 60 s)
+		hud.move_child(janela_eventos, -1)
+		janela_eventos.alternar()
+		if janela_eventos.visible:
+			cli.pedir_eventos()
+		return true
 	if k == KEY_TAB:
 		hud.move_child(minimapa, -1)
 		if not minimapa.alternar(mapa_atual):
@@ -5199,8 +6447,16 @@ func _teclas(ev: InputEventKey) -> bool:
 		hud.move_child(janela_ajuda, -1)
 		janela_ajuda.alternar()
 		return true
+	if k == KEY_F10:
+		hud.move_child(janela_atalhos, -1)
+		janela_atalhos.alternar()
+		return true
 	if k == KEY_ESCAPE:
-		if janela_ajuda.visible:
+		if menu_topo:
+			_fechar_menu_topo()
+		elif janela_atalhos.visible:
+			janela_atalhos.fechar()
+		elif janela_ajuda.visible:
 			janela_ajuda.fechar()
 		elif loja_cash.visible:
 			if not loja_cash.esc():
@@ -5339,6 +6595,18 @@ func _salvar_atalhos() -> void:
 	_guardar_teclas()
 
 
+# segundos que faltam pra skill sair de novo (0 = pronta)
+func recarga_falta(n: int) -> float:
+	return maxf(0.0, (int(_recarga_ate.get(JanelaMaster.base(n), 0)) - Time.get_ticks_msec()) / 1000.0)
+
+
+# [fracao que falta (1 = acabou de soltar), segundos que faltam], pro icone da barra
+func recarga_fracao(n: int) -> Array:
+	var total: float = RECARGA_PROPRIA.get(JanelaMaster.base(n), 0.0)
+	var falta := recarga_falta(n)
+	return [falta / total if total > 0.0 else 0.0, falta]
+
+
 func _escolher_skill(n: int) -> void:
 	barra_mu.skill_atual = n
 	barra_mu.queue_redraw()
@@ -5350,15 +6618,30 @@ func _escolher_skill(n: int) -> void:
 func _acao_skill(n: int) -> String:
 	n = JanelaMaster.base(n)
 	var a := {19: "espada_s1", 20: "espada_s2", 21: "espada_s3", 22: "espada_s4", 23: "espada_s5",
-		41: "giro", 42: "furia", 43: "estocada", 232: "destruicao", 44: "lua", 47: "estocada",
-		14: "inferno", 10: "fogo_inferno", 12: "raio", 26: "cura", 27: "cura", 28: "cura", 48: "cura",
-		24: "arco", 52: "arco", 46: "arco", 51: "arco", 235: "arco",
-		6: "teleporte", 58: "nova_carga", 40: "nova", 233: "magia_cheia", 77: "flecha_infinita", 76: "fenrir_skill",
+		41: "giro", 42: "furia", 43: "estocada", 232: "destruicao", 44: "lua", 47: "impalar",
+		14: "inferno", 10: "fogo_inferno", 12: "raio", 26: "cura", 27: "cura", 28: "cura", 48: "vitalidade",
+		24: "arco", 52: "arco", 46: "arco_alto", 51: "arco", 235: "arco",
+		6: "teleporte", 58: "nova_carga", 40: "nova", 233: "magia_cheia", 77: "investida", 76: "fenrir_skill",
 		30: "cura", 31: "cura", 32: "cura", 33: "cura", 34: "cura", 35: "cura", 36: "cura",
-		57: "um_corte", 73: "canhao", 236: "golpe_chama", 237: "tempestade",
+		57: "um_corte", 73: "canhao", 55: "giro", 56: "golpe_2maos2b", 236: "golpe_chama", 237: "tempestade",
 		60: "golpe_dl", 61: "golpe_dl", 66: "golpe_dl", 74: "golpe_dl", 78: "golpe_dl", 238: "golpe_dl",
 		62: "terremoto_cavalo", 63: "teleporte_dl", 64: "magia", 65: "raio", 72: "vitalidade",
-		67: "vitalidade", 68: "vitalidade", 69: "vitalidade", 70: "vitalidade", 71: "vitalidade"}
+		67: "vitalidade", 68: "vitalidade", 69: "vitalidade", 70: "vitalidade", 71: "vitalidade",
+		# Charge do RF: SetAction(PLAYER_ATTACK_RUSH) no ReceiveMagic (WSclient.cpp), a mesma investida do Rush (44)
+		269: "lua",
+		# RF: CMonkSystem::SetRageSkillAni (MonkSystem.cpp) -> PLAYER_SKILL_THRUST, STAMP, GIANTSWING, DARKSIDE_READY,
+		# DRAGONLORE, DRAGONKICK; buffs 266-268 sorteiam ATT_UP ou HP_UP_OURFORCES (SkillCast.cpp; sorteado aqui embaixo);
+		# Phoenix Shot (270) nao tem SetAction no MuMain: usa a acao propria dele, PLAYER_SKILL_PHOENIX_SHOT (254)
+		260: "rf_estocada", 261: "rf_pisao", 262: "rf_giro", 263: "rf_lado_escuro", 264: "rf_rugido",
+		265: "rf_chute_dragao", 266: "rf_buff1", 267: "rf_buff2", 268: "rf_buff1", 270: "rf_fenix",
+		# 14/11 (auditoria): Impale = PLAYER_ATTACK_SKILL_SPEAR (70); Defense = PLAYER_DEFENSE1 (SkillCast.cpp);
+		# Starfall = SetPlayerHighBow (ATTACK_BOW_UP); Infinity Arrow = PLAYER_RUSH1 a pe (ClassAttack.cpp; antes a 234
+		# era a PLAYER_SIT2, sentada); Recovery = PLAYER_RECOVER_SKILL; Summoner pelo ReceiveMagic do WSclient.cpp
+		18: "defesa", 234: "recuperar", 214: "sum_dreno", 215: "sum_corrente", 217: "sum_sono", 218: "sum_sono",
+		219: "sum_sono", 221: "sum_sono", 222: "sum_sono", 223: "sum_invocar", 224: "sum_invocar", 225: "sum_invocar",
+		230: "sum_choque"}
+	if n in [266, 267, 268]:
+		return "rf_buff1" if randi() % 2 == 0 else "rf_buff2"
 	if a.has(n):
 		return a[n]
 	return "magia2" if n in [5, 9, 13, 38, 39] else "magia"
@@ -5492,12 +6775,21 @@ func _skills(dt: float) -> void:
 		skill_numero = -1
 		_segura_direito = false
 		return
+	if recarga_falta(n) > 0.0:
+		_msg("[color=#e8b04a]%s ainda esta recarregando: mais %d s.[/color]" % [info[0], ceili(recarga_falta(n))])
+		skill_numero = -1
+		_segura_direito = false
+		return
+	if RECARGA_PROPRIA.has(JanelaMaster.base(n)):
+		_recarga_ate[JanelaMaster.base(n)] = Time.get_ticks_msec() + int(RECARGA_PROPRIA[JanelaMaster.base(n)] * 1000.0)
 	_skill_recarga = RECARGA_SKILL
 	_lancadas += 1
 	if alvo and alvo.tipo == "monstro":
 		_skill_ultimo = alvo.id
 	var p: Vector3 = alvo.position if alvo else mundo.no_tile(ponto.x, ponto.y)
 	_velocidade_ataque()
+	if JanelaMaster.base(n) in [261, 262, 265] and alvo:
+		_avancar_rf(alvo)
 	eu.tocar_skill(_acao_skill(n), p)
 	_skill_recarga = _espera_golpe(RECARGA_SKILL)
 	if n == 6:
@@ -5531,13 +6823,38 @@ func _skills(dt: float) -> void:
 			var th := rad_to_deg(atan2(-d.x, d.y))
 			giro = int(round(fposmod(th - 180.0, 360.0) * 256.0 / 360.0)) & 0xFF
 		var meio := eu.tile if n in EM_VOLTA else ponto
-		cli.skill_area(n, meio.x, meio.y, giro, skill_alvo if (tipo == 5 or n == 76) and skill_alvo >= 0 else 0)
-		print("TESTE skill %d em area (%d, %d) giro %d" % [n, meio.x, meio.y, giro])
+		# o monstro mirado vai junto (ExtraTargetId): o servidor acerta ele se estiver a ate alcance + 2, mesmo fora do
+		# cone. Sem isso o cone corta cedo (os cantos viram inteiro): Fire Slash so pegava colado, Chaotic Diseier ate
+		# 4 de 6, e no boss grande o golpe ia no vazio (10/11). Sem alvo vai 0xFFFF, o "nenhum" do servidor.
+		var extra := skill_alvo if (tipo in [3, 5] or n == 76) and skill_alvo >= 0 else 0xFFFF
+		cli.skill_area(n, meio.x, meio.y, giro, extra)
+		print("TESTE skill %d em area (%d, %d) giro %d alvo %d" % [n, meio.x, meio.y, giro, extra])
 	EfeitoSkill.criar(mundo, n, eu, alvo if alvo else p, tipo in [3, 4, 5])
 	_som_skill_castelo(n, eu, alvo)
+	if JanelaMaster.base(n) == 264:
+		_roar_meu.clear()
+		_roar_meu_ate = Time.get_ticks_msec() + 1500
 	# a proxima sai do _skill_no_mouse(de_novo), com o alvo que estiver no mouse
 	if not _cacar_skill:
 		skill_numero = -1
+
+
+# Beast Uppercut, Chain Drive e Dragon Slasher (IsRageHalfwaySkillAni): o RF vai pro tile antes do alvo
+# (SendAttackPacket: TargetPosition - 1 tile na direcao de quem bate) e o servidor fica sabendo (C1 15)
+func _avancar_rf(alvo: Entidade) -> void:
+	var d := alvo.tile - eu.tile
+	if maxi(absi(d.x), absi(d.y)) <= 1:
+		return
+	var t := alvo.tile - Vector2i(signi(d.x), signi(d.y))
+	if not mundo.anda(t.x, t.y):
+		return
+	var de := eu.tile
+	cli.mover_ja(t.x, t.y)
+	eu.fila.clear()
+	_restante.clear()
+	eu.tile = t
+	eu.create_tween().tween_property(eu, "position", mundo.no_tile(t.x, t.y), 0.15)
+	print("TESTE rf avanca de %s pra %s (alvo em %s)" % [de, t, alvo.tile])
 
 
 # Nova: segurar manda a carga (58) em mim, o servidor sobe o estagio a cada 0,5 s; soltar manda o 40
@@ -5593,7 +6910,22 @@ func _mouse_skill() -> Vector2:
 	return cam.unproject_position(perto.global_position + Vector3.UP * perto.altura() * 0.5)
 
 
+var _roar := {}   # Dragon Roar: quem -> [ms do ultimo aviso, alvos ate aqui]
+var _roar_meu := {}       # Dragon Roar meu: alvos que ja levaram o vulcao
+var _roar_meu_ate := 0    # ate quando (ms) um golpe conta como alvo do Dragon Roar
+
 func _skill_de_outro(n: int, quem: int, alvo: int) -> void:
+	if JanelaMaster.base(n) == 264 and mundo and alvo != quem and entidades.has(alvo):
+		# um aviso por alvo atingido (ReceiveMagic): vulcao e fogo em cada um (SetLowerEffEct conta os 4 primeiros);
+		# o lancamento (lava, dragao) so no primeiro aviso de quem nao sou eu
+		var r: Array = _roar.get(quem, [0, 0])
+		var agora := Time.get_ticks_msec()
+		var k: int = r[1] + 1 if agora - r[0] < 900 else 1
+		_roar[quem] = [agora, k]
+		EfeitoSkill.dragon_roar_alvo(mundo, entidades[alvo], k)
+		print("TESTE rf dragon roar alvo %d (%do)" % [alvo, k])
+		if k > 1:
+			return
 	if quem == cli.meu_id or mundo == null or not entidades.has(quem):
 		return
 	var e: Entidade = entidades[quem]
@@ -5624,15 +6956,26 @@ func _vestir_eu() -> void:
 		return
 	var d := {}
 	var niveis := {}
-	for s in 9:
+	var excs := {}
+	var ancs := {}
+	var vestidos := []
+	for s in range(9) + [Inventario.PET]:
 		if inv.itens.has(s) and s != inv.esperando:
-			d[s] = ItensMU.chave(inv.itens[s])
-			niveis[s] = inv.itens[s].nivel
+			var it: Dictionary = inv.itens[s]
+			d[s] = ItensMU.chave(it)
+			niveis[s] = it.nivel
+			vestidos.append(it)
+			if s <= 6:
+				excs[s] = (int(it.get("exc", 0)) & 0x3F) > 0
+				ancs[s] = DicaItem.e_ancient(it)
 	if d.get(8, "") == "13,37":
 		var x: int = inv.itens[8].exc
 		d["fenrir"] = "black" if x & 1 else ("blue" if x & 2 else ("gold" if x & 4 else "red"))
 	print("TESTE vestido %s niveis %s" % [d, niveis])
 	d["niveis"] = niveis
+	d["exc"] = excs
+	d["anc"] = ancs
+	d["anc_completo"] = DicaItem.ancient_completo(vestidos)
 	eu.boneco.vestir(d)
 
 
@@ -5700,6 +7043,36 @@ func _teste_segurar(n: int) -> void:
 	print("TESTE segurar %d: %d soltas em 8 s, %d depois de soltar" % [n, segurando, _lancadas - antes - segurando])
 
 
+# andar_segurando: um clique no chao e o botao fica apertado; o mouse passa por 3 tiles e o heroi
+# vai atras sem clique novo; soltando, para de seguir
+func _teste_andar_segurando() -> void:
+	await get_tree().create_timer(3.0).timeout
+	while eu.andando() or not _restante.is_empty():
+		await get_tree().create_timer(0.5).timeout
+	var ini := eu.tile
+	var alvos: Array[Vector2i] = []
+	for d in [Vector2i(3, 0), Vector2i(3, 3), Vector2i(0, 4)]:
+		var p := _livre_perto(ini + d)
+		alvos.append(p)
+	print("TESTE segurando de %s por %s" % [ini, alvos])
+	_segurar_andar_teste = true
+	_tile_andar_teste = alvos[0]
+	andar_ate(alvos[0])
+	_segura_esquerdo = true
+	_segura_tile = alvos[0]
+	_segura_t = 0.2
+	for a in alvos.slice(1):
+		await get_tree().create_timer(1.2).timeout
+		_tile_andar_teste = a
+	await get_tree().create_timer(3.0).timeout
+	print("TESTE andar_segurando: chegou em %s (ultimo alvo %s) %s" % [eu.tile, alvos[2], "ok" if eu.tile == alvos[2] else "FALHA"])
+	_segurar_andar_teste = false
+	await get_tree().create_timer(0.5).timeout
+	_tile_andar_teste = ini
+	await get_tree().create_timer(1.0).timeout
+	print("TESTE andar_segurando: soltou, parou em %s %s" % [eu.tile, "ok" if not _segura_esquerdo and eu.tile == alvos[2] else "FALHA"])
+
+
 # comando=N,Nome: abre a janela D, aperta o botao N e usa no jogador Nome quando ele aparecer
 func _teste_comando(a: PackedStringArray) -> void:
 	_botao_barra("comandos")
@@ -5727,6 +7100,16 @@ func _teste_master(lista: Array) -> void:
 	await get_tree().create_timer(2.0).timeout
 	_alternar_master()
 	var j := janela_master
+	if not JanelaMaster.LIGADA:
+		# master desligada (14/11): a janela nao abre; manda o pedido direto, como um cliente forjado, e o servidor
+		# tem que recusar (nivel e pontos iguais)
+		print("TESTE master desligada janela %s pontos %d niveis %s" % [j.visible, master.pontos, lista.map(func(t): return j.nivel(int(t)))])
+		for t in lista:
+			cli.subir_master(int(t))
+			await get_tree().create_timer(1.0).timeout
+		await get_tree().create_timer(2.0).timeout
+		print("TESTE master depois pontos %d niveis %s" % [master.pontos, lista.map(func(t): return j.nivel(int(t)))])
+		return
 	print("TESTE master janela %s classe %d, %d skills na arvore, pontos %d" % [j.visible, minha_classe, j.entradas.size(), master.pontos])
 	for t in lista:
 		var e: Array = []
@@ -5815,7 +7198,7 @@ func _teste_inventario(_l: Dictionary) -> void:
 			print("TESTE pondo a arma de volta")
 			inv.usar_ou_equipar(livre)
 			await get_tree().create_timer(1.5).timeout
-	print("TESTE equipado %s" % [inv.itens.keys().filter(func(k): return k < Inventario.MOCHILA)])
+	print("TESTE equipado %s" % [inv.itens.keys().filter(func(k): return Inventario.vestido(k))])
 
 
 
@@ -6463,10 +7846,10 @@ func _alternar_gens() -> void:
 		cli.gens_pedir_info()
 
 
-# Vulcanus (WD_63PK_FIELD, IsStrifeMap): o jogador do outro Gens e alvo com o clique; da mesma guilda ou do
-# grupo so com Ctrl (o clique normal nao pega)
+# Vulcanus (WD_63PK_FIELD, IsStrifeMap): PvP livre desde 08/11, qualquer jogador e alvo com o clique (o servidor
+# nao da PK ali); da mesma guilda ou do grupo so com Ctrl (o clique normal nao pega)
 func inimigo_gens(e: Entidade) -> bool:
-	if mapa_atual != 63 or e == null or e.tipo != "jogador" or e.gens == minha_gens:
+	if mapa_atual != 63 or e == null or e.tipo != "jogador":
 		return false
 	var amigo := (e.guilda >= 0 and e.guilda == minha_guilda) or (janela_grupo and janela_grupo.passo_de(e.nome) >= 0)
 	return not amigo
@@ -6574,6 +7957,43 @@ func _ligar_rodada25() -> void:
 		print("TESTE invasao %s evento %d" % [ligado, ev])
 		Bichos.evento = ev if ligado and ev in [1, 3] else 0)
 	cli.skill_monstro.connect(_skill_monstro)
+	cli.boss_barra.connect(func(d: Dictionary) -> void: barra_boss.atualizar(d))
+	cli.boss_fim.connect(func(id: int, r: int, v: String) -> void: barra_boss.fim(id, r, v))
+	cli.boss_golpe.connect(_golpe_boss)
+	painel_dungeon = PainelDungeon.new()
+	painel_dungeon.minimapa = minimapa
+	hud.add_child(painel_dungeon)
+	painel_dungeon.iniciar.connect(func() -> void: cli.dizer(meu_nome, "/dungeon iniciar"))
+	cli.dungeon_painel.connect(func(d: Dictionary) -> void: painel_dungeon.atualizar(d))
+	janela_dungeon = JanelaDungeon.new()
+	hud.add_child(janela_dungeon)
+	janela_dungeon.confirmar.connect(func(c: String) -> void: cli.dizer(meu_nome, c))
+	cli.dungeon_mapa.connect(func(pts: Array) -> void:
+		if minimapa and minimapa.dungeon.size() != pts.size():
+			print("TESTE dungeon mapa %d monstros (%d chefes)" % [pts.size(), pts.filter(func(q): return q[2] > 0).size()])
+		if minimapa:
+			minimapa.dungeon = pts)
+	cli.dungeon_nevoa.connect(func(andar: int, bits: PackedByteArray) -> void:
+		if minimapa:
+			minimapa.nevoa_dungeon(andar, bits))
+	cli.dungeon_npc.connect(func(lider: bool) -> void:
+		var n: Entidade = entidades.get(npc_falando)
+		print("TESTE dungeon guardiao (lider %s)" % lider)
+		_fechar_loja(false)
+		janela_dungeon.abrir(lider)
+		var pr := _parametros()
+		if pr.has("dificuldade"):   # testes: escolhe e confirma (membro: entra na do lider)
+			janela_dungeon.escolher(pr.dificuldade)
+			janela_dungeon._apertou("confirmar" if lider else "entrar"))
+	cli.dungeon_portal.connect(func(etapa: int) -> void:
+		# 24/11 (Murilo): pisou ou clicou no portal, a caixa confirma antes de ir pra etapa seguinte
+		print("TESTE dungeon portal etapa %d" % etapa)
+		_fechar_loja(false)
+		if _caixa_portal and is_instance_valid(_caixa_portal):
+			return
+		_caixa_portal = _caixa_mu(["Ir para a Etapa %d de 3?" % etapa, "Quem ficar pega as caixas e entra depois."], func(ok, _t):
+			if ok:
+				cli.dizer(meu_nome, "/dungeon portal")))
 	cli.estagio_skill.connect(func(id, skill, estagio):
 		print("TESTE nova estagio %d skill %d de %d" % [estagio, skill, id])
 		if entidades.has(id):
@@ -6628,6 +8048,32 @@ func _skill_monstro(skill: int, id: int, alvo: int, ok: bool) -> void:
 	e.tocar_skill(acao, a.position)
 
 
+# C1 FA 03/04 (07/11/2026): golpe especial da Sephora. Aviso: marca no chao e ela ergue o cetro; impacto: explode
+# (quem morre e o servidor que decide, GolpeBoss.cs)
+func _golpe_boss(id: int, tipo: int, espera: float, areas: Array, impacto: bool) -> void:
+	print("TESTE golpe boss %d tipo %d %s %s" % [id, tipo, "impacto" if impacto else "aviso %.1f s" % espera, areas])
+	if mundo == null:
+		return
+	if impacto:
+		GolpeBoss.impacto(mundo, id)
+		return
+	_golpes_vistos += 1
+	var e: Entidade = entidades.get(id)
+	GolpeBoss.aviso(mundo, mundo, e, id, tipo, espera, areas)
+	if e:
+		e.tocar_skill("ataque2", e.position)
+	# 15/11: os bosses da Dungeon das 3 etapas usam os mesmos golpes; o aviso leva o nome de quem golpeia
+	# (sem a entidade na tela: o nome da barra do boss; Séphora so quando e ela)
+	var quem := "Boss"
+	if e and e.numero == Boneco.SEPHORA:
+		quem = "Séphora"
+	elif e and e.nome != "":
+		quem = e.nome
+	elif barra_boss and barra_boss.visible:
+		quem = barra_boss.nome_boss().split(",")[0]
+	avisos.criar("%s: %s! (%s)" % [quem, GolpeBoss.NOMES.get(tipo, "Golpe"), GolpeBoss.DICAS.get(tipo, "saia da marca")], 1)
+
+
 # C1 BF 0A (ReceiveChainMagic): quem lanca toca a acao da Chain Lightning e o raio pula de alvo em alvo
 func _corrente(skill: int, id: int, alvos: Array) -> void:
 	print("TESTE corrente skill %d de %d em %s" % [skill, id, alvos])
@@ -6641,6 +8087,8 @@ func _corrente(skill: int, id: int, alvos: Array) -> void:
 	if l.is_empty():
 		return
 	e.tocar_skill(_acao_skill(skill), (l[0] as Entidade).position)
+	if e.boneco:
+		print("TESTE corrente acao %s" % e.boneco.acao)
 	if som:
 		som.tocar("chain_lightning")
 	EfeitoSkill.corrente(mundo, e, l)

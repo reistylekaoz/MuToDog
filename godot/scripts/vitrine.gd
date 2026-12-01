@@ -3,7 +3,7 @@ extends Node3D
 # trocando de acao a cada 3 s. No navegador: ?vitrine=1 (ou ?vitrine=parado).
 # ?npc=34,35: os monstros pelo numero do OpenMU, montados como no jogo (Boneco.do_npc).
 # ?giro=90 vira todos de lado. ?vestir=classe_dk:0=0,5;7=12,5|classe_elf:1=4,0;0=4,15 veste cada um
-# (slot=item); ?costas=1 = zona segura (arma nas costas, sem voo); ?passeio=1 anda em circulo (capa, voo). ?pacote=34,35: baixa antes os pacotes desses mapas (monstros dos mapas novos). ?monta=13,2;13,3;13,4;13,37: um Dark Knight com espada montado em cada (13,37:blue = Fenrir azul).
+# (slot=item, ou slot=item+nivel com e = excelente e a = ancient: 6=11,29+13e; anc=1 = set ancient inteiro); ?costas=1 = zona segura (arma nas costas, sem voo); ?passeio=1 anda em circulo (capa, voo). ?pacote=34,35: baixa antes os pacotes desses mapas (monstros dos mapas novos). ?monta=13,2;13,3;13,4;13,37: um Dark Knight com espada montado em cada (13,37:blue = Fenrir azul).
 
 var bonecos: Array[Boneco] = []
 var _t := 0.0
@@ -80,9 +80,21 @@ func _ready() -> void:
 		b.position = Vector3((i % col - col / 2.0 + 0.5) * (3.2 if so == "" else 1.8), 0, -(i / col) * 4.0 + 4)
 		add_child(b)
 		if not vestes.is_empty():
-			var eq := {}
+			# item com +nivel e as letras e (excelente) e a (ancient): 6=11,29+13e; anc=1 = set ancient inteiro
+			var eq := {"niveis": {}, "exc": {}, "anc": {}}
 			for par in vestes[i].get_slice(":", 1).split(";", false):
-				eq[int(par.get_slice("=", 0))] = par.get_slice("=", 1)
+				var k: String = par.get_slice("=", 0)
+				var v: String = par.get_slice("=", 1)
+				if k == "anc":
+					eq["anc_completo"] = v == "1"
+					continue
+				var sl := int(k)
+				var item: String = v.get_slice("+", 0)
+				var resto: String = v.get_slice("+", 1) if "+" in v else ""
+				eq[sl] = item
+				eq.niveis[sl] = resto.to_int()
+				eq.exc[sl] = "e" in resto
+				eq.anc[sl] = "a" in resto
 			b.vestir(eq)
 			b.arma_nas_costas(_param("costas") == "1")
 		var l := Label3D.new()

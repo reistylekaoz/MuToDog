@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-d23d-7190-b9c8-e6734dfc6f6b",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Tall vertical card background for a game interface, dark sapphire blue theme, ancient carved stone with faint glowing blue runes and frost, dark vignette, fantasy MMORPG MU Online style, no text, no frame, no border, no object in the middle",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529284687,
+ "started_at": 1794529284699,
+ "finished_at": 1794529292453,
+ "expires_at": 1794788492453,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-d23d-7190-b9c8-e6734dfc6f6b_0.png?Expires=1794788492&Signature=h8qzcSYu-3NKINcwzQ00SRcA-5DN95ueTDeHvwc9Gmmd4rLcqrnLU~r6-yX~BG5Avwdm9Pah83eowTsCE0j9bbf87mzw1DqJYGzMXNU1bTUQ9izLMZXOGRCA950zhFELJS4eIbNISFM2NJN1AUq44J4viW25FKfwM5bQwPcSHS3pSozYX-yyszF3nd2xz2qk8L51a2p9zauw3hjQIoQbaxv6M7vImGDs6Nj9uLwri4RI1MP9F5h-FSZ8fQg-VDldOKC8iyF09JhwvlN4MMB6GzmzFJJAeX0Q7twqCz8EMaxpyeVq4rMVlo2zyLSRyMWjyYpzhZPRsOqGnMJIdZoD7w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

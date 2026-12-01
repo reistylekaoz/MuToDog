@@ -37,6 +37,11 @@ TEXTOS = {
     101: "Master EXP +50%", 102: "Master EXP +100%/Item drop +50%",
     104: "Damage +50/Defense +60", 112: "Party EXP bonus/More members, more EXP",
     119: "Item drop +50%", 121: "Recovers 3% HP automatically/Max HP +100",
+    # Crywolf (o bmd do S6 traz esses sem texto): o estado do contrato com o altar do lobo
+    21: "The Altar of Wolf is free/You can make a contract with it", 22: "The Altar of Wolf is closed/No contract now",
+    23: "You are under contract with the Altar of Wolf/Stay near the altar", 24: "Making the contract with the altar/Do not move",
+    25: "The Altar of Wolf is under attack/Defend it", 26: "Hero contract with the Altar of Wolf/Defend Crywolf to the end",
+    105: "Ascension effect is active",
 }
 for bid, t in TEXTOS.items():
     buffs[bid]["descricao"] = t

@@ -10,6 +10,18 @@ uniform sampler2DArray tiles : filter_linear_mipmap, repeat_enable;
 uniform sampler2D luz_extra : filter_nearest, hint_default_black;
 uniform float repete[32];
 uniform float brilho = 1.0;
+// visual dream (VisualDream): o preto da luz pintada sobe pro piso (sombra clara e azulada); 0 = o original
+uniform vec3 piso = vec3(0.0);
+vec3 levanta(vec3 l) {
+	return piso + (vec3(1.0) - piso) * l;
+}
+// visual dream por mapa: tira parte da cor (cinza 0..1) e tinge (Deep Dungeon: pedra cinza como no MuDream)
+uniform float cinza = 0.0;
+uniform vec3 tinta = vec3(1.0);
+vec3 tom(vec3 c) {
+	return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), cinza) * tinta;
+}
+
 // invasao do dragao (MoveBoids com EnableEvent): AddTerrainLight (-0,3 -0,3 -0,2) em 16 tiles do heroi
 uniform vec3 sombra = vec3(0.0);       // x e y do heroi em tiles, raio (0 = desligada)
 uniform vec3 sombra_cor = vec3(-0.3, -0.3, -0.2);
@@ -56,9 +68,9 @@ void fragment() {
 	vec3 c;
 	if (agua_soma && int(m.g * 255.0 + 0.5) == agua) {
 		float q = mod(floor(TIME * 25.0), 32.0);
-		c = c1 * COLOR.rgb * brilho + texture(agua_quadros, vec3(UV / 4.0, q)).rgb * COLOR.a;
+		c = c1 * levanta(COLOR.rgb) * brilho + texture(agua_quadros, vec3(UV / 4.0, q)).rgb * COLOR.a;
 	} else {
-		c = mix(c1, c2, COLOR.a) * COLOR.rgb * brilho;
+		c = tom(mix(c1, c2, COLOR.a)) * levanta(COLOR.rgb) * brilho;
 	}
 	ALBEDO = pow(clamp(c, 0.0, 1.0), vec3(2.2));
 }

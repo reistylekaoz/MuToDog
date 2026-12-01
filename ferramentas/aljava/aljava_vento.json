@@ -1,0 +1,16 @@
+{
+ "id": "01a1dcbe-9dc8-771d-98b4-c4d64e994012",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Storm wind spirit quiver: dark obsidian base with emerald jade inlays and silver vines, swirling green wind energy around the opening, arrows with green spectral feathers, small silver wings. legendary tier 5 quiver for an elf archer, worn on the back, full of arrows with ornate fletching, single item game asset concept art, three quarter view, whole quiver visible with strap, centered, plain dark charcoal background, MU Online fantasy MMORPG legendary set style, premium polished metal finish, high detail, polished, no character, no text, no watermark",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794704842193,
+ "started_at": 1794704842202,
+ "finished_at": 1794704848936,
+ "expires_at": 1794964048936,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1dcbe-9dc8-771d-98b4-c4d64e994012_0.png?Expires=1794964048&Signature=OhFg1gn7KauQCiu2lL9MfLqrtu2HB3sNfbuN~JKdegmvwuTQeeOZbICOUYr8noLcKyB5Q1aayLthFcRmAccNOO8Q9IvMUSDL1A0OJKbK9EB8c2FUSdW7UeKI9R-YydEoVAAanKmZeX5cTbSIQxF3TphbMDmbnWZzYRhCZWdEjxTGAlVi6Ot5-C51LWrueY9RcLMAFuf3sdH6S~eFLDoNV6uTD1xNcO4EfzNxykeiCziXjfrSP2UxkiXUpVz~T46ObBwSVw92ncIchBOTmJN0h3sFU2sTsNKfXZ~KLpDFzELZ8laQcpdJ1Lpx-k6AYm2EVGpEV6NfZZbQLcRnoHM3PA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

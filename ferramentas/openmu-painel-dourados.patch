@@ -1,0 +1,114 @@
+--- a/src/GameLogic/DefaultDropGenerator.cs
++++ b/src/GameLogic/DefaultDropGenerator.cs
+@@ -20,6 +20,11 @@
+     private const int DropLevelMaxGap = 12;
+     private const int SkillDropChancePercent = 50;
+ 
++    /// <summary>
++    /// Comeco da descricao dos grupos de caixa dos dourados (ferramentas/painel_dourados.py): o monstro solta so um deles.
++    /// </summary>
++    public const string PrefixoCaixaDourado = "Caixa do dourado: ";
++
+     private double _dropRate = 1.0;
+ 
+     private const byte DefaultMaxItemOptionLevelDrop = 3;
+@@ -280,6 +285,14 @@
+         List<Item>? droppedItems = null;
+         var remainingDrops = monster.NumberOfMaximumItemDrops;
+ 
++        // dourados (08/11, painel dos dourados): as caixas marcadas pro monstro sao "uma delas", sorteada por igual
++        var caixas = this._guaranteedDropGroups.Where(g => (g.Description.ToString() ?? string.Empty).StartsWith(PrefixoCaixaDourado, StringComparison.Ordinal)).ToList();
++        if (caixas.Count > 1)
++        {
++            var fica = caixas[this._randomizer.NextInt(0, caixas.Count)];
++            this._guaranteedDropGroups.RemoveAll(g => g != fica && caixas.Contains(g));
++        }
++
+         // Guaranteed groups.
+         foreach (var group in this._guaranteedDropGroups)
+         {
+--- a/src/GameLogic/NPC/DisputaDano.cs
++++ b/src/GameLogic/NPC/DisputaDano.cs
+@@ -38,9 +38,15 @@
+     public const int PertoDeCasa = 2;
+ 
+     /// <summary>
+-    /// Numeros dos monstros que tem disputa de dano (900 = Sephora).
++    /// Numeros dos monstros que tem disputa de dano (900 = Sephora) e mais os do bosses.json do lado do servidor
++    /// (08/11: os dourados marcados como boss no painel, ferramentas/painel_dourados.py).
+     /// </summary>
+-    public static readonly HashSet<short> Bosses = new() { 900 };
++    public static readonly HashSet<short> Bosses = LerBosses();
++
++    /// <summary>
++    /// Os bosses que tambem tem o golpe especial (so a Sephora).
++    /// </summary>
++    public static readonly HashSet<short> ComGolpe = new() { 900 };
+ 
+     /// <summary>
+     /// Tempo longe que zera o dano.
+@@ -52,7 +58,7 @@
+     private readonly AttackableNpcBase _boss;
+     private readonly object _trava = new();
+     private readonly Dictionary<Player, Entrada> _danos = new();
+-    private readonly GolpeBoss _golpe;
++    private readonly GolpeBoss? _golpe;
+     private Timer? _relogio;
+     private int _rodando;
+ 
+@@ -63,7 +69,7 @@
+     public DisputaDano(AttackableNpcBase boss)
+     {
+         this._boss = boss;
+-        this._golpe = new GolpeBoss(boss);
++        this._golpe = ComGolpe.Contains(boss.Definition.Number) ? new GolpeBoss(boss) : null;
+     }
+ 
+     /// <summary>
+@@ -85,6 +91,28 @@
+         }
+     }
+ 
++    private static HashSet<short> LerBosses()
++    {
++        var lista = new HashSet<short> { 900 };
++        var arquivo = System.IO.Path.Combine(AppContext.BaseDirectory, "bosses.json");
++        try
++        {
++            if (System.IO.File.Exists(arquivo))
++            {
++                foreach (var n in System.Text.Json.JsonSerializer.Deserialize<short[]>(System.IO.File.ReadAllText(arquivo)) ?? [])
++                {
++                    lista.Add(n);
++                }
++            }
++        }
++        catch (Exception)
++        {
++            // arquivo quebrado: fica so a Sephora
++        }
++
++        return lista;
++    }
++
+     /// <summary>
+     /// O ponto onde o boss nasce (o meio da area de spawn).
+     /// </summary>
+@@ -296,7 +324,7 @@
+             var perto = this.Perto();
+             if (ordem.Count == 0)
+             {
+-                this._golpe.Parar();
++                this._golpe?.Parar();
+                 this.PararRelogio();
+                 var fim = Fim(this._boss.Id, 1, string.Empty);
+                 foreach (var p in perto)
+@@ -308,7 +336,7 @@
+             }
+ 
+             // golpe especial (07/11/2026): a cada 15 s de luta ela marca o chao e quem fica dentro morre
+-            this._golpe.Passo(perto, Enviar);
++            this._golpe?.Passo(perto, Enviar);
+             var lider = ordem[0];
+             var vidaMax = (int)this._boss.Attributes[Stats.MaximumHealth];
+             foreach (var p in perto)

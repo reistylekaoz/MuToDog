@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-f4c1-713d-82d5-a1f2c3d3390a",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Tall vertical card background for a game interface, dark amber gold theme, ancient carved stone with faint glowing golden runes and dust, dark vignette, fantasy MMORPG MU Online style, no text, no frame, no border, no object in the middle",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529293514,
+ "started_at": 1794529293523,
+ "finished_at": 1794529300614,
+ "expires_at": 1794788500614,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-f4c1-713d-82d5-a1f2c3d3390a_0.png?Expires=1794788500&Signature=GDQTAjoLrarVFl4Qmm1KSttg0eRIDzZiq~j7STBsXr3pSurxC-YNoeuZyy38IvTrngoBI0AicZWe4ODd2FPOG1JK-AdrgiNgbS-k~M8DMjf4aGcmuZ5tPhpxpeWeXB-Aewvss9s4L0y0jdD0qlSRtxBPTWf5EXdw~ElFHsgHfnENXxFKs-iHADtyzIroVTqgeLvE0P7jBSAZDQgrgfPMl1mjKgKQdq~vHUN9nO7P~3TwyrTqFO4QJdkxkyt5jKeP4ccOfTZDDDtEDzwaparRlx9WHZ-nncBBw~d9vrlT0qbXLgXQ-qBp8FvmlEvuRbwVVMJoRAyjuzYX7llBEJtd2w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

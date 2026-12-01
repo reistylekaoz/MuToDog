@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-953d-77cf-a9c9-45872d18bc01",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a fist thrust forward with a long coiling cyan dragon spirit lunging out of it, teal and cyan background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573178191,
+ "started_at": 1794573178205,
+ "finished_at": 1794573185095,
+ "expires_at": 1794832385095,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-953d-77cf-a9c9-45872d18bc01_0.png?Expires=1794832385&Signature=lapzEAi3hmqBJkI1dGVdzG~rf9xwHfPqa3P4x6zxeC9cxZ1EseWsUsxQ3NgFI7a2BoB0QHPskqCTM7M68sN2r0WXTFVeSDYwpWea6K~8aqcteLGQoYkS3WJ~ssiqan5nYYmNrYKfnYzIXf9wcjQrmTTaV32dwxocsvHDcj2L9JT3fIYsQIJZfJIS6vnnTEyQvbEphf-uzvJWyI2qFMNIBiyu6ZJ7zW5XIUmJStD6wxQHizFnPW5kyA8IuwJ4uxqHoXt9pOER0F9LRswM3BJmmYPS6IwZZ14FNBZ2qk-Tth-0wrsjBLrEFG1ifDHDPByCsiWDyFBJp7MX2u74THcPHw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

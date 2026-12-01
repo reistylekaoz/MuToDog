@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-e3af-7761-90c3-c43a6d113628",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of two hooded adventurer busts side by side, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178474938,
+ "started_at": 1794178474945,
+ "finished_at": 1794178482183,
+ "expires_at": 1794437682183,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-e3af-7761-90c3-c43a6d113628_0.png?Expires=1794437682&Signature=P4Oi6guQletbjnzaISjyxsPOHzM3T-gN-fCpdbZMpn6i5vt7Gqe6s4TpbX4PbFpeCLztKVTFE~szSJUAoJ09ySOaXfR0OT5zx4Th49jViczdZCmhGjZQRxLqSMfP6F-YTinlhu4P86J05oPjV-A3hPGm~zYoAfTmwkqMn~Ti2PVeSXEK6g87RO3kVKnXCoXWyCp~hTa88P8JBUEX9uBtWx5jCFqbb3Pc5gRPS0ed1oIwHft13EWy1fjTV9AkgeE-v77bK4wvuTAQHW91TzHn8nP6Qz6JCOd01tWx-FltQMj7pyO8CO9AJHrlMEv9L2Hjjnegiv5QeoGJCh4-~HcB8g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -35,5 +35,12 @@ func _initialize() -> void:
 	confere("brilho da caixa +3 (nivel 10) = 5", BrilhoMU.nivel_visivel("14,11", 10) == 5)
 	confere("nome da caixa no chao", ItensMU.nome({"grupo": 14, "numero": 11, "nivel": 10}).ends_with(" +3")
 		and not ItensMU.nome({"grupo": 14, "numero": 11, "nivel": 10}).begins_with("Box of Luck"))
+	# Box of Weapon +1..+5 (14,154 nivel 8 a 12) e Box of Necklace (14,155), ferramentas/caixas/instalar_cliente.py
+	confere("Box of Weapon +3 (nivel 10)", ItensMU.nome({"grupo": 14, "numero": 154, "nivel": 10}) == "Box of Weapon +3")
+	confere("Box of Weapon +5 (nivel 12)", ItensMU.nome({"grupo": 14, "numero": 154, "nivel": 12}) == "Box of Weapon +5")
+	confere("Box of Necklace sem +", ItensMU.nome({"grupo": 14, "numero": 155, "nivel": 0}) == "Box of Necklace")
+	confere("brilho da Box of Weapon +3 = 5", BrilhoMU.nivel_visivel("14,154", 10) == 5)
+	for k in ["14,154", "14,155"]:
+		confere(k + " no atlas, no chao e no inventario", icones.has(k) and chao.has(k) and inv.has(k))
 	print("falhas: %d" % falhas)
 	quit(falhas)

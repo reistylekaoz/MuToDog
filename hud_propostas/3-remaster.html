@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>HUD 3 Remaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="comum.js"></script>
+<style>
+/* Proposta 3, Remaster: o MU de sempre (orbe vermelho e azul, skills no meio) redesenhado: metal grafite com
+   friso dourado fino, orbes de vidro com o liquido no nivel certo, SD e AG em arco em volta dos orbes */
+:root { --ouro: #d9b46a; --ouro2: #8a6a2e; --metal: linear-gradient(180deg, #2a2a30, #121216); --texto: #f3ead8; --apagado: #a99d86; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; background: #000 url(img/fundo.png) center/cover; font-family: Inter, sans-serif; color: var(--texto); position: relative; }
+.cinzel { font-family: Cinzel, serif; }
+/* placa de cima */
+.placa { position: absolute; left: 50%; top: 0; transform: translateX(-50%); padding: 6px 34px 8px; background: var(--metal); border: 1px solid var(--ouro2); border-top: 0; border-radius: 0 0 16px 16px; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,.5); }
+.placa b { font-size: 16px; letter-spacing: 2px; color: var(--ouro); } .placa span { display: block; font-size: 11.5px; color: var(--apagado); }
+.buffs { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); display: flex; gap: 5px; }
+.buffs i { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ouro2); display: block; box-shadow: 0 0 6px rgba(0,0,0,.6); }
+.lado { position: absolute; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.lado div { width: 38px; height: 38px; border-radius: 50%; background: var(--metal); border: 1px solid var(--ouro2); display: grid; place-items: center; color: var(--ouro); }
+.mapa { position: absolute; right: 66px; top: 16px; width: 140px; height: 140px; border-radius: 50%; background: url(img/mapa.png) center/cover; border: 3px solid var(--ouro2); box-shadow: 0 0 0 1px #000, 0 6px 20px rgba(0,0,0,.6); }
+/* base de baixo */
+.base { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 1000px; height: 112px; }
+.trilho { position: absolute; left: 110px; right: 110px; bottom: 0; height: 74px; background: var(--metal); border: 1px solid var(--ouro2); border-bottom: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06); }
+.trilho::before { content: ''; position: absolute; left: 18px; right: 18px; top: 5px; height: 1px; background: linear-gradient(90deg, transparent, var(--ouro), transparent); }
+.skills { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 6px; }
+.slot { width: 44px; height: 44px; border-radius: 8px; position: relative; border: 1px solid var(--ouro2); box-shadow: inset 0 0 0 1px rgba(0,0,0,.6); }
+.slot .k { position: absolute; left: 3px; top: 1px; font-size: 10px; font-weight: 700; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.slot.ativa { border-color: var(--ouro); box-shadow: 0 0 10px rgba(217,180,106,.7); }
+.slot.cd::after { content: '5'; position: absolute; inset: 0; border-radius: 8px; background: conic-gradient(rgba(0,0,0,.7) 0 45%, transparent 0); display: grid; place-items: center; font-weight: 700; }
+.pocoes { position: absolute; bottom: 82px; display: flex; gap: 5px; }
+.pocoes .slot { width: 34px; height: 34px; border-radius: 50%; background-size: 150%; background-position: center; }
+.pocoes .n { position: absolute; right: -2px; bottom: -4px; font-size: 10px; font-weight: 700; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.exp { position: absolute; left: 130px; right: 130px; bottom: 3px; height: 5px; background: #050506; border-radius: 3px; overflow: hidden; }
+.exp i { display: block; height: 100%; background: linear-gradient(90deg, #8a6a2e, #f2d48c); }
+.exp::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #000 0 10%); }
+.expn { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); font-size: 11px; color: var(--apagado); text-shadow: 0 1px 2px #000; }
+/* orbes */
+.orbe { position: absolute; bottom: 4px; width: 128px; height: 128px; }
+.orbe svg { position: absolute; inset: 0; }
+.vidro { position: absolute; inset: 14px; border-radius: 50%; overflow: hidden; background: #0a0a0d; box-shadow: inset 0 0 0 2px #000, 0 0 0 2px var(--ouro2); }
+.vidro i { position: absolute; left: 0; right: 0; bottom: 0; }
+.vidro i::before { content: ''; position: absolute; left: -10%; right: -10%; top: -6px; height: 12px; border-radius: 50%; background: inherit; filter: brightness(1.35); }
+.vidro::after { content: ''; position: absolute; left: 18%; top: 8%; width: 45%; height: 30%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.35), transparent 70%); }
+.orbe .n { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-weight: 700; font-size: 15px; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.orbe .n small { display: block; font-size: 10px; font-weight: 600; color: #eee; }
+.chat { position: absolute; left: 16px; bottom: 130px; width: 360px; font-size: 13px; line-height: 1.5; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.chat .s { color: #9fc0ff; } .chat .g { color: #ffd36b; }
+.zen { position: absolute; right: 150px; bottom: 82px; font-size: 12px; color: var(--ouro); text-shadow: 0 1px 2px #000; }
+</style></head><body>
+<div class="placa"><b class="cinzel" id="mapa"></b><span id="xy"></span></div>
+<div class="buffs" id="buffs"></div>
+<div class="mapa"></div>
+<div class="lado" id="lado"></div>
+<div class="chat"><div>Entrou em Noria (175, 107).</div><div class="s">[Sistema] 1 carta na caixa de correio.</div><div class="g">[Guilda] Kaoz: bora BC as 20h?</div></div>
+<div class="base">
+  <div class="trilho"></div>
+  <div class="orbe" style="left:0" id="o1"></div>
+  <div class="orbe" style="right:0" id="o2"></div>
+  <div class="pocoes" style="left:140px" id="pocoes"></div>
+  <div class="zen" id="zen"></div>
+  <div class="expn cinzel" id="expn"></div>
+  <div class="skills" id="skills"></div>
+  <div class="exp"><i id="expb"></i></div>
+</div>
+<script>
+document.getElementById('mapa').textContent = EU.mapa.toUpperCase();
+document.getElementById('xy').textContent = `${EU.x}, ${EU.y} · ${EU.nome} · Nível ${EU.nivel}`;
+document.getElementById('buffs').innerHTML = BUFFS.map(b => `<i style="${icone('buff1', 10, b - 1, 24, 24)}"></i>`).join('');
+document.getElementById('lado').innerHTML = ['inv', 'pers', 'quest', 'amigos', 'menu'].map(n => `<div>${svg(n, 17)}</div>`).join('');
+// orbe: liquido no nivel da vida/mana e o arco (SD na vida, AG na mana) em volta, do lado de fora
+function orbe(id, a, cor1, cor2, b, corArco, nome, lado) {
+  const r = 59, C = 2 * Math.PI * r, frac = b[0] / b[1], meio = C * 0.42;
+  const giro = lado ? 'rotate(-210 64 64)' : 'rotate(-150 64 64) scale(1,-1) translate(0,-128)';
+  document.getElementById(id).innerHTML =
+    `<svg viewBox="0 0 128 128"><g transform="${giro}"><circle cx="64" cy="64" r="${r}" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="6" stroke-dasharray="${meio} ${C}"/>` +
+    `<circle cx="64" cy="64" r="${r}" fill="none" stroke="${corArco}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${meio * frac} ${C}"/></g></svg>` +
+    `<div class="vidro"><i style="height:${pct(a)};background:radial-gradient(circle at 50% 0, ${cor2}, ${cor1})"></i></div>` +
+    `<div class="n">${num(a[0])}<small>${nome} ${num(b[0])}</small></div>`;
+}
+orbe('o1', EU.hp, '#5c0710', '#e8333f', EU.sd, '#ffc83d', 'SD', 1);
+orbe('o2', EU.mp, '#081a5c', '#3a78ff', EU.ag, '#4fe39a', 'AG', 0);
+document.getElementById('pocoes').innerHTML = [['vida', 'Q', 48], ['mana', 'W', 31], ['ag', 'E', 12]].map(([p, k, n]) => `<div class="slot" style="background-image:url(img/pot_${p}.png)"><span class="k">${k}</span><span class="n">${n}</span></div>`).join('');
+document.getElementById('skills').innerHTML = SKILLS.map((s, i) => `<div class="slot ${i == 3 ? 'ativa' : ''} ${i == 7 ? 'cd' : ''}" style="${icone('skill1', 8, s, 44, 44)}"><span class="k">${(i + 1) % 10}</span></div>`).join('');
+document.getElementById('expb').style.width = EU.exp + '%';
+document.getElementById('expn').textContent = `EXP ${EU.exp.toFixed(1)}%`;
+document.getElementById('zen').textContent = `Zen ${EU.zen}`;
+</script></body></html>

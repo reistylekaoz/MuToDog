@@ -4,7 +4,7 @@
 // metal (Shiny01); +11/+12: mais o Chrome02 (RENDER_CHROME2); +13 a +15: Chrome02 no jeito
 // RENDER_CHROME4. Vai como material_overlay da malha.
 shader_type spatial;
-render_mode blend_add, unshaded, depth_draw_never, cull_back, shadows_disabled;
+render_mode blend_add, fog_disabled, unshaded, depth_draw_never, cull_back, shadows_disabled;
 
 uniform sampler2D cromo : repeat_enable, filter_linear;
 uniform sampler2D cromo2 : repeat_disable, filter_nearest;

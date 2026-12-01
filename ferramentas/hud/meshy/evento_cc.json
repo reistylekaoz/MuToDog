@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c039-74b2-90b2-52cd0a243ae7",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: a chaotic burning castle hall full of armored warriors fighting each other, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002058,
+ "started_at": 1794329002071,
+ "finished_at": 1794329009918,
+ "expires_at": 1794588209918,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c039-74b2-90b2-52cd0a243ae7_0.png?Expires=1794588209&Signature=nTDatf6SK8zyIf24QvIxNw-g31sh80xJ1MsvzI0RYrMMWGhUeWoMCDYtiI4zaBJwXgUgNi2DYZ1MXlQb-ayHAdBxLxTDmbRUliT9i9OXRYoXYxLqasQ67jnnkFDNlm4rI~N4oulZHNMZsCK-MkGGHqucev5NfzWYQgjaRqjhJTDYr3r8KlsWpNgHY-jmwV1Re9NkRkkRM9t~irhJQT8MJl9rvlYw6~1SlIVc3dXs0NHOIKSL3~WZ3eJjSlpesJuzRhypjeFoOMt~sxh241wmtH02CgEBIK~wOYEpLChbfJplNQAO4wHH5Ipj76o8hH-4mfJaTnoQXD6hmuevx---ZA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

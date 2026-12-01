@@ -11,13 +11,34 @@ signal fechou
 const PASTA := "res://dados/hud/"
 const MOLDURA := 5.0
 const TITULO := 21.0
-const TEXTO := Color8(230, 220, 200)
-# SetLineColor do UIControls.cpp
-const COR := [Color8(146, 134, 121), Color8(37, 37, 37), Color8(106, 97, 88), Color(0, 0, 0, 0.7), Color8(173, 167, 150),
+static var TEXTO := Color8(230, 220, 200)
+# SetLineColor do UIControls.cpp (na HUD dream, paleta() troca pelo azul: abas, cabecalho e linhas das listas)
+static var COR := [Color8(146, 134, 121), Color8(37, 37, 37), Color8(106, 97, 88), Color(0, 0, 0, 0.7), Color8(173, 167, 150),
 	Color8(53, 49, 48), Color8(26, 22, 21), Color(0, 0, 0, 1), Color8(153, 156, 166), Color8(136, 138, 147),
 	Color8(83, 85, 93), Color8(102, 104, 112), Color8(0, 0, 8), Color8(0, 0, 0), Color8(185, 185, 185)]
 
 static var tex := {}
+
+
+# 09/11: as linhas, abas e cabecalhos desenhados com COR (amigos, cartas, salas, atalhos) seguem o azul padrao
+static func paleta(azul: bool) -> void:
+	if azul:
+		TEXTO = TemaJoia.TEXTO
+		COR = [Color8(58, 84, 120), Color8(21, 32, 49), Color8(58, 84, 120), Color(0.02, 0.035, 0.06, 0.7),
+			Color8(120, 150, 190), Color8(28, 46, 72), Color8(14, 21, 33), Color8(6, 9, 15), Color8(120, 150, 190),
+			Color8(100, 125, 160), Color8(58, 84, 120), Color8(80, 105, 140), Color8(0, 0, 8), Color8(0, 0, 0),
+			Color8(120, 150, 190)]
+		if HudMu.tema > 0:
+			# 14/11 proposta de tema: linhas, abas e cabecalhos nas cores do tema
+			var f := Color(TemaJoia.VIDRO, 1.0)
+			COR = [TemaJoia.OURO2, f, TemaJoia.OURO2, Color(TemaJoia.FUNDO_CAMPO, 0.7), TemaJoia.APAGADO, TemaJoia.OURO2.darkened(0.45),
+				f.darkened(0.3), TemaJoia.FUNDO_CAMPO, TemaJoia.APAGADO, TemaJoia.APAGADO.darkened(0.15), TemaJoia.OURO2,
+				TemaJoia.OURO2.lightened(0.1), Color8(0, 0, 8), Color8(0, 0, 0), TemaJoia.APAGADO]
+	else:
+		TEXTO = Color8(230, 220, 200)
+		COR = [Color8(146, 134, 121), Color8(37, 37, 37), Color8(106, 97, 88), Color(0, 0, 0, 0.7), Color8(173, 167, 150),
+			Color8(53, 49, 48), Color8(26, 22, 21), Color(0, 0, 0, 1), Color8(153, 156, 166), Color8(136, 138, 147),
+			Color8(83, 85, 93), Color8(102, 104, 112), Color8(0, 0, 8), Color8(0, 0, 0), Color8(185, 185, 185)]
 
 var titulo := ""
 var L := 250.0
@@ -36,7 +57,7 @@ static func carregar() -> void:
 	if not tex.is_empty():
 		return
 	for n in ["win_titlebar", "win_button", "win_size", "win_check", "win_mail", "win_scrollbar", "win_question", "webzenmail"]:
-		tex[n] = load(PASTA + n + ".png")
+		tex[n] = HudMu.peca(PASTA + n + ".png")
 
 
 func _init(t := "", largura := 250.0, altura := 170.0) -> void:
@@ -115,6 +136,9 @@ func altura_dentro() -> float:
 
 func _draw() -> void:
 	_botoes.clear()
+	if TemaJoia.ligado():
+		_draw_joia()
+		return
 	draw_rect(Rect2(0, 5, L, A - 10), COR[3])
 	_conteudo()
 	var topo := no_topo()
@@ -131,6 +155,55 @@ func _draw() -> void:
 		draw_rect(Rect2(5, 20, L - 10, 1), COR[2])
 		texto(Vector2(9, 8), _cortar(titulo, L - 50), TEXTO if topo else Color8(115, 110, 100), true)
 		draw_texture_rect_region(tex.win_size, Rect2(L - 16, 8, 9, 9), Rect2(0, 9, 9, 9))
+	_por_cima()
+
+
+# HUD dream (09/11): a mesma moldura de ferro, a placa do titulo e o X quadrado das janelas de peca
+static var _caixa_dream: StyleBoxTexture
+static var _placa_dream: StyleBoxTexture
+
+
+static func _peca9(n: String, m: Vector4) -> StyleBoxTexture:
+	var c := StyleBoxTexture.new()
+	c.texture = HudMu.peca_nova(n)
+	c.texture_margin_left = m.x
+	c.texture_margin_top = m.y
+	c.texture_margin_right = m.z
+	c.texture_margin_bottom = m.w
+	return c
+
+
+func _draw_dream() -> void:
+	if _caixa_dream == null:
+		_caixa_dream = _peca9("jm_moldura", Vector4(8, 8, 8, 8))
+		_placa_dream = _peca9("jm_placa", Vector4(16, 0, 16, 0))
+	draw_style_box(_caixa_dream, Rect2(0, 0, L, A))
+	_conteudo()
+	if com_titulo:
+		var topo := no_topo()
+		var t := _cortar(titulo, L - 50)
+		# a placa larga das janelas de peca (x 24 ate L - 24), ou mais se o titulo pedir
+		var w := clampf(get_theme_default_font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 64, L - 48, L - 34)
+		draw_style_box(_placa_dream, Rect2((L - w) / 2, 2, w, 19))
+		texto(Vector2(0, 6), t, TemaJoia.TITULO if topo else TemaJoia.APAGADO, true, L, HORIZONTAL_ALIGNMENT_CENTER)
+		var x := Rect2(L - 17, 5, 12, 12)
+		draw_texture_rect_region(HudMu.peca_nova("jm_x"), x, Rect2(0, 12 if x.has_point(_mouse) else 0, 12, 12))
+	_por_cima()
+
+
+func _draw_joia() -> void:
+	if TemaJoia.azul and HudMu.dream():
+		_draw_dream()
+		return
+	draw_style_box(TemaJoia.painel(8.0), Rect2(0, 0, L, A))
+	_conteudo()
+	if com_titulo:
+		var topo := no_topo()
+		texto(Vector2(0, 6), _cortar(titulo, L - 50), TemaJoia.TITULO if topo else TemaJoia.APAGADO, true, L,
+			HORIZONTAL_ALIGNMENT_CENTER)
+		TemaJoia.friso(self, Vector2(L * 0.12, 19.5), Vector2(L * 0.88, 19.5), 1.0 if topo else 0.4)
+		var x := Rect2(L - 17, 5, 12, 12)
+		TemaJoia.fechar(self, x, x.has_point(_mouse))
 	_por_cima()
 
 
@@ -164,6 +237,16 @@ func _por_cima() -> void:
 # texto do original: (x, y) e o topo da linha; aqui a base fica 9 abaixo
 func texto(p: Vector2, t: String, cor := TEXTO, negrito := false, largura := -1.0, al := HORIZONTAL_ALIGNMENT_LEFT, tam := 10) -> void:
 	var f := get_theme_default_font()
+	if negrito and HudMu.tema > 0:
+		# 14/11 tema 3: titulo e destaque na fonte de titulo do tema, sem o negrito falso; a Spectral SC e mais larga,
+		# entao com largura dada a letra encolhe ate caber (nome de item nas Colecoes)
+		f = HudMu.fonte_forte()
+		negrito = false
+		if largura > 0:
+			var tf := float(tam)
+			while tf > 6.0 and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(tf)).x > largura - 2:
+				tf -= 1.0
+			tam = int(tf)
 	var b := p + Vector2(0, 9)
 	draw_string(f, b, t, al, largura, tam, cor)
 	if negrito:
@@ -186,6 +269,17 @@ func _cortar(t: String, w: float) -> String:
 func botao(nome: String, r: Rect2, legenda: String, ativo := true) -> void:
 	_botoes[nome] = [r, ativo]
 	var em_cima := r.has_point(_mouse)
+	if TemaJoia.ligado():
+		var e := TemaJoia.DESLIGADO if not ativo else (TemaJoia.APERTADO if em_cima and _apertado == nome else
+			(TemaJoia.SOB if em_cima else TemaJoia.NORMAL))
+		TemaJoia.botao(self, r, e, "", minf(r.size.y / 2.0, 7.0))
+		# o nome encolhe ate caber no botao (Add Friend, Delete Friend em botao de 50)
+		var tam := 10
+		while tam > 7 and get_theme_default_font().get_string_size(legenda, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > r.size.x - 4:
+			tam -= 1
+		texto(Vector2(r.position.x, r.position.y + (r.size.y - 12) / 2 + (10 - tam) * 0.5), legenda, TemaJoia.cores(e)[2],
+			false, r.size.x, HORIZONTAL_ALIGNMENT_CENTER, tam)
+		return
 	var mod := Color(1, 1, 1) if ativo else Color(0.5, 0.5, 0.5)
 	draw_texture_rect(tex.win_button, r, false, mod)
 	var d := 1.0 if em_cima and _apertado == nome else 0.0
@@ -198,6 +292,9 @@ func botao(nome: String, r: Rect2, legenda: String, ativo := true) -> void:
 
 # RenderCheckBox: quadrado de 9x9 na cor 0 e a marca de 5x5 dentro
 func caixa_marcar(p: Vector2, marcado: bool) -> void:
+	if TemaJoia.ligado():
+		TemaJoia.marcar(self, Rect2(p, Vector2(9, 9)), marcado)
+		return
 	draw_rect(Rect2(p, Vector2(9, 9)), COR[0], false, 1.0)
 	if marcado:
 		draw_texture_rect(tex.win_check, Rect2(p + Vector2(2, 2), Vector2(5, 5)), false)
@@ -205,6 +302,23 @@ func caixa_marcar(p: Vector2, marcado: bool) -> void:
 
 # barra de rolar das listas (win_scrollbar: seta em cima e embaixo, trilho e o botao)
 func rolagem(r: Rect2, total: int, cabe: int, primeira: int) -> void:
+	if TemaJoia.tema():
+		var tr := Rect2(r.position.x + 2, r.position.y, minf(r.size.x - 3, 7), r.size.y)
+		draw_style_box(TemaJoia.peca_tema("tm_rolar", 0, 40, 3, 0, 8), tr)
+		if total > cabe:
+			var hh2 := maxf(12.0, (tr.size.y - 2) * cabe / total)
+			var yy2 := tr.position.y + 1 + (tr.size.y - 2 - hh2) * primeira / maxf(1, total - cabe)
+			draw_style_box(TemaJoia.peca_tema("tm_rolar", 0, 40, 4, 8, 8), Rect2(tr.position.x, yy2, tr.size.x, hh2))
+		return
+	if TemaJoia.ligado():
+		var t := Rect2(r.position.x + 2, r.position.y, minf(r.size.x - 3, 6), r.size.y)
+		draw_style_box(TemaJoia.caixa(TemaJoia.FUNDO_CAMPO, TemaJoia.TRILHO, 3), t)
+		if total > cabe:
+			var cur := t.size.y - 2
+			var hh := maxf(10.0, cur * cabe / total)
+			var yy := t.position.y + 1 + (cur - hh) * primeira / maxf(1, total - cabe)
+			draw_style_box(TemaJoia.caixa(TemaJoia.OURO, TemaJoia.OURO2, 2.5), Rect2(t.position.x + 1, yy, t.size.x - 2, hh))
+		return
 	draw_rect(Rect2(r.position.x, r.position.y, 1, r.size.y), COR[2])
 	if total <= cabe:
 		return
@@ -291,6 +405,16 @@ static func campo(limite: int, cor := Color8(230, 220, 200)) -> LineEdit:
 # campo da caixa de mensagem (CNewUITextInputMsgBox: SetBackColor(255, 0, 0, 0) e SetTextColor(255, 255, 230, 210),
 # alfa primeiro): fundo preto cheio, letra creme, sem a moldura branca do Godot
 static func campo_preto(e: LineEdit) -> void:
+	if TemaJoia.ligado():
+		e.add_theme_stylebox_override("normal", TemaJoia.campo(false))
+		e.add_theme_stylebox_override("read_only", TemaJoia.campo(false))
+		e.add_theme_stylebox_override("focus", TemaJoia.campo(true))
+		e.add_theme_color_override("font_color", TemaJoia.TEXTO)
+		e.add_theme_color_override("caret_color", TemaJoia.OURO3)
+		e.add_theme_color_override("font_selected_color", Color.BLACK)
+		e.add_theme_color_override("selection_color", Color(TemaJoia.OURO, 0.8))
+		e.context_menu_enabled = false
+		return
 	var preto := StyleBoxFlat.new()
 	preto.bg_color = Color(0, 0, 0, 1)
 	preto.content_margin_left = 3
@@ -312,6 +436,19 @@ static func campo_preto(e: LineEdit) -> void:
 static func botao_mu(b: Button, nome := "btn_vazio") -> void:
 	var tex: Texture2D = load("res://dados/hud/%s.png" % nome)
 	var w := float(tex.get_width())
+	if TemaJoia.ligado():
+		for par in [["normal", TemaJoia.NORMAL], ["hover", TemaJoia.SOB], ["pressed", TemaJoia.APERTADO], ["focus", TemaJoia.NORMAL],
+				["disabled", TemaJoia.DESLIGADO]]:
+			b.add_theme_stylebox_override(par[0], TemaJoia.estilo_botao(par[1], "", 11.0))
+		b.add_theme_font_size_override("font_size", 10)
+		for c in ["font_color", "font_focus_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, TemaJoia.TEXTO)
+		b.add_theme_color_override("font_hover_color", Color.WHITE)
+		b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
+		b.add_theme_color_override("font_disabled_color", TemaJoia.APAGADO)
+		b.custom_minimum_size = Vector2(maxf(b.custom_minimum_size.x, w), 24)
+		b.focus_mode = Control.FOCUS_NONE
+		return
 	for par in [["normal", 0], ["hover", 1], ["pressed", 2], ["focus", 0], ["disabled", 0]]:
 		var s := StyleBoxTexture.new()
 		s.texture = tex
@@ -338,8 +475,13 @@ static func botao_mu(b: Button, nome := "btn_vazio") -> void:
 # fundo das janelas que ainda sao montadas com containers: a pedra escura das caixas do cliente
 # (newui_msgbox_back) com uma borda dourada fina, no lugar do painel do Godot
 static func painel_mu(c: Control, margem := 12) -> void:
+	if TemaJoia.ligado():
+		var p := TemaJoia.painel(10.0)
+		p.set_content_margin_all(margem)
+		c.add_theme_stylebox_override("panel", p)
+		return
 	var s := StyleBoxTexture.new()
-	s.texture = load("res://dados/hud/msg_fundo.png")
+	s.texture = HudMu.peca("res://dados/hud/msg_fundo.png")
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 	s.set_content_margin_all(margem)

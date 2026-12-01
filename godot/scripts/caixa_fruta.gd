@@ -18,7 +18,7 @@ var _mouse := Vector2(-100, -100)
 
 
 func _ready() -> void:
-	_btn = load("res://dados/hud/btn_vazio.png")
+	_btn = HudMu.peca("res://dados/hud/btn_vazio.png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	get_viewport().size_changed.connect(_ajustar)

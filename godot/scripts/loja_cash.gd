@@ -124,7 +124,7 @@ func _ready() -> void:
 			"bt_cash", "bt_atualizar", "bt", "logo", "pag_esq", "pag_dir", "dep_pag", "dep_esq", "dep_dir", "caixa_pacote",
 			"caixa_variante", "caixa_presente", "presente_icone", "presente_nome", "caixa_info", "caixa_info_presente",
 			"caixa_texto", "radio", "msg_fundo", "msg_topo", "msg_baixo", "msg_esq", "msg_dir", "sair", "banner"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
 
@@ -157,7 +157,7 @@ func _init() -> void:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)

@@ -212,7 +212,9 @@ func _atualizar(p: Dictionary, d: float) -> void:
 	var no: MeshInstance3D = p.no
 	if p.segue != null and is_instance_valid(p.segue):
 		p.desl += p.vel * d
-		no.global_position = (p.segue as Node3D).global_position + p.desl
+		# quem e seguido saiu da cena (o boss saiu da visao): a peca fica onde esta
+		if (p.segue as Node3D).is_inside_tree():
+			no.global_position = (p.segue as Node3D).global_position + p.desl
 	else:
 		no.global_position += p.vel * d
 	p.giro += p.vgiro * d

@@ -41,6 +41,9 @@ const TEXTO_SKILL := {18: 80, 19: 81, 20: 82, 21: 83, 22: 84, 23: 85, 24: 86, 56
 const NOMES_CLASSE := [[20, 25, 1669], [21, 26, 1668], [22, 27, 1670], [23, 23, 1671], [24, 24, 1672],
 	[1687, 1688, 1689], [3150, 3150, 3151]]
 # pendentes e aneis que usam as opcoes excelentes de ataque
+# brinco do S21 (item.bmd e itemtooltiptext.bmd do RealMU; o servidor soma o mesmo, ferramentas/brincos_openmu.py):
+# Attack/Wizardry/Curse min e max e a defesa elemental (no S6 vira defesa base)
+const BRINCOS := {"12,449": [17, 20, 15, "Left"], "12,457": [37, 40, 25, "Right"]}
 const JOIAS_ATAQUE := ["13,12", "13,13", "13,25", "13,27", "13,28"]
 
 # o personagem que esta jogando (jogo.gd preenche ao entrar): pinta de vermelho o que falta
@@ -147,7 +150,7 @@ static func linhas(it: Dictionary, topo := []) -> Array:
 	# nome: a cor diz o tipo do item
 	var tem_opcao: bool = it.get("skill", false) or it.get("sorte", false) or opcao > 0
 	var cor := BRANCO
-	if k in ["14,13", "14,14", "12,15", "14,16", "14,22", "14,31", "13,53", "13,52", "14,111"]:
+	if k in ["14,13", "14,14", "12,15", "14,16", "14,22", "14,31", "13,53", "13,52", "14,111", "14,151", "14,152", "14,153", "14,156", "14,157"]:
 		cor = AMARELO
 	elif g == 14 and it.get("numero", 0) >= 101 and it.get("numero", 0) <= 109:
 		# IsSecromiconQuestItem: o papel, o Gaion's Order, os 6 pedacos e o Secromicon inteiro
@@ -162,9 +165,15 @@ static func linhas(it: Dictionary, topo := []) -> Array:
 		cor = AMARELO
 	elif tem_opcao:
 		cor = AZUL
+	if melhor_tier(it) > 0:
+		cor = COR_TIER[melhor_tier(it)]
 	var n_set := _set_do_item(it)
 	var prefixo: String = (_extra.sets[str(n_set)].nome + " ") if n_set > 0 else ""
 	l.append(_linha(ItensMU.tier(it) + (t(620) + " " if exc > 0 else "") + prefixo + ItensMU.nome(it), cor, true))
+	var score := linhas_score(it)
+	if not score.is_empty():
+		l.append(_vazia())
+		l.append_array(score)
 	# selos, scrolls, elixires e talismas da loja de cash: o que o buff soma (dados/buffs.json, o mesmo texto da
 	# janela de buffs e o mesmo valor do servidor; ferramentas/dados_buff.py) no lugar do 2253 / 2254 do original
 	if k in ITENS_CASH:
@@ -177,6 +186,20 @@ static func linhas(it: Dictionary, topo := []) -> Array:
 	var desc := {"14,13": 572, "14,14": 573, "14,16": 621, "12,15": 574}
 	if desc.has(k):
 		l.append(_linha(t(desc[k])))
+	# joia nova da casa (05/11/2026, proposta): Jewel of Shimmer (Joia Cintilante) sobe brinco, anel e pendente
+	if k == "14,151":
+		l.append(_linha("Upgrades earrings, rings and pendants from +0 to +15"))
+	# Jewel of Luck (azul) e Jewel of Skill (amarela), 05/11/2026: 50 % (o plug-in do servidor diz a chance)
+	elif k == "14,152":
+		l.append(_linha("50% chance to add Luck to an item without it"))
+	elif k == "14,153":
+		l.append(_linha("50% chance to add the skill to a weapon without it"))
+	# Jewel of Excellent (verde) e Jewel of Corruption (roxo escuro), 14/11/2026: so em item excelente
+	elif k == "14,156":
+		l.append(_linha("Adds one excellent option to an excellent item, up to 4"))
+	elif k == "14,157":
+		l.append(_linha("Rolls all excellent options of an excellent item again"))
+		l.append(_linha("New options, tiers and bonus options; the count stays"))
 	if k == "14,28":
 		l.append_array(_lost_map(lv))
 	elif k == "14,29":
@@ -210,6 +233,18 @@ static func linhas(it: Dictionary, topo := []) -> Array:
 		l.append(_linha(t(2793)))
 	elif k == "13,125":
 		l.append(_linha(t(2259, [t(3057)]), AZUL))
+
+	if BRINCOS.has(k):
+		var b: Array = BRINCOS[k]
+		l.append(_linha("Attack/Wizardry/Curse : %d~%d" % [b[0], b[1]]))
+		l.append(_linha(t(65, [b[2]])))
+		l.append(_linha(t(71, [it.get("durabilidade", 0), 130])))
+		l.append(_vazia())
+		l.append(_linha("Earring slot (%s)" % b[3], AZUL))
+		if not bonus_nivel(it).is_empty():
+			l.append(_vazia())
+			l.append_array(bonus_nivel(it))
+		return _fim(l)
 
 	if p.is_empty():
 		return _fim(l)
@@ -253,7 +288,7 @@ static func linhas(it: Dictionary, topo := []) -> Array:
 
 	# durabilidade, quantidade ou vida do bicho
 	var dur: int = it.get("durabilidade", 0)
-	var municao := k in ["4,7", "4,15"]
+	var municao := k in ["4,7", "4,15", "4,30"]
 	if (g == 14 and (n <= 8 or (n >= 35 and n <= 40))) or municao:
 		l.append(_linha(t(69, [dur])))
 	elif g == 13 and n <= 7:
@@ -328,6 +363,18 @@ static func linhas(it: Dictionary, topo := []) -> Array:
 		l.append(_vazia())
 		l.append_array(op)
 
+	# Excellent Bonus Options: 2 status a mais no item excelente, na cor do tier de cada um
+	var bx := linhas_bonus_excelente(it)
+	if not bx.is_empty():
+		l.append(_vazia())
+		l.append_array(bx)
+
+	# +13, +14 e +15: o bonus a mais do servidor daqui, em vermelho
+	var extra := bonus_nivel(it)
+	if not extra.is_empty():
+		l.append(_vazia())
+		l.append_array(extra)
+
 	# no fim: as opcoes do set ancient e os sockets
 	l.append_array(_opcoes_set(it, n_set))
 	l.append_array(_sockets(it))
@@ -338,6 +385,14 @@ static func linhas(it: Dictionary, topo := []) -> Array:
 # nivel minimo de cada Kalima (g_iKalimaLevel do GMHellas.cpp): MG, DL e RF entram antes
 const KALIMA_NIVEL := [40, 131, 181, 231, 281, 331, 350]
 const KALIMA_NIVEL_DL := [20, 111, 161, 211, 261, 311, 350]
+
+
+# Item Personal (16/11): a ultima linha da caixa avisa que o item fica na conta
+static func com_personal(l: Array, personal: bool) -> Array:
+	if personal:
+		l.append(_vazia())
+		l.append(_linha("Personal: não pode ser transferido para outra conta", Color8(214, 214, 222), true))
+	return l
 
 
 static func kalima_minimo(classe: int, nivel_mapa: int) -> int:
@@ -377,6 +432,26 @@ static func _set_do_item(it: Dictionary) -> int:
 		return 0
 	var n := int(sets[d - 1])
 	return n if n != 0 and n != 255 and _extra.sets.has(str(n)) else 0
+
+
+# o item e ancient (tem set)?
+static func e_ancient(it: Dictionary) -> bool:
+	_carregar()
+	return _set_do_item(it) > 0
+
+
+# veste um set ancient inteiro? (HasFullAncientSetEquipped do OpenMU: todas as pecas do set)
+static func ancient_completo(itens: Array) -> bool:
+	_carregar()
+	var conta := {}
+	for it in itens:
+		var n := _set_do_item(it)
+		if n > 0:
+			conta[n] = conta.get(n, 0) + 1
+	for n in conta:
+		if conta[n] >= int(_extra.sets[str(n)].itens):
+			return true
+	return false
 
 
 # +5/+10 de forca, agilidade, energia ou vitalidade do ancient (CSItemOption::GetDefaultOptionText)
@@ -612,7 +687,7 @@ static func _opcoes(it: Dictionary, k: String, p: Dictionary, geracao: int, exc:
 		var qual := ""
 		if geracao > 0:
 			qual = OPCAO_ASA.get(k, {}).get((it.get("exc", 0) >> 4) & 3, OPCAO_ASA.get(k, {}).get(0, ""))
-		elif g <= 4 and k not in ["4,7", "4,15"]:
+		elif g <= 4 and k not in ["4,7", "4,15", "4,30"]:
 			qual = "dano"
 		elif g == 5:
 			qual = "maldicao" if n >= 21 and n <= 23 else "magia"
@@ -629,27 +704,311 @@ static func _opcoes(it: Dictionary, k: String, p: Dictionary, geracao: int, exc:
 			"bloqueio": l.append(_linha(t(90, [opcao * 5]), AZUL))
 			"defesa": l.append(_linha(t(91, [opcao * 4]), AZUL))
 			"vida": l.append(_linha(t(92, [opcao]), AZUL))
-	if geracao == 2:
+	if geracao >= 2:
 		var b: int = it.get("exc", 0)
-		if b & 1: l.append(_linha(t(740, [50 + lv * 5]), AZUL))
-		if b & 2: l.append(_linha(t(741, [50 + lv * 5]), AZUL))
-		if b & 4: l.append(_linha(t(742, [3]), AZUL))
-		if b & 8: l.append(_linha(t(954, [10 + lv * 5]), AZUL))
-	elif geracao == 3:
-		var b: int = it.get("exc", 0)
-		if b & 1: l.append(_linha(t(742, [5]), AZUL))
-		if b & 2: l.append(_linha(t(1673, [5]), AZUL))
-		if b & 4: l.append(_linha(t(1674, [5]), AZUL))
-		if b & 8: l.append(_linha(t(1675, [5]), AZUL))
+		var textos := [740, 741, 742, 954] if geracao == 2 else [742, 1673, 1674, 1675]
+		for i in 4:
+			if b & (1 << i):
+				l.append(_linha(_texto_tier(textos[i], valor_tier(it, i)), COR_TIER[tier_linha(it, i)]))
 	elif exc > 0:
 		var ataque := g <= 5 or k in JOIAS_ATAQUE
 		var magia := g == 5
-		var textos := [635, 634, 633, 632 if magia else 630, 631 if magia else 629, 628] if ataque else [622, 623, 624, 625, 626, 627]
-		var args := [[], [], [7], [2], [], []] if ataque else [[], [], [], [], [], []]
+		# bit 0 = Number 1 do OpenMU: ataque mana, vida, velocidade, dano %, dano por nivel, excelente;
+		# defesa zen, taxa de defesa, reflexo, reducao, mana, vida
+		var textos := [635, 634, 633, 632 if magia else 630, 631 if magia else 629, 628] if ataque else [627, 626, 625, 624, 623, 622]
 		for i in range(5, -1, -1):
 			if exc & (1 << i):
-				l.append(_linha(t(textos[i], args[i]), AZUL))
+				l.append(_linha(_texto_tier(textos[i], valor_tier(it, i)), COR_TIER[tier_linha(it, i)]))
 	return l
+
+
+# --- bonus de +13, +14 e +15 (ItemLevelBonus.cs do servidor, pedido do Murilo em 05/11/2026) ---
+# um a mais por nivel e somam (o +15 tem os 3); armas de uma mao nas duas maos somam os dois
+const BONUS_NIVEL := {
+	"luva": ["Max HP +600", "Defense +500", "Reflect damage +3%"],
+	"bota": ["Defense +300", "All stats +200", "Damage +4%"],
+	"calca": ["Excellent damage rate +4%", "Double damage rate +1%", "Ignore defense rate +1%"],
+	"armadura": ["Attack speed +40", "Critical damage rate +5%", "Damage reduction +2%"],
+	"elmo": ["Max HP +600", "Defense +500", "Max SD +8%"],
+	"escudo": ["Critical damage resistance +10%", "Excellent damage resistance +10%", "Return damage rate +2%"],
+	"arma": ["Excellent damage rate +5%", "Ignore defense rate +3%", "Damage +8%"],
+	"brinco": ["Defense +300", "Excellent damage rate +3%", "Damage reduction +3%"],
+	"anel": ["Max HP +300", "Defense +300", "Damage reduction +2%"],
+	"pendente": ["Excellent damage rate +2%", "Ignore defense rate +1%", "Double damage rate +1%"],
+	"asa": ["Max HP +500", "Damage +4%", "PvP damage +500"],
+}
+
+
+# o tipo do item pras casas que ele veste (a mesma regra do KindOf do servidor)
+static func tipo_bonus(it: Dictionary) -> String:
+	var casas: Array = (ItensMU.info(it)[2] as Array).map(func(c): return int(c))   # o JSON traz 10.0
+	if 237 in casas or 238 in casas:
+		return "brinco"
+	if 7 in casas:
+		return "asa"
+	if 10 in casas:
+		return "anel"
+	if 9 in casas:
+		return "pendente"
+	var g := int(it.get("grupo", -1))
+	if g >= 0 and g <= 5:
+		return "arma"
+	return {6: "escudo", 7: "elmo", 8: "armadura", 9: "calca", 10: "luva", 11: "bota"}.get(g, "")
+
+
+# --- gear score (05/11/2026, no jeito do print do Murilo: "Base Score" e "Grade Score" embaixo do nome) ---
+# Base Score: o item +0 sem opcao. Arma: dano medio (cajado: o maior entre dano medio e magia); elmo a bota: defesa x 2,5;
+# escudo: defesa x 6; asa: defesa x 2 + 60 por geracao; anel e pendente: nivel do item x 2; brinco: dano medio + defesa x 2.
+# Grade Score: o Base mais o nivel (+0 a +15), cada adicional pelo tier, Luck, skill, opcao (dano, defesa ou vida) e ancient.
+const SCORE_NIVEL := [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 35, 43, 52, 65, 80, 100]
+const SCORE_TIER := [0, 6, 12, 20, 30, 45]   # por linha: Comum, Incomum, Raro, Epico, Lendario
+const SCORE_SORTE := 15
+const SCORE_SKILL := 10
+const SCORE_OPCAO := 5   # por degrau da opcao (+4 = 1 ... +28 = 7; no anel e pendente, a vida 1 % a 7 %)
+const SCORE_ANCIENT := 25
+const COR_BASE_SCORE := Color8(255, 190, 60)
+const COR_GRADE_SCORE := Color8(200, 130, 255)
+# buff do gear score total (05/11/2026, print do Murilo): o servidor (GearScore.cs) soma o Grade Score de cada item
+# vestido e da defesa e dano +GS x c / 10 %, dano excelente +GS x c x 15 e vida +GS x c x 40 (c = 0,10)
+const GS_COEF := 0.10
+const GS_VERDE := Color8(60, 255, 90)
+static var _gs_base = null   # dados/gear_score_base.json (ferramentas/gear_score_tabela.py, tirado do banco do servidor)
+
+
+static func _tabela_gs() -> Dictionary:
+	if _gs_base == null:
+		_gs_base = {}
+		if FileAccess.file_exists("res://dados/gear_score_base.json"):
+			_gs_base = JSON.parse_string(FileAccess.get_file_as_string("res://dados/gear_score_base.json"))
+	return _gs_base
+
+
+# [base, grade] do item; vazio se nao e equipamento (joia, pocao, pet)
+static func gear_score(it: Dictionary) -> Array:
+	_carregar()
+	var k := ItensMU.chave(it)
+	var tab := _tabela_gs()
+	var tipo := tipo_bonus(it)
+	if (tab.is_empty() and tipo == "") or (not tab.is_empty() and not tab.has(k)):
+		return []
+	var p: Dictionary = _bmd.get(k, {})
+	var base := 0.0
+	if not tab.is_empty():
+		tipo = "tabela"   # o Base Score do servidor; a conta abaixo fica pra quando a tabela nao existe
+		base = float(tab[k])
+	match tipo:
+		"arma":
+			base = maxf((p.get("dano_min", 0) + p.get("dano_max", 0)) / 2.0, p.get("magia", 0) if int(it.grupo) == 5 else 0)
+		"escudo":
+			base = p.get("defesa", 0) * 6.0
+		"elmo", "armadura", "calca", "luva", "bota":
+			base = p.get("defesa", 0) * 2.5
+		"asa":
+			base = p.get("defesa", 0) * 2.0 + 60 * maxi(asa(k), 1)
+		"anel", "pendente":
+			base = p.get("nivel", 0) * 2.0
+		"brinco":
+			var b: Array = BRINCOS.get(k, [0, 0, 0])
+			base = (b[0] + b[1]) / 2.0 + b[2] * 2
+	var bs := int(round(base))
+	var grade := bs + int(SCORE_NIVEL[clampi(int(it.get("nivel", 0)), 0, 15)])
+	var geracao := asa(k)
+	if geracao != 1:
+		var bits: int = int(it.get("exc", 0)) & (0x0F if geracao > 0 else 0x3F)
+		for i in 6:
+			if bits & (1 << i):
+				grade += SCORE_TIER[tier_linha(it, i)]
+	if it.get("sorte", false):
+		grade += SCORE_SORTE
+	if it.get("skill", false):
+		grade += SCORE_SKILL
+	grade += SCORE_OPCAO * clampi(int(it.get("opcao", 0)), 0, 7)
+	if (int(it.get("anc", 0)) & 3) > 0:
+		grade += SCORE_ANCIENT
+	return [bs, grade]
+
+
+# soma do Grade Score do que esta vestido (casas 0 a 11 e os brincos); item quebrado nao conta, como no servidor
+static func gear_score_total(itens: Dictionary) -> int:
+	var t := 0
+	for s in range(0, 12) + [237, 238, 239]:
+		if itens.has(s) and int(itens[s].get("durabilidade", 0)) > 0:
+			var gs := gear_score(itens[s])
+			if not gs.is_empty():
+				t += gs[1]
+	return t
+
+
+# a caixa do buff, no jeito do print: nome, total e o que ele da
+static func linhas_bonus_gs(total: int) -> Array:
+	return [_linha("Gear Score Bonus", COR_BASE_SCORE, true), _vazia(),
+		_linha("Gear Score: %d" % total, AMARELO),
+		_linha("Defense Increase: +%.2f%%" % (total * GS_COEF / 10.0), GS_VERDE),
+		_linha("Damage Increase: +%.2f%%" % (total * GS_COEF / 10.0), GS_VERDE),
+		_linha("Excellent Damage: +%d" % int(total * GS_COEF * 15 + 0.001), GS_VERDE),
+		_linha("Maximum Life: +%d" % int(total * GS_COEF * 40 + 0.001), GS_VERDE),
+		_linha("Coefficient: %.2f" % GS_COEF, AMARELO)]
+
+
+static func linhas_score(it: Dictionary) -> Array:
+	var gs := gear_score(it)
+	if gs.is_empty():
+		return []
+	return [_linha("Base Score: %d" % gs[0], COR_BASE_SCORE), _linha("Grade Score: %d" % gs[1], COR_GRADE_SCORE)]
+
+
+# defesa que os bonus de +13 e +14 somam (luva, bota, elmo, brinco e anel), pra janela C bater com o servidor
+const DEFESA_NIVEL := {"luva": [0, 500, 0], "bota": [300, 0, 0], "elmo": [0, 500, 0], "brinco": [300, 0, 0], "anel": [0, 300, 0]}
+
+
+static func defesa_nivel(it: Dictionary) -> int:
+	var lv := int(it.get("nivel", 0))
+	var v: Array = DEFESA_NIVEL.get(tipo_bonus(it), []) if lv >= 13 else []
+	var d := 0
+	for n in range(13, mini(lv, 15) + 1):
+		d += v[n - 13] if v else 0
+	return d
+
+
+static func bonus_nivel(it: Dictionary) -> Array:
+	var l := []
+	var lv := int(it.get("nivel", 0))
+	var tipo := tipo_bonus(it) if lv >= 13 else ""
+	if tipo == "":
+		return l
+	for n in range(13, mini(lv, 15) + 1):
+		l.append(_linha("+%d %s" % [n, BONUS_NIVEL[tipo][n - 13]], VERMELHO))
+	return l
+
+
+# --- Excellent Bonus Options (ExcellentBonus.cs do servidor, pedido do Murilo em 05/11/2026) ---
+# todo item excelente de arma, escudo ou elmo a bota tem 2 status a mais, diferentes, cada um com o seu tier; arma e
+# escudo valem o dobro; comando so no item que o Dark Lord equipa. O servidor manda so a semente (0..2047, "bonus" do
+# item) e as 2 linhas saem dela pela mesma conta dos 2 lados (testes/bonus_excelente.gd confere com o servidor).
+const BONUS_FAIXA := [[25, 50], [50, 100], [75, 150], [125, 250], [150, 300]]
+const BONUS_FAIXA_TODOS := [[5, 15], [15, 30], [25, 50], [35, 75], [50, 100]]
+const BONUS_CHANCE_TIER := [50, 28, 15, 6, 1]   # ExcellentTiers.TierChances
+const BONUS_STATUS := ["Strength", "Agility", "Vitality", "Energy", "Command", "All Stats"]
+const BONUS_COMANDO := 4
+const BONUS_TODOS := 5
+static var _itens_bonus = null   # dados/itens_bonus.json (ferramentas/gear_score_tabela.py): chave -> [x1 ou x2, DL equipa]
+
+
+static func _hash_bonus(s: int, i: int) -> int:
+	var x := (s * 0x9E3779B1 + i * 0x85EBCA77) & 0xFFFFFFFF
+	x ^= x >> 15
+	x = (x * 0x2C1B3C6D) & 0xFFFFFFFF
+	x ^= x >> 12
+	x = (x * 0x297A2D39) & 0xFFFFFFFF
+	x ^= x >> 15
+	return x
+
+
+# as 2 linhas da semente: [status (BONUS_STATUS), tier 1..5, valor]; igual ao ExcellentBonus.Lines
+static func bonus_da_semente(semente: int, dobro: bool, dl: bool) -> Array:
+	var status := [0, 1, 2, 3]
+	if dl:
+		status.append(BONUS_COMANDO)
+	status.append(BONUS_TODOS)
+	var r := []
+	for k in 2:
+		var st: int = status[_hash_bonus(semente, k) % status.size()]
+		status.erase(st)
+		var x := _hash_bonus(semente, 2 + k) % 100
+		var tier := BONUS_CHANCE_TIER.size()
+		for i in BONUS_CHANCE_TIER.size():
+			x -= BONUS_CHANCE_TIER[i]
+			if x < 0:
+				tier = i + 1
+				break
+		var f: Array = (BONUS_FAIXA_TODOS if st == BONUS_TODOS else BONUS_FAIXA)[tier - 1]
+		var m := 2 if dobro else 1
+		r.append([st, tier, f[0] * m + _hash_bonus(semente, 4 + k) % (f[1] * m - f[0] * m + 1)])
+	return r
+
+
+# as linhas do item, ou [] (sem semente, item que nao pode ter, ou nao excelente)
+static func bonus_excelente(it: Dictionary) -> Array:
+	var s := int(it.get("bonus", -1))
+	if s < 0 or int(it.get("exc", 0)) == 0:
+		return []
+	if _itens_bonus == null:
+		_itens_bonus = {}
+		if FileAccess.file_exists("res://dados/itens_bonus.json"):
+			_itens_bonus = JSON.parse_string(FileAccess.get_file_as_string("res://dados/itens_bonus.json"))
+	var d = _itens_bonus.get(ItensMU.chave(it))
+	if d == null:
+		return []
+	return bonus_da_semente(s, int(d[0]) == 2, int(d[1]) == 1)
+
+
+static func linhas_bonus_excelente(it: Dictionary) -> Array:
+	var b := bonus_excelente(it)
+	if b.is_empty():
+		return []
+	var l := [_linha("Excellent Bonus Options", GS_VERDE)]
+	for x in b:
+		l.append(_linha("Increases %s +%d" % [BONUS_STATUS[x[0]], x[2]], COR_TIER[x[1]]))
+	return l
+
+
+# --- tiers dos excelentes e das opcoes de asa (ExcellentTiers.cs do servidor, aprovado em 04/11/2026) ---
+# 1 Comum, 2 Incomum, 3 Raro, 4 Epico, 5 Lendario (0 = sem tier); a cor da linha e o nome do item seguem o tier
+const NOME_TIER := ["", "Comum", "Incomum", "Raro", "Épico", "Lendário"]
+const COR_TIER := [AZUL, Color8(157, 157, 157), Color8(30, 255, 0), Color8(47, 143, 255), Color8(180, 92, 255), Color8(255, 128, 0)]
+# valor de cada tier por linha (bit 0..5); "+lv" soma 5 por nivel do item
+const VALOR_TIER := {
+	"ataque": [[16, 12, 8, 6, 4], [16, 12, 8, 6, 4], [15, 20, 25, 30, 40], [5, 6, 7, 8, 10], [40, 30, 20, 15, 10], [5, 6, 7, 8, 10]],
+	"defesa": [[5, 10, 15, 20, 25], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5]],
+	"asa2": [[25, 50, 75, 100, 125], [25, 50, 75, 100, 125], [1, 2, 3, 4, 5], [5, 10, 15, 20, 25]],
+	"asa3": [[1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5]],
+}
+
+
+# tier da linha do bit i: o que o servidor mandou, ou Raro (itens de antes e itens sem os bytes)
+static func tier_linha(it: Dictionary, i: int) -> int:
+	var l: Array = it.get("tiers", [])
+	return int(l[i]) if i < l.size() and int(l[i]) > 0 else 3
+
+
+# o melhor tier entre as linhas do item (0 = nenhuma linha com tier)
+static func melhor_tier(it: Dictionary) -> int:
+	var geracao := asa(ItensMU.chave(it))
+	if geracao == 1:
+		return 0
+	# na asa os bits 4 e 5 sao o numero da opcao alternativa, nao linhas
+	var b: int = int(it.get("exc", 0)) & (0x0F if geracao > 0 else 0x3F)
+	var m := 0
+	for i in 6:
+		if b & (1 << i):
+			m = maxi(m, tier_linha(it, i))
+	return m
+
+
+static func valor_tier(it: Dictionary, i: int) -> int:
+	var k := ItensMU.chave(it)
+	var geracao := asa(k)
+	var lista: String
+	if geracao >= 2:
+		lista = "asa2" if geracao == 2 else "asa3"
+	elif int(it.grupo) <= 5 or k in JOIAS_ATAQUE:
+		lista = "ataque"
+	else:
+		lista = "defesa"
+	var v: int = VALOR_TIER[lista][i][tier_linha(it, i) - 1]
+	if geracao == 2 and i != 2:
+		v += 5 * clampi(int(it.get("nivel", 0)), 0, 15)
+	return v
+
+
+# o texto do original com o numero do tier: "%d" recebe o valor; nos de numero fixo ("+4%%", "level/20") troca o ultimo
+static func _texto_tier(i: int, v: int) -> String:
+	_carregar()
+	var s: String = _txt.get(str(i), "?%d" % i)
+	if "%d" in s:
+		return s % [v]
+	var r := RegEx.create_from_string("\\d+(?!.*\\d)")
+	return r.sub(s, str(v)).replace("%%", "%")
 
 
 # Cada janela ganha uma camada filha por cima de tudo (z_index), pra caixa nao ficar embaixo da janela vizinha.

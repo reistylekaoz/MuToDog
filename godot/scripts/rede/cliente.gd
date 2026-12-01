@@ -46,6 +46,19 @@ signal pegou(slot: int, item: Dictionary)
 signal nao_pegou(motivo: int)
 signal zen(valor: int)
 signal inventario(itens: Dictionary)
+signal bau_joias(lista: Array)   # C1 FB 00: [{grupo, numero, quantidade}] na ordem da janela
+signal mercado(ofertas: Array, entregas: Array)   # C2 FB 10: os meus itens a venda e o que espera ser retirado
+signal eventos(lista: Array)   # C2 FB 20: horario dos eventos (tecla H)
+signal quests_main(lista: Array)   # C2 FB 30: main quests (QuestsMain.cs): [{cadeia, ativa, feitas, mortes}]
+signal quests_main_zoak(cadeia: int)   # C1 FB 31: falou com o Zoak do mapa dessa cadeia
+signal quests_main_morte(cadeia: int, ativa: int, mortes: int)   # C1 FB 32: morte contada
+signal reset_estado(e: Dictionary)   # C1 FB 34: reset e grand reset (GrandResetAction.EnviarEstadoAsync)
+signal colecoes(lista: Dictionary)   # C2 FB 40: colecoes (Colecoes.cs): {colecao: mascara das pecas entregues}
+var colecao_pedidos := {}   # colecao -> [indice do pedido de cada peca] (o ultimo FB 40)
+signal colecao_resultado(ok: bool, colecao: int, mascara: int)   # C1 FB 42: depois de cada entrega
+signal alma(total: int, livres: int, pontos: Array)   # C2 FB 50: pontos de alma (Alma.cs)
+signal aura_forca(quem: int, degrau: int, gs: int)     # C1 FB 70: aura por forca de um jogador (AuraForca.cs)
+signal mercado_passe(codigo: String)   # C1 FB 14: passe de 2 min pro site saber de que conta e
 signal item_movido(slot: int, item: Dictionary, armazem: int)   # armazem: 0 inventario, 2 bau, 3 maquina do caos
 signal item_nao_moveu
 signal item_removido(slot: int)
@@ -59,7 +72,7 @@ signal skill_saiu(indice: int, numero: int)
 signal skill_animacao(skill: int, quem: int, alvo: int)
 signal area_animacao(skill: int, quem: int, x: int, y: int, giro: int)
 signal efeito(ativo: bool, quem: int, efeito: int)
-signal aparencia_mudou(quem: int, slot: int, chave: String, nivel: int)
+signal aparencia_mudou(quem: int, slot: int, chave: String, nivel: int, exc: bool, anc: bool)
 signal janela_npc(tipo: int)
 signal dialogo_npc(npc: int, contribuicao: int)   # C3 F9 01: NPC de conversa (Elf Soldier, Gens), numero do monstro e a contribuicao no Gens
 signal loja(itens: Dictionary, tipo: int)   # tipo 0 normal (loja ou bau), 3 maquina do caos
@@ -238,6 +251,24 @@ signal personagem_foco(nome: String)                   # C1 F3 15: o servidor co
 signal futebol_tempo(segundos: int)                    # C1 F3 22: relogio da partida de Battle Soccer
 signal evento_mapa(ligado: bool, evento: int)          # C1 0B: invasao do dragao vermelho (1) ou dourado (3)
 signal skill_monstro(skill: int, id: int, alvo: int, ok: bool)   # C1 69: skill de monstro (Selupan, Crywolf, Imperial)
+# boss da casa (06/11, DisputaDano.cs no servidor): C1 FA 01 a cada meio segundo perto do boss e C1 FA 02 no fim
+# (resultado 0 = morreu, 1 = ninguem mais na disputa). d: id, numero, vida, vida_max, dano_lider, meu_dano, posicao
+# (0 = fora da disputa), quantos, lider
+signal boss_barra(d: Dictionary)
+signal boss_fim(id: int, resultado: int, vencedor: String)
+signal boss_golpe(id: int, tipo: int, espera: float, areas: Array, impacto: bool)   # C1 FA 03/04 (07/11/2026)
+# Dungeon das 3 etapas (15/11, DungeonEtapasContext.cs): C1 FA 20 painel a cada segundo (estado 0 esperando, 1 jogando,
+# 2 fim; segundos da espera, monstros vivos, etapa, horda, hordas); C1 FA 21 falou com o Guardiao (1 = lider ou sozinho);
+# C2 FA 22 monstros vivos pro minimapa ([x, y, tipo] com tipo 0 horda, 1 subchefe, 2 boss, 3 portal; 24/11: so o que a
+# nevoa ja revelou)
+signal dungeon_painel(d: Dictionary)
+signal dungeon_npc(lider: bool)
+signal dungeon_mapa(pontos: Array)
+# 24/11: C2 FA 24 nevoa da party (andar 1 a 3 e 512 bytes, um bit por casa de 4x4 tiles, bit = cy * 64 + cx)
+signal dungeon_nevoa(andar: int, bits: PackedByteArray)
+# 24/11: C1 FA 25 pisou ou clicou no portal (etapa de destino, 1 a 3): a caixa pergunta; o Sim manda "/dungeon portal"
+signal dungeon_portal(etapa: int)
+signal item_personal
 signal fichas(resultado: int, registradas: int, na_mochila: int)   # C1 94: janela do Golden Archer (Rena)
 signal estagio_skill(id: int, skill: int, estagio: int)          # C1 BA: carga da Nova
 signal corrente(skill: int, id: int, alvos: Array)     # C1 BF 0A: Chain Lightning, de quem e os alvos em ordem
@@ -390,6 +421,12 @@ func skill_acertos(skill: int, x: int, y: int, anim: int, alvos: Array) -> void:
 # Teleport (skill 6): o mesmo pedido do portal, com portao 0 e o tile de destino
 func teleporte(x: int, y: int) -> void:
 	con.enviar(PackedByteArray([0xC3, 0, 0x1C, 0, 0, 0, x & 0xFF, y & 0xFF]))
+
+
+# 15/11: InstantMoveRequest (C1 15 x y): o RF pula pro lado do alvo no Beast Uppercut, Chain Drive e Dragon Slasher
+# (CMonkSystem::SendAttackPacket manda o SendInstantMoveRequest pro tile antes do alvo)
+func mover_ja(x: int, y: int) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0x15, x & 0xFF, y & 0xFF]))
 
 
 # Teleport Ally (skill 15): id do aliado em little endian e o tile perto de mim
@@ -618,6 +655,108 @@ func cacada_entrar_pedir(preco: int) -> void:
 # C1 B2 09 tipo 3: o preco da Land of Trials (CUIGateKeeper::SendEnteranceFee; o valor vai em BE32 como os outros impostos)
 func cacada_preco(preco: int) -> void:
 	cs_pedir(0x09, PackedByteArray([3, (preco >> 24) & 0xFF, (preco >> 16) & 0xFF, (preco >> 8) & 0xFF, preco & 0xFF]))
+
+
+# --- bau de joias (10/11, servidor GameServer/MessageHandler/BancoJoiasHandlerPlugIn.cs) ---
+# C1 FB 00 pede o saldo; 01 guarda a pilha do slot; 02 retira (grupo, numero LE16, qtd LE32); 03 separa a pilha
+func pedir_bau_joias() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x00]))
+
+
+func guardar_joia(slot: int) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x01, slot]))
+
+
+func retirar_joia(grupo: int, numero: int, qtd: int) -> void:
+	var p := PackedByteArray([0xC1, 0, 0xFB, 0x02, grupo, numero & 0xFF, (numero >> 8) & 0xFF])
+	p.append_array(_le4(qtd))
+	con.enviar(p)
+
+
+func separar_pilha(slot: int, qtd: int) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x03, slot, clampi(qtd, 1, 254)]))
+
+
+# 04 junta todas as joias do bau soltas na mochila (botao Agrupar); o servidor manda as pilhas novas e os sumicos
+func agrupar_joias() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x04]))
+
+
+# --- mercado (10/11, servidor GameLogic/MercadoJoias.cs): 10 vende, 11 cancela, 12 lista, 13 retira, 14 passe do site ---
+func vender_mercado(slot: int, grupo: int, numero: int, preco: int) -> void:
+	var p := PackedByteArray([0xC1, 0, 0xFB, 0x10, slot, grupo, numero & 0xFF, (numero >> 8) & 0xFF])
+	p.append_array(_le4(preco))
+	con.enviar(p)
+
+
+func cancelar_oferta(id: int) -> void:
+	var p := PackedByteArray([0xC1, 0, 0xFB, 0x11])
+	p.append_array(_le4(id))
+	con.enviar(p)
+
+
+func pedir_mercado() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x12]))
+
+
+func retirar_entrega(id: int) -> void:
+	var p := PackedByteArray([0xC1, 0, 0xFB, 0x13])
+	p.append_array(_le4(id))
+	con.enviar(p)
+
+
+func pedir_passe_site() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x14]))
+
+
+# horario dos eventos (GameLogic/AgendaEventos.cs): C1 FB 20 pede, C2 FB 20 responde
+func pedir_eventos() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x20]))
+
+
+# reset e grand reset (GameLogic/Resets/GrandResetAction.cs): FB 34 pede o estado, 35 faz o reset, 36 o grand reset
+func pedir_reset() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x34]))
+
+
+func fazer_reset(grand: bool) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x36 if grand else 0x35]))
+
+
+# colecoes (GameLogic/Colecoes.cs): FB 40 pede a lista, 41 [slot] entrega a peca da mochila
+func pedir_colecoes() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x40]))
+
+
+# carrinho da colecao (12/11): compra a peca com zen, sem o item; a resposta e o C1 FB 42 e o C2 FB 40
+func comprar_colecao(colecao: int, peca: int) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x43, colecao, peca]))
+
+
+func entregar_colecao(slot: int) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x41, slot]))
+
+
+# alma (GameLogic/Alma.cs): FB 50 pede o estado, 51 [elemento, qtd] poe pontos, 52 [0 zen, 1 joias] refaz
+func pedir_alma() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x50]))
+
+
+func por_alma(elemento: int, qtd: int) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x51, elemento, qtd]))
+
+
+func refazer_alma(joias: bool) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x52, 1 if joias else 0]))
+
+
+# main quests (GameLogic/QuestsMain.cs): FB 30 pede o estado; 31 aceita, 32 entrega e 33 abandona a da cadeia
+func pedir_quests_main() -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, 0x30]))
+
+
+func quest_main(acao: int, cadeia: int) -> void:
+	con.enviar(PackedByteArray([0xC1, 0, 0xFB, acao, cadeia]))
 
 
 # C1 F5 00: a lista dos comandos de chat (uma vez depois de entrar)
@@ -1546,6 +1685,135 @@ func _tratar(p: PackedByteArray) -> void:
 				cacada_entrar.emit(p[4])
 				return
 	match cod:
+		0xFB:
+			# saldo do bau de joias: n x [grupo, numero LE16, qtd LE32]
+			if p[0] == 0xC1 and p.size() >= 5 and p[3] == 0x00:
+				var l := []
+				for i in p[4]:
+					var o: int = 5 + i * 7
+					if o + 7 <= p.size():
+						l.append({"grupo": p[o], "numero": p[o + 1] | (p[o + 2] << 8), "quantidade": _ler_le(p, o + 3)})
+				bau_joias.emit(l)
+				return
+			if p[0] == 0xC1 and p.size() >= 28 and p[3] == 0x14:
+				mercado_passe.emit(p.slice(4, 28).get_string_from_ascii())
+				return
+			# main quests: [n] + n x [cadeia, ativa, feitas, mortes LE32]
+			if p[0] == 0xC2 and p.size() >= 6 and p[4] == 0x30:
+				var lq := []
+				for i in p[5]:
+					var oq: int = 6 + i * 7
+					if oq + 7 <= p.size():
+						lq.append({"cadeia": p[oq], "ativa": p[oq + 1], "feitas": p[oq + 2], "mortes": _ler_le(p, oq + 3)})
+				quests_main.emit(lq)
+				return
+			# colecoes: [n] + n x [colecao, mascara, pedido da peca 0..4] (indices no "pedidos" do colecoes.json; cada
+			# personagem tem os seus, Colecoes.PedidoDe). Os pedidos ficam em colecao_pedidos antes do sinal.
+			if p[0] == 0xC2 and p.size() >= 6 and p[4] == 0x40:
+				var lc := {}
+				colecao_pedidos = {}
+				for i in p[5]:
+					var o := 6 + i * 7
+					if o + 6 < p.size():
+						if p[o + 1] != 0:
+							lc[p[o]] = p[o + 1]
+						colecao_pedidos[p[o]] = Array(p.slice(o + 2, o + 7))
+				colecoes.emit(lc)
+				return
+			if p[0] == 0xC1 and p.size() >= 7 and p[3] == 0x42:
+				colecao_resultado.emit(p[4] != 0, p[5], p[6])
+				return
+			# aura por forca: id BE16 (o proprio vem como o meu_id), degrau 0-7, GS LE16
+			if p[0] == 0xC1 and p.size() >= 9 and p[3] == 0x70:
+				aura_forca.emit(((p[4] << 8) | p[5]) & 0x7FFF, p[6], _le(p, 7))
+				return
+			# alma: total LE16, livres LE16, 16 x pontos
+			if p[0] == 0xC2 and p.size() >= 9 and p[4] == 0x50:
+				alma.emit(_le(p, 5), _le(p, 7), Array(p.slice(9)))
+				return
+			# reset: ligado, resets LE16, limite LE16, nivel LE16, zen LE32, pontos LE32; grand, limite, resets LE16, zen LE32, pontos LE32
+			if p[0] == 0xC1 and p.size() >= 31 and p[3] == 0x34:
+				reset_estado.emit({"ligado": p[4] != 0, "resets": _le(p, 5), "limite": _le(p, 7), "nivel": _le(p, 9),
+					"zen": _ler_le(p, 11), "pontos": _ler_le(p, 15), "grand": p[19], "grand_limite": p[20],
+					"grand_resets": _le(p, 21), "grand_zen": _ler_le(p, 23), "grand_pontos": _ler_le(p, 27)})
+				return
+			if p[0] == 0xC1 and p.size() >= 5 and p[3] == 0x31:
+				quests_main_zoak.emit(p[4])
+				return
+			if p[0] == 0xC1 and p.size() >= 10 and p[3] == 0x32:
+				quests_main_morte.emit(p[4], p[5], _ler_le(p, 6))
+				return
+			# horario dos eventos: [n] + n x [tipo, duracao LE16, nivel min LE16, nivel max LE16, n horas, horas LE16 (UTC)]
+			if p[0] == 0xC2 and p.size() >= 6 and p[4] == 0x20:
+				var lev := []
+				var oe := 6
+				for i in p[5]:
+					if oe + 8 > p.size():
+						break
+					var e := {"tipo": p[oe], "duracao": _le(p, oe + 1), "nivel_min": _le(p, oe + 3), "nivel_max": _le(p, oe + 5), "horas": []}
+					var nh: int = p[oe + 7]
+					oe += 8
+					for j in nh:
+						if oe + 2 <= p.size():
+							e.horas.append(_le(p, oe))
+						oe += 2
+					lev.append(e)
+				eventos.emit(lev)
+				return
+			# mercado: [n ofertas, n entregas] + ofertas de 23 bytes + entregas de 17
+			if p[0] == 0xC2 and p.size() >= 7 and p[4] == 0x10:
+				var lo := []
+				var le := []
+				var o := 7
+				for i in p[5]:
+					if o + 23 > p.size():
+						break
+					lo.append({"id": _ler_le(p, o), "moeda_grupo": p[o + 4], "moeda_numero": p[o + 5] | (p[o + 6] << 8),
+						"preco": _ler_le(p, o + 7), "item": item_de(p, o + 11)})
+					o += 23
+				for i in p[6]:
+					if o + 17 > p.size():
+						break
+					le.append({"id": _ler_le(p, o), "motivo": p[o + 4], "item": item_de(p, o + 5)})
+					o += 17
+				mercado.emit(lo, le)
+				return
+		0xFA:
+			if p[0] == 0xC1 and p.size() >= 36 and p[3] == 0x01:
+				boss_barra.emit({"id": p[4] | (p[5] << 8), "numero": p[6] | (p[7] << 8), "vida": _ler_le(p, 8),
+					"vida_max": maxi(1, _ler_le(p, 12)), "dano_lider": _ler_le(p, 16), "meu_dano": _ler_le(p, 20),
+					"posicao": p[24], "quantos": p[25], "lider": _ler_texto(p, 26, 10)})
+			elif p[0] == 0xC1 and p.size() >= 17 and p[3] == 0x02:
+				boss_fim.emit(p[4] | (p[5] << 8), p[6], _ler_texto(p, 7, 10))
+			elif p[0] == 0xC1 and p.size() >= 9 and (p[3] == 0x03 or p[3] == 0x04):
+				# golpe especial do boss: areas de 5 bytes (x, y, raio de dentro, raio de fora, segura)
+				var areas: Array = []
+				for i in mini(p[8], (p.size() - 9) / 5):
+					var o := 9 + i * 5
+					areas.append([p[o], p[o + 1], p[o + 2], p[o + 3], p[o + 4] == 1])
+				boss_golpe.emit(p[4] | (p[5] << 8), p[6], p[7] / 10.0, areas, p[3] == 0x04)
+			elif p[0] == 0xC1 and p.size() >= 12 and p[3] == 0x20:
+				dungeon_painel.emit({"estado": p[4], "segundos": p[5] | (p[6] << 8), "vivos": p[7] | (p[8] << 8),
+					"etapa": p[9], "mortos": p[10], "chefes": p[11], "lider": p.size() < 13 or p[12] == 1, "dificuldade": p[13] if p.size() >= 14 else 1})
+			elif p[0] == 0xC1 and p.size() >= 5 and p[3] == 0x21:
+				dungeon_npc.emit(p[4] == 1)
+			elif p[0] == 0xC1 and p.size() >= 5 and p[3] == 0x25:
+				dungeon_portal.emit(p[4])
+			elif p[0] == 0xC2 and p.size() >= 6 and p[4] == 0x22:
+				var pts: Array = []
+				for i in mini(p[5], (p.size() - 6) / 3):
+					pts.append([p[6 + i * 3], p[7 + i * 3], p[8 + i * 3]])
+				dungeon_mapa.emit(pts)
+			elif p[0] == 0xC2 and p.size() >= 6 + 512 and p[4] == 0x24:
+				dungeon_nevoa.emit(p[5], p.slice(6, 6 + 512))
+			elif p[0] == 0xC2 and p.size() >= 7 and p[4] == 0x23:
+				# Item Personal: [n(2)] e pares [lugar (0 mochila, 1 bau), slot]
+				ItensMU.personal_inv = {}
+				ItensMU.personal_bau = {}
+				for i in mini((p[5] << 8) | p[6], (p.size() - 7) / 2):
+					(ItensMU.personal_bau if p[7 + i * 2] == 1 else ItensMU.personal_inv)[p[8 + i * 2]] = true
+				print("TESTE personal mochila %s bau %s" % [ItensMU.personal_inv.keys(), ItensMU.personal_bau.keys()])
+				item_personal.emit()
 		0x0B:
 			if p[0] == 0xC1 and p.size() >= 5:
 				evento_mapa.emit(p[3] != 0, p[4])
@@ -1649,8 +1917,11 @@ func _tratar(p: PackedByteArray) -> void:
 				var it := p.slice(5, 17)
 				var vazio := it[0] == 0xFF and it[5] == 0xFF
 				var g: int = 0 if vazio else it[1] & 0x0F
-				aparencia_mudou.emit(((p[3] << 8) | p[4]) & 0x7FFF, it[1] >> 4,
-					"" if vazio else "%d,%d" % [it[5] >> 4, it[0] | ((it[3] & 0x80) << 1)], g * 2 + 1 if g > 0 else 0)
+				# slots depois dos 0-11 chegam cortados nos 4 bits: 13 e 14 = brincos (237/238), 15 = pet (239)
+				var slot: int = {13: 237, 14: 238, 15: 239}.get(it[1] >> 4, it[1] >> 4)
+				aparencia_mudou.emit(((p[3] << 8) | p[4]) & 0x7FFF, slot,
+					"" if vazio else "%d,%d" % [it[5] >> 4, it[0] | ((it[3] & 0x80) << 1)], g * 2 + 1 if g > 0 else 0,
+					not vazio and (it[3] & 0x3F) > 0, not vazio and (it[4] & 3) in [1, 2])
 		0x28:
 			item_removido.emit(p[3])
 		0x2A:
@@ -2343,10 +2614,17 @@ static func aparencia(a: PackedByteArray) -> Dictionary:
 		e[7] = "13,30" if w == -30 else "12,%d" % w
 	elif tipo == 12 and a[17] >> 5 > 0:
 		e[7] = "12,%d" % (129 + (a[17] >> 5))
-	# ajudante: 0 anjo, 1 imp, 2 unicornio; 3 = nenhum ou dinorant/cavalo/fenrir
+	# rodada 29 (openmu-pet-slot.patch): pet no 239 e montaria no 8, os dois juntos.
+	# pet: 0 anjo, 1 imp nos 2 bits de baixo do 5 (2 = Uniria quando nao tem pet); pets de cash nos 3 bits de cima do 16
 	var pet: int = a[5] & 0x03
-	if pet < 3:
-		e[8] = "13,%d" % pet
+	if pet < 2:
+		e[239] = "13,%d" % pet
+	var cash: int = a[16] >> 5
+	if cash > 0 and not e.has(239):
+		e[239] = "13,%d" % {1: 64, 2: 65, 3: 123, 4: 67, 5: 106, 7: 80}.get(cash, 64)
+	# montaria: Uniria (2 no byte 5, ou bit 1 do 17 quando o pet ocupa o 5), Dinorant, Fenrir, Dark Horse
+	if pet == 2 or a[17] & 0x02:
+		e[8] = "13,2"
 	elif a[10] & 0x01:
 		e[8] = "13,3"
 	elif a[12] & 0x04:
@@ -2363,6 +2641,18 @@ static func aparencia(a: PackedByteArray) -> Dictionary:
 		if g > 0 and e.has(i):
 			niveis[i] = g * 2 + 1
 	e["niveis"] = niveis
+	# excelente no byte 10 e ancient no 11, com a mesma mascara do numero da peca (byte 9);
+	# arma direita 0x04, esquerda 0x02 (ChangeCharacterExt); bit 0 do 11 = set ancient inteiro
+	var excs := {}
+	var ancs := {}
+	var mascaras := {0: 0x04, 1: 0x02, 2: 0x80, 3: 0x40, 4: 0x20, 5: 0x10, 6: 0x08}
+	for s in mascaras:
+		if e.has(s):
+			excs[s] = (a[10] & mascaras[s]) != 0
+			ancs[s] = (a[11] & mascaras[s]) != 0
+	e["exc"] = excs
+	e["anc"] = ancs
+	e["anc_completo"] = (a[11] & 0x01) != 0
 	return e
 
 
@@ -2390,8 +2680,36 @@ static func item_de(p: PackedByteArray, o: int) -> Dictionary:
 		"sorte": (p[o + 1] & 0x04) != 0, "skill": (p[o + 1] & 0x80) != 0, "exc": p[o + 3] & 0x3F,
 		"durabilidade": p[o + 2], "opcao": (p[o + 1] & 0x03) | ((p[o + 3] & 0x40) >> 4), "anc": p[o + 4],
 		"bytes": p.slice(o, o + 12),
-		# tier do excelente da Box of Kundun (patch do servidor): sem socket (byte 7 = 0xFF) e 0xE0 | tier no ultimo byte
-		"tier": (p[o + 11] & 0x0F) if o + 12 <= p.size() and p[o + 7] == 0xFF and (p[o + 11] & 0xF0) == 0xE0 else 0}
+		# tier do excelente da Box of Kundun (patch do servidor): sem socket (byte 7 = 0xFF) e 0xE0 | tier no ultimo byte;
+		# com a semente dos Excellent Bonus Options o tier vem junto dela (_bonus_de)
+		"tier": _bonus_de(p, o)[1] if _bonus_de(p, o)[0] >= 0 else ((p[o + 11] & 0x0F) if o + 12 <= p.size() and p[o + 7] == 0xFF and (p[o + 11] & 0xF0) == 0xE0 else 0),
+		"bonus": _bonus_de(p, o)[0],
+		"tiers": _tiers_de(p, o)}
+
+
+# semente dos Excellent Bonus Options (ExcellentBonus.cs do servidor): item sem socket com os 6 bits de cima dos
+# bytes 8..10 diferentes de 0x3F; v = (esses bits << 8) | ultimo byte = tier da Kundun * 2048 + semente.
+# [semente, tier da Kundun], ou [-1, 0]
+static func _bonus_de(p: PackedByteArray, o: int) -> Array:
+	if o + 12 > p.size() or p[o + 7] != 0xFF or (p[o + 8] >> 2) == 0x3F:
+		return [-1, 0]
+	var v := ((p[o + 8] >> 2) << 8) | p[o + 11]
+	return [v & 0x7FF, v >> 11]
+
+
+# tiers das linhas excelentes e de asa (ExcellentTiers do servidor): item sem socket leva nos bytes 8..10
+# (big endian) 3 bits por linha, linha n (bit n do exc) em 3 * n; 7 = sem linha. [] = nao veio (vale Raro)
+static func _tiers_de(p: PackedByteArray, o: int) -> Array:
+	if o + 12 > p.size() or p[o + 7] != 0xFF:
+		return []
+	var b := ((p[o + 8] << 16) | (p[o + 9] << 8) | p[o + 10]) & 0x3FFFF   # os 6 bits de cima sao da semente (_bonus_de)
+	if b == 0x3FFFF:
+		return []
+	var l := []
+	for n in 6:
+		var x := (b >> (3 * n)) & 7
+		l.append(x if x >= 1 and x <= 5 else 0)
+	return l
 
 
 static func _le(p: PackedByteArray, o: int) -> int:

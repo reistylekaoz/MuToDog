@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc73-fa82-7200-a60b-bfcfd91a4462",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "dark fantasy MMORPG key art, painterly, cinematic warm torchlight, rich gold and deep brown palette, no text, no logo, a grinning goblin merchant king on a throne inside a treasure vault full of gold, jewels, potions and weapons, candles and hanging chains, empty dark space on the left",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794431515299,
+ "started_at": 1794431515310,
+ "finished_at": 1794431523469,
+ "expires_at": 1794690723469,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc73-fa82-7200-a60b-bfcfd91a4462_0.png?Expires=1794690723&Signature=WPpr9NYEm-WqNSXeUCIGX76legZOr7T6xncpb3WrCXFsz3Oh891kDrE9bkaXYCA0IkwFv2OTioMxClhZdgjEPZ-mtbgExtH4NM6ZaIDhjTvHzoYBokjzrexDBct5~FPZU8MPetl0kup22gaSrfyVsz-JljeJToXdcDtypbq2Kq~lOzKG0V9fh6a9dRrSz7MWyL7-~kIu9wGT7UQn47PixFRWr4Py1U4s6KuITgCvnlDN~UDGQ3FIJnTGC8cRBGXqO746lc86CX8QJV5uROBWjtOnn422C-Wuq12F5~RQYqF-EpLm98jKh4zO8gXuZQE7lfGxKDG8P9FvGTctBQCrtg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

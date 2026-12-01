@@ -16,7 +16,7 @@ const VOAM := {
 	5: [["bicho_morcego"], 5, 1.0, "morcego"],
 	8: [["bicho_peixe2", "bicho_peixe3"], 24, 0.3, "cardume"],
 	# Icarus (CreateDragon): 3 dragoes (Monster32, acao 7) voando reto 6 m abaixo do heroi
-	11: [["bicho_dragao"], 3, 0.0, "dragao"],
+	# (desligado em 12/11: a Crimson Icarus tem chao) 11: [["bicho_dragao"], 3, 0.0, "dragao"],
 }
 # mundo -> [modelos, quantos, velocidade x escala, escala minima, maxima, onde pode andar]
 const ANDAM := {

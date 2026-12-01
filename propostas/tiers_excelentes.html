@@ -1,0 +1,441 @@
+<title>Tiers dos Excelentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --fundo:#0f0d0b; --placa:#191511; --placa2:#211b15; --linha:#3a3026; --texto:#ece4d6; --apagado:#a59683;
+  --ouro:#d9b46a; --ouro-claro:#f2d48c; --ouro-escuro:#8a6a2e;
+  --t0:#9d9d9d; --t1:#1eff00; --t2:#2f8fff; --t3:#b45cff; --t4:#ff8000; --t5:#e6262e;
+  --ok:#5fd28a; --alerta:#ff6b5b;
+  --display:"Cinzel", "Trajan Pro", Georgia, serif;
+  --corpo:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--fundo);color:var(--texto);font:16px/1.5 var(--corpo);padding-inline:16px;padding-block:20px 120px}
+.pagina{max-width:1180px;margin:0 auto;display:grid;gap:24px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:.02em}
+h1{font-size:clamp(26px,4vw,38px);color:var(--ouro-claro)}
+h2{font-size:19px;color:var(--ouro)}
+p{margin:0}
+.topo{display:grid;gap:12px}
+.topo p{color:var(--apagado);max-width:68ch}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:4px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--placa);width:fit-content}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--apagado)}
+.status[data-s="aprovado"] i{background:var(--ok)} .status[data-s="aprovado"]{border-color:#2f6b47}
+.status[data-s="mudou"] i{background:var(--t4)}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda b{width:12px;height:12px;border-radius:2px;display:inline-block}
+.legenda .travado{opacity:.55}
+.grade{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media (max-width:900px){.grade{grid-template-columns:minmax(0,1fr)}}
+.coluna{display:grid;gap:20px}
+.grupo{background:var(--placa);border:1px solid var(--linha);border-radius:6px;padding:18px;display:grid;gap:14px}
+.grupo>header{display:grid;gap:4px}
+.grupo>header p{color:var(--apagado);font-size:14px}
+.cab{display:grid;grid-template-columns:minmax(150px,1.1fr) repeat(5,minmax(52px,1fr));gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--apagado)}
+.cab span:not(:first-child){text-align:center;border-bottom:2px solid currentColor;padding-bottom:2px}
+.linha{display:grid;grid-template-columns:minmax(150px,1.1fr) repeat(5,minmax(52px,1fr));gap:6px;align-items:center;padding-top:10px;border-top:1px solid var(--linha)}
+.nome{display:grid;gap:2px}
+.nome strong{font-weight:500}
+.nome small{color:var(--apagado);font-size:13px}
+.campo{display:grid;gap:2px;justify-items:center}
+.campo input{width:100%;min-width:0;background:var(--placa2);color:var(--texto);border:1px solid var(--linha);border-bottom:3px solid var(--cor);border-radius:4px;padding:7px 4px;font:500 15px var(--mono);text-align:center;font-variant-numeric:tabular-nums}
+.campo input:focus{outline:2px solid var(--ouro);outline-offset:1px}
+.campo input[aria-invalid="true"]{border-color:var(--alerta)}
+.campo em{font-style:normal;font-size:11px;color:var(--apagado);font-family:var(--mono)}
+@media (max-width:560px){
+  .cab{display:none}
+  .linha{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .linha .nome{grid-column:1/-1}
+  .campo::before{content:attr(data-tier);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--cor)}
+}
+.aviso{font-size:13px;color:var(--t4)}
+.lateral{display:grid;gap:20px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:900px){.lateral{position:static}}
+.dica{background:rgba(8,6,5,.94);border:1px solid #5b4a2e;outline:1px solid #000;box-shadow:0 0 0 3px #1b140c, 0 10px 30px rgba(0,0,0,.6);padding:16px 14px;text-align:center;display:grid;gap:3px;font-size:14px}
+.dica .titulo{font-weight:700;font-size:16px;margin-bottom:6px}
+.dica .base{color:#d8d8d8}
+.dica .req{color:#c9c9c9;margin-top:6px}
+.dica .exc{font-weight:500}
+.dica .joia{font-size:12px;color:var(--apagado);margin-top:4px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px var(--corpo);border-radius:4px;padding:9px 14px;border:1px solid var(--linha);background:var(--placa2);color:var(--texto);cursor:pointer}
+button:hover{border-color:var(--ouro-escuro)}
+button:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+button.seg[aria-pressed="true"]{border-color:var(--ouro);color:var(--ouro-claro)}
+.aprovar{background:linear-gradient(#e0bd72,#a8802f);color:#1a1206;border-color:#f2d48c;font-family:var(--display);font-weight:800;letter-spacing:.04em;font-size:16px;padding:12px 18px;width:100%}
+.aprovar:disabled{opacity:.45;cursor:not-allowed}
+.mini{display:grid;gap:10px}
+.mini .par{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center}
+.mini .par label{display:flex;align-items:center;gap:8px}
+.mini .par label b{width:10px;height:10px;border-radius:2px}
+.mini input,.mini select,textarea{background:var(--placa2);color:var(--texto);border:1px solid var(--linha);border-radius:4px;padding:6px 8px;font:500 15px var(--mono);width:100%}
+.mini select{font-family:var(--corpo)}
+.soma{font-size:13px;font-family:var(--mono);color:var(--apagado)}
+.soma[data-ruim="true"]{color:var(--alerta)}
+textarea{font-family:var(--corpo);min-height:84px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--ouro)}
+.salvo{font-size:13px;color:var(--apagado);min-height:1.2em}
+.fixas{font-size:14px;color:var(--apagado);display:grid;gap:4px;padding-left:18px;margin:0}
+@media (prefers-reduced-motion:no-preference){button,input{transition:border-color .15s}}
+</style>
+
+<div class="pagina">
+  <section class="topo">
+    <h1>Tiers dos Excelentes</h1>
+    <p>Cada linha de adicional excelente ganha um tier. Troque os números do jeito que achar melhor: a caixa do item ao lado mostra na hora como fica no jogo. O que você muda fica salvo sozinho. Quando estiver do seu jeito, clique em <strong>Aprovar</strong> e eu implemento exatamente o que estiver aqui.</p>
+    <div class="status" id="status" data-s="rascunho"><i></i><span id="statusTexto">Rascunho</span></div>
+    <div class="legenda" id="legenda"></div>
+  </section>
+
+  <div class="grade">
+    <div class="coluna" id="grupos"></div>
+
+    <aside class="lateral">
+      <section class="grupo">
+        <header><h2>Como fica no jogo</h2><p>Item de exemplo, sorteado com as chances de baixo.</p></header>
+        <div class="botoes" id="tiposDica"></div>
+        <div class="dica" id="dica" aria-live="polite"></div>
+        <div class="botoes">
+          <button type="button" id="sortear">Sortear outro</button>
+          <button type="button" class="seg" id="comJoia" aria-pressed="false">Com a joia (4ª linha)</button>
+        </div>
+      </section>
+
+      <section class="grupo">
+        <header><h2>Drop</h2><p>Cada linha sorteia o seu tier sozinha.</p></header>
+        <div class="mini" id="chances"></div>
+        <div class="soma" id="somaChances"></div>
+        <h3 style="font-size:15px;color:var(--ouro);margin-top:6px">Quantas linhas o item cai</h3>
+        <div class="mini" id="qtdLinhas"></div>
+        <div class="soma" id="somaLinhas"></div>
+        <ul class="fixas">
+          <li>No máximo 4 linhas por item.</li>
+          <li>No drop, no máximo 3. A 4ª só pela joia futura, com tier sorteado pela mesma tabela.</li>
+          <li>O mesmo adicional não repete no item.</li>
+          <li>Único (vermelho) fica reservado, fora por enquanto.</li>
+        </ul>
+      </section>
+
+      <section class="grupo">
+        <header><h2>Regras</h2></header>
+        <label class="check"><input type="checkbox" id="nomeCor"> <span>Nome do item na cor da melhor linha (desligado: nome verde, como hoje)</span></label>
+        <div class="mini">
+          <div class="par"><label for="atuais">Excelentes que já existem viram</label><select id="atuais"></select></div>
+        </div>
+        <label for="obs" style="font-size:15px">Observações pra mim</label>
+        <textarea id="obs" placeholder="Ex.: dano excelente mais baixo no começo, Lendário mais raro..."></textarea>
+        <button type="button" class="aprovar" id="aprovar">Aprovar</button>
+        <div class="salvo" id="salvo"></div>
+        <button type="button" id="restaurar">Voltar para a minha proposta</button>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+const TIERS = [
+  {id:"comum", nome:"Comum", cor:"var(--t0)", hex:"#9d9d9d"},
+  {id:"incomum", nome:"Incomum", cor:"var(--t1)", hex:"#1eff00"},
+  {id:"raro", nome:"Raro", cor:"var(--t2)", hex:"#2f8fff"},
+  {id:"epico", nome:"Épico", cor:"var(--t3)", hex:"#b45cff"},
+  {id:"lendario", nome:"Lendário", cor:"var(--t4)", hex:"#ff8000"}
+];
+
+// div: número menor = mais forte (nível ÷ X, vida ÷ X)
+const GRUPOS = [
+  {id:"arma", nome:"Armas, pendentes e anéis de ataque", nota:"No cajado as duas linhas de dano viram dano de magia, com os mesmos números.",
+   item:{nome:"Lightning Sword +13", base:["One-handed damage: 102 ~ 127","Attack speed: 30","Required strength: 103","Can be equipped by Dark Knight, Magic Gladiator"]},
+   linhas:[
+    {id:"exc_rate", nome:"Dano excelente (chance)", hoje:"10%", v:[3,6,9,12,15], u:"%", t:"Excellent Damage rate +{v}%"},
+    {id:"dano_nivel", nome:"Dano + nível ÷ X", hoje:"nível ÷ 20", v:[40,30,20,15,10], u:"÷", div:true, t:"Increase Damage +level/{v}", ex:n=>"+"+Math.floor(400/n)+" no 400"},
+    {id:"dano_pct", nome:"Dano %", hoje:"2%", v:[2,4,6,8,10], u:"%", t:"Increase Damage +{v}%"},
+    {id:"vel", nome:"Velocidade de ataque", hoje:"+7", v:[3,5,7,9,12], u:"+", t:"Increase Attacking(Wizardry)speed +{v}"},
+    {id:"vida_kill", nome:"Vida ao matar monstro", hoje:"vida ÷ 8", v:[16,12,8,6,4], u:"÷", div:true, t:"Increases acquisition rate of Life after hunting monsters +life/{v}"},
+    {id:"mana_kill", nome:"Mana ao matar monstro", hoje:"mana ÷ 8", v:[16,12,8,6,4], u:"÷", div:true, t:"Increases acquisition rate of Mana after hunting monsters +Mana/{v}"}
+  ]},
+  {id:"def", nome:"Armaduras, escudos, anéis e pendentes de defesa",
+   item:{nome:"Dragon Armor +11", base:["Defense: 96","Required strength: 120","Can be equipped by Dark Knight"]},
+   linhas:[
+    {id:"hp", nome:"Vida máxima", hoje:"4%", v:[2,4,6,8,10], u:"%", t:"Increase Max HP +{v}%"},
+    {id:"mp", nome:"Mana máxima", hoje:"4%", v:[2,4,6,8,10], u:"%", t:"Increase Max Mana +{v}%"},
+    {id:"dd", nome:"Redução de dano", hoje:"4%", v:[2,3,4,5,6], u:"%", t:"Damage Decrease +{v}%"},
+    {id:"reflect", nome:"Devolve dano", hoje:"5%", v:[2,3,5,7,9], u:"%", t:"Reflect Damage +{v}%"},
+    {id:"defrate", nome:"Taxa de defesa", hoje:"10%", v:[4,7,10,13,16], u:"%", t:"Defense success rate +{v}%"},
+    {id:"zen", nome:"Zen ao matar", hoje:"30%", v:[10,20,30,40,50], u:"%", t:"Increases acquisition rate of Zen after hunting monsters +{v}%"}
+  ]},
+  {id:"asa2", nome:"Asas de 2ª geração e capa", nota:"Em vida, mana e comando o número é a parte fixa: o \"+ nível do item × 5\" continua igual.",
+   item:{nome:"Wings of Spirits +11", base:["Defense: 77","Increase damage: 32%","Absorb damage: 25%"]},
+   linhas:[
+    {id:"hp2", nome:"Vida (parte fixa)", hoje:"50", v:[25,50,75,100,125], u:"+", t:"Max HP +{v2}", calc:v=>v+11*5},
+    {id:"mp2", nome:"Mana (parte fixa)", hoje:"50", v:[25,50,75,100,125], u:"+", t:"Max Mana +{v2}", calc:v=>v+11*5},
+    {id:"ign2", nome:"Ignora defesa", hoje:"3%", v:[1,2,3,4,5], u:"%", t:"Ignore opponent's defensive power by {v}%"},
+    {id:"cmd", nome:"Comando, capa do Dark Lord (parte fixa)", hoje:"10", v:[5,10,15,20,25], u:"+", t:"Command +{v2}", calc:v=>v+11*5, so:"capa"}
+  ]},
+  {id:"asa3", nome:"Asas de 3ª geração",
+   item:{nome:"Wing of Storm +13", base:["Defense: 145","Increase damage: 53%","Absorb damage: 37%"]},
+   linhas:[
+    {id:"ign3", nome:"Ignora defesa", hoje:"5%", v:[2,3,5,6,8], u:"%", t:"Ignore opponent's defensive power by {v}%"},
+    {id:"ret3", nome:"Devolve o ataque do inimigo", hoje:"5%", v:[2,3,5,6,8], u:"%", t:"Return's the enemy's attack power in {v}%"},
+    {id:"vida3", nome:"Chance de recuperar toda a vida", hoje:"5%", v:[2,3,5,6,8], u:"%", t:"Complete recovery of life in {v}% rate"},
+    {id:"mana3", nome:"Chance de recuperar toda a mana", hoje:"5%", v:[2,3,5,6,8], u:"%", t:"Complete recovery of Mana in {v}% rate"}
+  ]}
+];
+
+const PADRAO = {
+  valores: Object.fromEntries(GRUPOS.flatMap(g => g.linhas.map(l => [l.id, l.v.slice()]))),
+  chances: [50, 28, 15, 6, 1],
+  qtd: [70, 25, 5],
+  nomeCor: true,
+  atuais: "raro",
+  obs: ""
+};
+
+let estado = clone(PADRAO);
+let statusSalvo = "rascunho", aprovadoEm = null, mudouDepois = false;
+let db = null, docRef = null, podeEscrever = true, timerSalvar = null, carregado = false;
+let tipoDica = "arma", comJoia = false, sorteio = null;
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+const $ = id => document.getElementById(id);
+function el(tag, attrs = {}, ...filhos){
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k === "style") e.style.cssText = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+  }
+  for (const f of filhos) e.append(f);
+  return e;
+}
+function fmtNum(n){ return String(n).replace(".", ","); }
+
+// --- montar a tela ---
+function montarLegenda(){
+  const l = $("legenda");
+  TIERS.forEach(t => l.append(el("span", {}, el("b", {style:"background:" + t.cor}), t.nome)));
+  l.append(el("span", {class:"travado"}, el("b", {style:"background:var(--t5)"}), "Único (depois)"));
+}
+
+function montarGrupos(){
+  const raiz = $("grupos");
+  for (const g of GRUPOS) {
+    const sec = el("section", {class:"grupo"}, el("header", {}, el("h2", {}, g.nome), ...(g.nota ? [el("p", {}, g.nota)] : [])));
+    const cab = el("div", {class:"cab", "aria-hidden":"true"}, el("span", {}, "Adicional"));
+    TIERS.forEach(t => cab.append(el("span", {style:"color:" + t.cor}, t.nome)));
+    sec.append(cab);
+    for (const l of g.linhas) {
+      const linha = el("div", {class:"linha"}, el("div", {class:"nome"}, el("strong", {}, l.nome), el("small", {}, "Hoje no S6: " + l.hoje + (l.div ? " · menor = mais forte" : ""))));
+      TIERS.forEach((t, i) => {
+        const inp = el("input", {id:`v_${l.id}_${i}`, type:"number", inputmode:"decimal", step:"any", min:"0", "aria-label":`${l.nome}, ${t.nome}`});
+        inp.addEventListener("input", () => { const n = parseFloat(inp.value.replace(",", ".")); if (!isNaN(n)) { estado.valores[l.id][i] = n; mudou(); } });
+        const extra = el("em", {id:`x_${l.id}_${i}`});
+        linha.append(el("label", {class:"campo", style:"--cor:" + t.cor, "data-tier":t.nome}, inp, extra));
+      });
+      sec.append(linha, el("div", {class:"aviso", id:"aviso_" + l.id, hidden:""}));
+    }
+    raiz.append(sec);
+  }
+}
+
+function montarLateral(){
+  const tipos = $("tiposDica");
+  [["arma","Arma"],["def","Armadura"],["asa2","Asa 2ª"],["asa3","Asa 3ª"]].forEach(([id, n]) => {
+    tipos.append(el("button", {type:"button", class:"seg", "data-tipo":id, "aria-pressed": String(id === tipoDica), onclick:() => { tipoDica = id; sortear(); desenharTipos(); }}, n));
+  });
+  const ch = $("chances");
+  TIERS.forEach((t, i) => {
+    const inp = el("input", {id:"ch_" + i, type:"number", min:"0", max:"100", step:"any", inputmode:"decimal"});
+    inp.addEventListener("input", () => { const n = parseFloat(inp.value.replace(",", ".")); estado.chances[i] = isNaN(n) ? 0 : n; mudou(); });
+    ch.append(el("div", {class:"par"}, el("label", {for:"ch_" + i}, el("b", {style:"background:" + t.cor}), t.nome + " (%)"), inp));
+  });
+  const q = $("qtdLinhas");
+  ["1 linha", "2 linhas", "3 linhas"].forEach((n, i) => {
+    const inp = el("input", {id:"q_" + i, type:"number", min:"0", max:"100", step:"any", inputmode:"decimal"});
+    inp.addEventListener("input", () => { const v = parseFloat(inp.value.replace(",", ".")); estado.qtd[i] = isNaN(v) ? 0 : v; mudou(); });
+    q.append(el("div", {class:"par"}, el("label", {for:"q_" + i}, n + " (%)"), inp));
+  });
+  const sel = $("atuais");
+  TIERS.forEach(t => sel.append(el("option", {value:t.id}, t.nome)));
+  sel.addEventListener("change", () => { estado.atuais = sel.value; mudou(); });
+  $("nomeCor").addEventListener("change", e => { estado.nomeCor = e.target.checked; mudou(); });
+  $("obs").addEventListener("input", e => { estado.obs = e.target.value; mudou(); });
+  $("sortear").addEventListener("click", sortear);
+  $("comJoia").addEventListener("click", () => { comJoia = !comJoia; $("comJoia").setAttribute("aria-pressed", String(comJoia)); sortear(); });
+  $("aprovar").addEventListener("click", aprovar);
+  $("restaurar").addEventListener("click", () => { estado = clone(PADRAO); preencher(); mudou(); });
+}
+
+function desenharTipos(){
+  document.querySelectorAll("[data-tipo]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tipo === tipoDica)));
+}
+
+// coloca o estado nos campos
+function preencher(){
+  for (const g of GRUPOS) for (const l of g.linhas) TIERS.forEach((t, i) => { $(`v_${l.id}_${i}`).value = estado.valores[l.id]?.[i] ?? l.v[i]; });
+  estado.chances.forEach((v, i) => $("ch_" + i).value = v);
+  estado.qtd.forEach((v, i) => $("q_" + i).value = v);
+  $("atuais").value = estado.atuais;
+  $("nomeCor").checked = !!estado.nomeCor;
+  $("obs").value = estado.obs || "";
+  atualizar();
+}
+
+// --- conferências e caixa do item ---
+function soma(a){ return a.reduce((s, v) => s + (+v || 0), 0); }
+function problemas(){
+  const lista = [];
+  for (const g of GRUPOS) for (const l of g.linhas) {
+    const v = estado.valores[l.id];
+    let ok = true;
+    for (let i = 1; i < 5; i++) if (l.div ? !(v[i] < v[i - 1]) : !(v[i] > v[i - 1])) ok = false;
+    if (v.some(n => !(n > 0))) ok = false;
+    const av = $("aviso_" + l.id);
+    av.hidden = ok;
+    av.textContent = ok ? "" : (l.div ? "Cada tier precisa de um divisor menor que o anterior (e maior que zero)." : "Cada tier precisa ser maior que o anterior.");
+    TIERS.forEach((t, i) => $(`v_${l.id}_${i}`).setAttribute("aria-invalid", String(!ok)));
+    if (!ok) lista.push(l.nome);
+  }
+  return lista;
+}
+
+function atualizar(){
+  for (const g of GRUPOS) for (const l of g.linhas) TIERS.forEach((t, i) => {
+    const x = $(`x_${l.id}_${i}`); const v = estado.valores[l.id][i];
+    x.textContent = l.ex ? l.ex(v) : (l.calc ? "+" + l.calc(v) + " no +11" : "");
+  });
+  const sc = soma(estado.chances), sq = soma(estado.qtd);
+  $("somaChances").textContent = "Soma: " + fmtNum(Math.round(sc * 100) / 100) + "% (precisa dar 100%)";
+  $("somaChances").dataset.ruim = String(Math.abs(sc - 100) > 0.001);
+  $("somaLinhas").textContent = "Soma: " + fmtNum(Math.round(sq * 100) / 100) + "% (precisa dar 100%)";
+  $("somaLinhas").dataset.ruim = String(Math.abs(sq - 100) > 0.001);
+  const prob = problemas();
+  const ok = !prob.length && Math.abs(sc - 100) <= 0.001 && Math.abs(sq - 100) <= 0.001;
+  $("aprovar").disabled = !ok || !podeEscrever;
+  $("aprovar").title = ok ? "" : "Arrume os números marcados antes de aprovar.";
+  desenharStatus();
+  desenharDica();
+}
+
+function sorteiaTier(){
+  const tot = soma(estado.chances) || 1; let r = Math.random() * tot;
+  for (let i = 0; i < 5; i++) { r -= estado.chances[i]; if (r < 0) return i; }
+  return 4;
+}
+function sortear(){
+  const g = GRUPOS.find(x => x.id === tipoDica);
+  const tot = soma(estado.qtd) || 1; let r = Math.random() * tot, n = 3;
+  for (let i = 0; i < 3; i++) { r -= estado.qtd[i]; if (r < 0) { n = i + 1; break; } }
+  if (comJoia) n = Math.max(n, 3) + 1;
+  const pool = g.linhas.filter(l => !l.so).map(l => l.id);
+  const escolhidas = [];
+  while (escolhidas.length < Math.min(n, pool.length)) {
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    if (!escolhidas.some(e => e.id === id)) escolhidas.push({id, tier: sorteiaTier(), joia: comJoia && escolhidas.length === n - 1});
+  }
+  sorteio = {tipo: g.id, linhas: escolhidas};
+  desenharDica();
+}
+function desenharDica(){
+  if (!sorteio || sorteio.tipo !== tipoDica) { sortear(); return; }
+  const g = GRUPOS.find(x => x.id === tipoDica), d = $("dica");
+  d.replaceChildren();
+  const melhor = Math.max(...sorteio.linhas.map(l => l.tier));
+  const corNome = estado.nomeCor ? TIERS[melhor].hex : "#3fe07a";
+  d.append(el("div", {class:"titulo", style:"color:" + corNome}, (g.id.startsWith("asa") ? "" : "Excellent ") + g.item.nome));
+  g.item.base.forEach(b => d.append(el("div", {class:"base"}, b)));
+  d.append(el("div", {style:"height:6px"}));
+  for (const s of sorteio.linhas) {
+    const l = g.linhas.find(x => x.id === s.id), v = estado.valores[l.id][s.tier];
+    const txt = l.t.replace("{v2}", fmtNum(l.calc ? l.calc(v) : v)).replace("{v}", fmtNum(v));
+    d.append(el("div", {class:"exc", style:"color:" + TIERS[s.tier].hex}, txt));
+  }
+  if (sorteio.linhas.some(s => s.joia)) d.append(el("div", {class:"joia"}, "A última linha veio da joia."));
+  d.append(el("div", {class:"req"}, "Linhas: " + sorteio.linhas.map(s => TIERS[s.tier].nome).join(" · ")));
+}
+
+function desenharStatus(){
+  const s = $("status"), t = $("statusTexto");
+  if (statusSalvo === "aprovado" && !mudouDepois) { s.dataset.s = "aprovado"; t.textContent = "Aprovado" + (aprovadoEm ? " em " + new Date(aprovadoEm).toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"}) : ""); $("aprovar").textContent = "Aprovado"; }
+  else if (statusSalvo === "aprovado" && mudouDepois) { s.dataset.s = "mudou"; t.textContent = "Mudou depois de aprovar: aprove de novo"; $("aprovar").textContent = "Aprovar de novo"; }
+  else { s.dataset.s = "rascunho"; t.textContent = "Rascunho, ainda não aprovado"; $("aprovar").textContent = "Aprovar"; }
+}
+
+// --- salvar ---
+function mudou(){
+  if (statusSalvo === "aprovado") mudouDepois = true;
+  atualizar();
+  if (!carregado) return;
+  clearTimeout(timerSalvar);
+  $("salvo").textContent = "Salvando...";
+  timerSalvar = setTimeout(() => { timerSalvar = null; gravar("rascunho"); }, 1200);
+}
+let gravando = Promise.resolve();
+function gravar(status){
+  if (!docRef || !podeEscrever) { $("salvo").textContent = db ? "Você só pode ver esta página." : "Sem conexão com o salvamento: abra pelo link do claude.ai."; return Promise.resolve(false); }
+  const corpo = {...clone(estado), status, atualizadoEm: new Date().toISOString(), aprovadoEm: status === "aprovado" ? new Date().toISOString() : null, versao: 1};
+  gravando = gravando.then(() => docRef.set(corpo)).then(() => {
+    statusSalvo = status; aprovadoEm = corpo.aprovadoEm; mudouDepois = false;
+    $("salvo").textContent = status === "aprovado" ? "Aprovado e salvo. Pode me avisar no console que eu já começo." : "Salvo.";
+    desenharStatus(); return true;
+  }).catch(e => {
+    if (e && e.code === "invalid_argument") { podeEscrever = false; $("salvo").textContent = "Você só pode ver esta página."; }
+    else $("salvo").textContent = "Não salvou agora. Tente de novo em instantes.";
+    atualizar(); return false;
+  });
+  return gravando;
+}
+function aprovar(){
+  if ($("aprovar").disabled) return;
+  clearTimeout(timerSalvar); timerSalvar = null;
+  $("salvo").textContent = "Aprovando...";
+  gravar("aprovado");
+}
+
+// --- carregar ---
+function aplicarDoc(d){
+  const v = clone(PADRAO);
+  if (d.valores && typeof d.valores === "object") for (const k of Object.keys(v.valores)) if (Array.isArray(d.valores[k]) && d.valores[k].length === 5) v.valores[k] = d.valores[k].map(Number);
+  if (Array.isArray(d.chances) && d.chances.length === 5) v.chances = d.chances.map(Number);
+  if (Array.isArray(d.qtd) && d.qtd.length === 3) v.qtd = d.qtd.map(Number);
+  if (typeof d.nomeCor === "boolean") v.nomeCor = d.nomeCor;
+  if (TIERS.some(t => t.id === d.atuais)) v.atuais = d.atuais;
+  if (typeof d.obs === "string") v.obs = d.obs;
+  estado = v;
+  statusSalvo = d.status === "aprovado" ? "aprovado" : "rascunho";
+  aprovadoEm = d.aprovadoEm || null;
+  mudouDepois = false;
+  preencher();
+}
+
+async function ligar(){
+  const c = window.claude;
+  if (!c || !c.use) { carregado = true; $("salvo").textContent = "Sem conexão com o salvamento: abra pelo link do claude.ai."; return; }
+  db = await c.use("db");
+  if (!db) { carregado = true; $("salvo").textContent = "Sem conexão com o salvamento: abra pelo link do claude.ai."; return; }
+  try {
+    const user = await c.use("user");
+    if (user && user.can && (await user.can("data.write")) === false) { podeEscrever = false; $("salvo").textContent = "Você só pode ver esta página."; }
+  } catch (_) {}
+  docRef = db.doc("proposta/atual");
+  const limite = setTimeout(() => { if (!carregado) { carregado = true; $("salvo").textContent = "O salvamento ainda não respondeu. O que você mudar será salvo quando ele voltar."; } }, 10000);
+  docRef.onSnapshot(snap => {
+    if (snap.metadata.hasPendingWrites) return;
+    if (!carregado || !snap.metadata.fromCache) {
+      if (!carregado) { if (snap.exists) aplicarDoc(snap.data()); }
+      else if (snap.exists && !timerSalvar) { const d = snap.data(); statusSalvo = d.status === "aprovado" ? "aprovado" : "rascunho"; aprovadoEm = d.aprovadoEm || null; desenharStatus(); }
+    }
+    if (!snap.metadata.fromCache) { clearTimeout(limite); carregado = true; if ($("salvo").textContent.startsWith("O salvamento")) $("salvo").textContent = ""; atualizar(); }
+  }, () => { clearTimeout(limite); carregado = true; $("salvo").textContent = "O salvamento caiu. Recarregue a página para tentar de novo."; });
+}
+
+montarLegenda();
+montarGrupos();
+montarLateral();
+preencher();
+sortear();
+ligar();
+</script>

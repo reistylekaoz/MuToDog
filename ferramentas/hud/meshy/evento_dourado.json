@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c012-7370-8896-234f72c16cf9",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: golden glowing monsters, a golden goblin and a golden dragon, invading a green fantasy field with treasure boxes, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002042,
+ "started_at": 1794329002053,
+ "finished_at": 1794329010061,
+ "expires_at": 1794588210061,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c012-7370-8896-234f72c16cf9_0.png?Expires=1794588210&Signature=B825W8LSw0Ny7eM-7IxB42zZUx~lLk8xtkbahO6c0tv6vHnp3Z74p0xhRrk0sog2ABvz8jmtq3hIt3kMKF51JMOEc9SOlrs29UYgZtG5MOnewe54RbxN5QDcm11J2Wp9bkgdb2FM4DUcZyQLdmMfgfEOgdbXAlApPItFd8ukRlEyzKrRgMODbuQepkqaLdbTtESR8p2qY7dj58UFo36Ix8MpfuMlAjpWi72aC9w2wq66alnuAmYSZZcKkx2y-kAm4AfC7vlshUpviTuLYATv-thBxxke0CEOp9pbagw63mOVSuTs3tMtXd0rNuF8coJC7TvMymd7QqX3uh6dLaVb3Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1b969-7a36-702d-a36f-3df09a4d6464",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Full frame close-up material texture of antique hand-forged gold metal, dark aged bronze-gold, fine brushed scratches, darker patina in crevices, slight hammer marks, edge to edge filling the whole image, flat orthographic view, even soft lighting, no object, no border, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794112059971,
+ "started_at": 1794112059979,
+ "finished_at": 1794112070916,
+ "expires_at": 1794371270916,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1b969-7a36-702d-a36f-3df09a4d6464_0.png?Expires=1794371270&Signature=hec-GBImqhGIdKEbSzPOHiLtbkA4GkIGZMrJCSREy1xtI31QEZRaJmZxHxFmKZoaFrD06eOlO8HlPQ7P2hZzMHgbOH6gf7zv94fFQ8LK20yjmi4Np4Tain9VGFxUwlr8YbSnG0f9doK3~CBMLtmewy~dCcqm~VIc6Jh2TdJV2DM66MdVUHJ7ubU2GTTXW8EvcfxGKMu8DaFeTQlGNw8IvlERVogMptn8l6kAu5XhyUwLBtHpGo2NbdOc7wXvGIK3NbdvzuMj7~PznZ5jPPD8rc64NieXlUf2ubU4LmQhW4NqpTuKUNQ6RpvE~6cszkYKhdpGhNfUDRUMSV7qVLswLQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

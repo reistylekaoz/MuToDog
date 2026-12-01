@@ -5,6 +5,12 @@ render_mode unshaded, cull_disabled;
 
 uniform sampler2D textura : filter_nearest, repeat_enable;
 uniform float brilho = 1.0;
+// visual dream (VisualDream): o preto da luz pintada sobe pro piso (sombra clara e azulada); 0 = o original
+uniform vec3 piso = vec3(0.0);
+vec3 levanta(vec3 l) {
+	return piso + (vec3(1.0) - piso) * l;
+}
+
 uniform float vento = 2.0;   // invasao do dragao: 5 vezes mais rapido (WindSpeed 0,01 em vez de 0,002)
 
 void vertex() {
@@ -19,6 +25,6 @@ void fragment() {
 	if (t.a < 0.25) {
 		discard;
 	}
-	vec3 c = t.rgb * COLOR.rgb * brilho;
+	vec3 c = t.rgb * levanta(COLOR.rgb) * brilho;
 	ALBEDO = pow(clamp(c, 0.0, 1.0), vec3(2.2));
 }

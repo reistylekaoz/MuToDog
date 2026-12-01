@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-e39c-70c3-a100-fe8431612511",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a purple magic crystal tablet with a slash rune, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178474922,
+ "started_at": 1794178474929,
+ "finished_at": 1794178481587,
+ "expires_at": 1794437681587,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-e39c-70c3-a100-fe8431612511_0.png?Expires=1794437681&Signature=M6loQQTFyDEXnjAfs83pJdzHqJndI39g8mgcFfHb1jUDmnbQytlnpR48ygzsraTz8anogfjp9yElVTq9XsaLG517ZZRHufTwlb3oLvxFKGQAQUbyvdjWzo~BGjrLtP0ecBQTR35pNZOSKkwOTzGiqMe-A6DSJbsj9WHowbrtoetW6vM8pBflA8ilDxMJ2AXaB~nSmwSaYC-Gd5hJG9HnDVdHL9UDDJCeC49FL7vJoBBPrkbSSSTGMyE9Up2PjQOqWKJsY86YwKJUbTqM~-IHjBI8NRHYE~2NFDr8UC1IbTpSGfU9FvanrcCuAuRozAB~UDFlcl283uj9~peeb7MCKw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

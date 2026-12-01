@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-715b-713e-bcb4-2bbec32a85a1",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a glowing violet crystal mirror shield with sharp red thorns bouncing back off its surface, magenta and violet background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573169007,
+ "started_at": 1794573169018,
+ "finished_at": 1794573176373,
+ "expires_at": 1794832376373,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-715b-713e-bcb4-2bbec32a85a1_0.png?Expires=1794832376&Signature=fAHoW0vvpqPZoPX5sgLJ9fw~PvIi5q71lQpQJfKO7Gos2iW0c-bTow~kzMrMerGlKwYFRWZdR0-jvl2QPdJ5OoOKzlinneYj5Nw-xTv25pnQO38MQos~F6yIkjTy-1~-OFD44JUT~ZEAdUt21r-zKCcCzepzJeo-TR1hlWADuGcKB4dJGuu0ZtAV5Du6bLIvGODRtR-gQPa6EDUMHzZ-Hw655-tyqYXyp3cZK8MojeVfKCrIgssWX4v1gQSvGFyH4GWpB57ve-Kecu~juZ3mVpELMBFlNnErp0G242HGTJClt04h-yiQKkVGNXVHkSgmX-fQNQ4IjJvqgu37m5202w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

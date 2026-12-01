@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-0cea-751a-adca-e96bd0530d54",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface skill emblem: a round medallion with a thick ornate antique gold rim and a glossy deep sapphire blue enamel center, bearing a heavy plate armor breastplate in raised polished gold, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529234194,
+ "started_at": 1794529234208,
+ "finished_at": 1794529242638,
+ "expires_at": 1794788442638,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-0cea-751a-adca-e96bd0530d54_0.png?Expires=1794788442&Signature=RLQ7SpPP7~C4upJF4tzD~4IDKTTsfBKIQYPC5b2rgj1aaQQHZxH9C2SQxGSwqZSjMC~dGSQFZifva1ZKRVDUl6uci6NtQI388wc~Vugt3QWIV31RQw~JeEMpQJgxDD9qHL~PL9J-3JK~jGFwVTdrNRgYC9q5Nof-Xdqh0SIW~~Qlt9s1-ydptQU5aXi9wq~MLvmIcNGei0fHB~dG95ikNbqn9iyKFLY~OAMOpbLS9YYD8iIeOYbT2m~WD~QGvZHvUygR8S9FdwByiQ4hnGOSfTIj7vyFXG2FjCTnUlDtf1i6HAVpSx3hkRo5-9rMRztMuvcuFIwlRTDJovoYzAT3hw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

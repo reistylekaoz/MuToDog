@@ -22,7 +22,7 @@ var _mouse := Vector2(-100, -100)
 func _ready() -> void:
 	for n in ["inv_fundo", "inv_topo", "inv_esq", "inv_dir", "inv_baixo", "inv_sair", "pet_aba", "pet_vida_fundo",
 			"pet_vida", "skill3", "skillbox2", "tab_ce", "tab_cd", "tab_be", "tab_bd", "tab_c", "tab_b", "tab_e", "tab_d"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.textura(n)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
@@ -32,7 +32,7 @@ func _ready() -> void:
 # a esquerda da janela C (a mochila sai pra dar lugar)
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)

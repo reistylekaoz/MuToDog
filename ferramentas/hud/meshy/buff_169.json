@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e6-9787-755a-88ed-2d31db5ee7b9",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a spear point piercing straight through a steel plate armor breastplate with sparks, orange and steel background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, full-bleed rectangular painting (not a round badge, not a medallion, not a circle, no white or empty corners), strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573244314,
+ "started_at": 1794573244324,
+ "finished_at": 1794573253135,
+ "expires_at": 1794832453135,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e6-9787-755a-88ed-2d31db5ee7b9_0.png?Expires=1794832453&Signature=UVXvuTuUNtB2U3yO6U5VWriWULOb02AdGdV4IU480MXYxZrEzGY5MQoPUW3aqPpqwCbLxjFIWKbi~htO4v6N2U8dPhHf7Q1Nfy57gstzZHWacQB9SM~t-dus-J3lmB~ETbuga35g4Ym76xlhtPQMC-n6w-5OG4P5R-y5578jGpfDNrFazFcKJWkjjfzdSQEn4ZC04AQOWdcJg7bg0cdwU9E4HFAsdpkzq6MdOwHz9xfykPGKBnCj7VI1Z7ufqEHi-LD9vbi8MKFhLAGp-oiUr56f~yNSNy1dJJ1D9cqhvMDLw2sI4uqyLmP6KOYNU~a1LKiIiwv8BJPjQ-O3ysccyQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

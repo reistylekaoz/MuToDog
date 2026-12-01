@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-421e-77c0-b4ce-88929d641cfb",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a round glass bottle of glowing red health potion with a cork, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529247785,
+ "started_at": 1794529247795,
+ "finished_at": 1794529255143,
+ "expires_at": 1794788455143,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-421e-77c0-b4ce-88929d641cfb_0.png?Expires=1794788455&Signature=KtTUI4yp4L16zjy1-muU9bcAhd6wObx2-xzSOrOiCaeUv87os9foPbjVPh63cKLb3xBRac~KZJ98NSF0cZYT2cVu0CHHVmGqXVlAi9Dfj9fszmFQVh9vzCtScpmLsOf5YLJFlVIlX-9dVlTrD0BnUXGiMMAvbogDf~iy5PlysxZl82yQ~Q6xV3HFViuL4IaYz0LNDx9HBv6FhxF73pdKPy-qgc8S3jm6K0oFJ5n6MX6NBpICldtCZtfBJChh5c0IS7QZ24uizOW8zzZAnozSIrTrB8EBe0TNNBCibTubLj9SMDJ1~5Jexd52-z~5YztGmQV1mY~vvp~Huw4VKXvJ-w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

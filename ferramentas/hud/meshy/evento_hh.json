@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c03e-708e-a8b4-7a5296b9c82b",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: a glowing golden sun over a peaceful fantasy town square with sparkling experience orbs floating, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002086,
+ "started_at": 1794329002100,
+ "finished_at": 1794329039543,
+ "expires_at": 1794588239543,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c03e-708e-a8b4-7a5296b9c82b_0.png?Expires=1794588239&Signature=Pn4m01BDnzk-eG-Dp6D-XQMHGSSQfpmFTGXNVy7I2bTMGCy8rwed-ASGPIFcXP2-Efe-wDQYY36DAbAoiTRy2bbRzBhGlo~kEUSooJsKy5ZTrGB5hTzd8S8hAXP8tbAnOy3dHVc6IR3Yt8v74CAsC5F5lO~nWpxcIHtr~lBf9O7cN0JIErFDL3xGS1qU3y-J7eto3Idy3F9-FL2DbviO0DDNUHGaimj0bOyGd5-~aA0UoIasrIgWqqh9fY8~N83~1N3X5EUHoqEHt1rHI7RFL~gw5Kg~xxXmrcSAXtPXtkdW-7RZyqcRmXoWnW50KA1X2HIhsSG-FgJgdoDAfKS8mw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

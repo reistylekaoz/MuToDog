@@ -1,0 +1,108 @@
+From d8b89751ce2e84ef835e943ba02577604c6173ae Mon Sep 17 00:00:00 2001
+From: Murilo <murilovieiracardoso@gmail.com>
+Date: Sat, 14 Nov 2026 22:17:36 -0300
+Subject: [PATCH 1/2] FlechasIlimitadas e master tree desligada (ChavesEstudo):
+ municao nao gasta, recusa ponto master
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/GameLogic/AttackableExtensions.cs         |  5 ++++
+ src/GameLogic/ChavesEstudo.cs                 | 23 +++++++++++++++++++
+ .../Character/AddMasterPointAction.cs         |  8 +++++++
+ 3 files changed, 36 insertions(+)
+ create mode 100644 src/GameLogic/ChavesEstudo.cs
+
+diff --git a/src/GameLogic/AttackableExtensions.cs b/src/GameLogic/AttackableExtensions.cs
+index dfb5236..6dff626 100644
+--- a/src/GameLogic/AttackableExtensions.cs
++++ b/src/GameLogic/AttackableExtensions.cs
+@@ -530,6 +530,11 @@ public static class AttackableExtensions
+                 return;
+             }
+ 
++            if (ChavesEstudo.FlechasIlimitadas)
++            {
++                return; // estudo (14/11): flechas, virotes e aljava nao gastam mais
++            }
++
+             attacker.Attributes[Stats.AmmunitionAmount] -= attacker.Attributes[Stats.AmmunitionConsumptionRate];
+         }
+     }
+diff --git a/src/GameLogic/ChavesEstudo.cs b/src/GameLogic/ChavesEstudo.cs
+new file mode 100644
+index 0000000..4582a39
+--- /dev/null
++++ b/src/GameLogic/ChavesEstudo.cs
+@@ -0,0 +1,23 @@
++// <copyright file="ChavesEstudo.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic;
++
++/// <summary>
++/// Estudo (14/11): chaves que ligam e desligam regras do servidor numa linha so.
++/// </summary>
++public static class ChavesEstudo
++{
++    /// <summary>
++    /// Flechas ilimitadas: arco com Arrows (4,15), crossbow com Bolt (4,7) e a aljava (4,30) atiram sem gastar
++    /// durabilidade. A municao continua obrigatoria na mao esquerda. false volta ao gasto de 1 por tiro do OpenMU.
++    /// </summary>
++    public const bool FlechasIlimitadas = true;
++
++    /// <summary>
++    /// Master tree: false recusa aprender ou subir skill master (as ja aprendidas continuam valendo, congeladas;
++    /// os pontos de master seguem acumulando). true religa. No cliente a chave e Jogo.MASTER_TREE_LIGADA.
++    /// </summary>
++    public const bool MasterTreeLigada = false;
++}
+diff --git a/src/GameLogic/PlayerActions/Character/AddMasterPointAction.cs b/src/GameLogic/PlayerActions/Character/AddMasterPointAction.cs
+index f47c4fb..22d2389 100644
+--- a/src/GameLogic/PlayerActions/Character/AddMasterPointAction.cs
++++ b/src/GameLogic/PlayerActions/Character/AddMasterPointAction.cs
+@@ -27,6 +27,14 @@ public class AddMasterPointAction
+             return;
+         }
+ 
++        if (!ChavesEstudo.MasterTreeLigada)
++        {
++            // estudo (14/11): master tree desligada por ora; as skills master ja aprendidas seguem valendo
++            player.Logger.LogInformation("Master tree desligada, skillId: {0}, player {1}", skillId, player);
++            await player.ShowBlueMessageAsync("Master tree desativada por enquanto.").ConfigureAwait(false);
++            return;
++        }
++
+         if (player.SelectedCharacter.MasterLevelUpPoints < 1)
+         {
+             player.Logger.LogWarning("No free master level up point, player {0}", player);
+-- 
+2.52.0
+
+
+From c826f21f1e8a327287f44fe4b15c16cd5f2254ce Mon Sep 17 00:00:00 2001
+From: Murilo <murilovieiracardoso@gmail.com>
+Date: Sun, 15 Nov 2026 03:17:10 -0300
+Subject: [PATCH 2/2] Aljava (municao em 0 ou 1) cabe do lado da crossbow:
+ ConflictsWithEquippedHands ignora municao
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/GameLogic/ItemExtensions.cs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/GameLogic/ItemExtensions.cs b/src/GameLogic/ItemExtensions.cs
+index d00741a..516b450 100644
+--- a/src/GameLogic/ItemExtensions.cs
++++ b/src/GameLogic/ItemExtensions.cs
+@@ -167,6 +167,7 @@ public static class ItemExtensions
+                 && rightHandItemDefinition is not null
+                 && !rightHandItemDefinition.IsAmmunition)
+                || (toSlot == InventoryConstants.RightHandSlot
++                   && !itemDefinition.IsAmmunition // estudo (14/11): a aljava (4,30, 0 ou 1) cabe do lado da crossbow
+                    && IsOneHandedOrShield(itemDefinition)
+                    && inventory.GetItem(InventoryConstants.LeftHandSlot)?.Definition?.Width >= 2);
+     }
+-- 
+2.52.0
+

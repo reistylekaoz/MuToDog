@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc76-849b-77d0-b8c2-a7d5402d043d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "dark fantasy MMORPG key art, painterly, cinematic warm torchlight, rich gold and deep brown palette, no text, no logo, an old bearded sage in a deep blue hooded robe with silver embroidery, holding a tall wooden staff topped with a glowing blue crystal and an open glowing scroll, leather satchel full of scrolls, standing at the gate of a torch-lit medieval town at dusk, adventurers gathering, empty dark space on the left",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794431681708,
+ "started_at": 1794431681718,
+ "finished_at": 1794431695337,
+ "expires_at": 1794690895337,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc76-849b-77d0-b8c2-a7d5402d043d_0.png?Expires=1794690895&Signature=WmPaoTtZEaIdphKLaCjPSb0tGlJ99ox835L5XFDTtYNq8qzLX7d29fm7ccOCpqIQF3kUXL9uFK~PuZaae154tj2DcLkYfDx9jz6vzQU~HbIzIHKgj6PxSoM628lR23u1vZpRFSQ8TcAm2J37kbv5y~SNYi7wB7PoJoTM5sB07CieVV-aV6PI8B2lPKuTtRe43Ct0aIhBvi7t~YvPkIE3BKvB1yYGAbZq~0mWrsH45eV1GmAGxpwsIdRL7qx8FzC7tw8~rSanv4Va1Ece~C2D7TKpdmWQnfdRyfh1eDNc6nBx~KLGpcAxHZ93yvUc~eu0f7VbLwBvhBcNRRBTuz0stA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

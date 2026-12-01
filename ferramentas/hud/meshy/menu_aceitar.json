@@ -1,0 +1,16 @@
+{
+ "id": "01a1c08e-d760-76df-b15d-8df1bd3dbbae",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a golden ring seal with a glowing green check mark, trade accepted, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794231949175,
+ "started_at": 1794231949189,
+ "finished_at": 1794231956932,
+ "expires_at": 1794491156932,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c08e-d760-76df-b15d-8df1bd3dbbae_0.png?Expires=1794491156&Signature=bAqh09jPkUQq43wFhMjmVkFq65gsQCrZqBeEGUKZZsL9fQvwrh1RFnegAz335Ar3fvuyA~l6qgViKA~lpKpEzvDB44G9UnJO6ZJOI2TJJaKYWlezHOUgaTLTXW3G-KZDv8gn-zLQVBElQgjp~QNzGWuHrd-ZKORDkvSIP0XG7wkRGyvq8yUrAW~-JlagfWmBSXlF8O~f4oXEmiM6f0M9fm1Fyd3OrelRX0cMHQZu4l8UG9EdkrK~DZ-vQ21~LPxgO2U6XtMidJewwtj1bsy8FlF~ybv2atResJwfsgmjDEa58ctw6R9PLlQ1GdQLnaX7PyLYAtdLcUuuYuh5PUIGqg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

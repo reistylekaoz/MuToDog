@@ -1,0 +1,27 @@
+OpenMU original + cliente MuMain no seu PC (estudo interno)
+
+O que tem aqui
+- Servidor: OpenMU 0.10.1, a imagem oficial do Docker (munique/openmu), sem nada nosso.
+- Cliente: MuMain (github.com/sven-n/MuMain), a build Windows oficial deles.
+  O launcher baixa direto do GitHub na primeira vez (cerca de 900 MB) e confere o sha256.
+
+Antes da primeira vez
+1. Instale o Docker Desktop (docker.com), abra e espere ficar "Engine running".
+2. Descompacte esta pasta onde quiser (ex.: C:\OpenMU-MuMain). Precisa de uns 5 GB livres.
+
+Jogar
+- Dois cliques em Jogar.bat. Ele liga o servidor, baixa o cliente se faltar e abre o jogo
+  ja apontado pro servidor deste PC. Na primeira vez pede a senha do painel e o banco leva
+  uns 3 minutos pra nascer.
+- Se o Windows avisar "o Windows protegeu o computador": Mais informacoes > Executar assim mesmo.
+- Se o firewall perguntar sobre o Docker: pode negar. O jogo e so neste PC.
+- Contas: test0 a test9 (senha igual ao usuario), test300, test400, testgm.
+- Painel do servidor: http://localhost:8090/ (usuario murilo e a senha que voce escolheu).
+
+Outros
+- Atualizar MuMain.bat: baixa a versao mais nova do cliente (eles soltam uma quase todo dia).
+- Desligar.bat: desliga o servidor. Os personagens ficam guardados.
+- O pacote antigo (openmu-pc) usa as mesmas portas: o Jogar.bat para ele sozinho se estiver
+  ligado, sem apagar nada dele. Os personagens dos dois sao separados.
+- Porta 44406 e a do MuMain; a 44405 continua servindo o cliente Season 6 comum.
+- Deu erro no servidor: no PowerShell desta pasta, docker compose logs openmu-startup

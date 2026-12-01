@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c038-7748-b4ac-253ee6f68e7a",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: a dark gothic blood castle gate at night with red torches and a winged archangel statue, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002053,
+ "started_at": 1794329002064,
+ "finished_at": 1794329012572,
+ "expires_at": 1794588212572,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c038-7748-b4ac-253ee6f68e7a_0.png?Expires=1794588212&Signature=esYGUnPBktz7v0DkO-yhm2XgZzK89TOaPKYzi-U~JhadEyhKOtaYQs-yf4RW0kdlOtMj443X8UTNEkFNfVAf6wpqeE0f102lJaycrhArmnaZBeE1TmMFEZ5~U~n8ahU4Q3ITSFihiyOo5Jf~TRoyCiEdhPEfVQ3jNeBjAYwI5xq3PBCsehDXorB00B1d0x6Gc1LPvY6zYQYD6YwSe2HRTXqlRyJc6Cp-6OFblIPpwH7FIP2JuAY5dvz9Gh~TzGjcUt4TCxeZEibWqo4fYhcGDMsM8gZ887TZyio1sUCoigAZgh9KfL7lFEWw~wpbQfdvf5FnpQk7T4TI8ao4wHQqeg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

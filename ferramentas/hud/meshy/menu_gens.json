@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-f3d4-77bb-8538-3ca0128363eb",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a heraldic shield blue and red with a golden star, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178479072,
+ "started_at": 1794178479078,
+ "finished_at": 1794178497179,
+ "expires_at": 1794437697179,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-f3d4-77bb-8538-3ca0128363eb_0.png?Expires=1794437697&Signature=kUoO4FgnLej7wQdp-LrZVtZq5eRge9ggr9OpO2u7tNij7YabRx57veIq0NhiDfGFUFLKt02ZyZarQ3ki2XA2PW7k~HQ36MJpZyq5D9A~F7DgSK6CohzIV84m1bHFnD5b0pTd9KsiS0eGgvuuKwxusmQ5EHhEGLA9G10mQMl~wAUvfEIM25A2GzoeDmfNPlkflbi3PamhOxQpXAbS9461xgZQkg7bkNl-NFRSbe6snwIGhbVo72TundFGNLYQfx6sOqiTMtv9BW0BL7kBVCEGFhwwEqn0qiboduhDC2aKGlU4xCxaJiDlN~HeXUK3-GfZbWa3xk-goyKt1XKjRTJkWQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

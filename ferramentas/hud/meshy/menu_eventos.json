@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c011-7232-8181-17cb47b1d292",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a golden hourglass in front of a small ornate calendar page, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002023,
+ "started_at": 1794329002045,
+ "finished_at": 1794329008509,
+ "expires_at": 1794588208509,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c011-7232-8181-17cb47b1d292_0.png?Expires=1794588208&Signature=E48cuDHzjk0gjdJDnJxmxzCkZnvYW0ePjdxsZse49CTAhtNH4dl4FHjNhOkLDuQjHU~yHGEJUvxi9~I5tLHgFIzwWfinNASv1iY7OQXh-0PKi5-z-TU2xjmPSlU4CAZbsuoTT5eRUijn89gznGroOCDvzzibfrKA9UagxZCAr0lgJ6VSnDmW4KtWn0aFaegrWnWFtyTn8TNGVP1~rOMFhQBTnBcHLfIk6T-tLV39VDRaoU5vJ~cMzQwpMOQjODpjF6TkYpVCVjiZDp8Vohm8LquBn1FCD6upNn~af7S4g88Ul~cmxzzWXI5HCXKE1Y3H1-Xl9b86ntvdecpjiFqb0g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

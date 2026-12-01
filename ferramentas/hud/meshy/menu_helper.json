@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5f-0744-74b7-9ecf-e293b0039d92",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a steel gear cog with a small sword through it, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178484047,
+ "started_at": 1794178484053,
+ "finished_at": 1794178490981,
+ "expires_at": 1794437690981,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5f-0744-74b7-9ecf-e293b0039d92_0.png?Expires=1794437690&Signature=FDBOa7sFaIpxd0ebzSxdjUwLXgJVGTU24ERLs3Bg4ZB3n9yKlMi5dLbE8z9ZKbRx-mjS7rtgIej-hrZ5ukDk4IugYMvr0G8muAx7cpYdLpV6ZfFvr~caOsmbKH44w~pWjl9sKkk2TJMWumn2eXrBcf~Kpw1GbRoWlKnM8YrcwE8IDp1nFL3w0GVEV23CCASp1uMdD~74OIWBsWFzgcbuuyd7wQPTp6ezj52ZzIQCrPxS5JAaStPiYX~3hFassAv4PuVqd3wUbt3fH05RKMh5s1-am1GLvvArH~vzbJ~50G5TMNz8zM3XSJPMLzSTjrERKiDrwT3LptI4sou1mSbEUQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

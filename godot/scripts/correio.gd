@@ -57,11 +57,8 @@ func _init(j: Node, c: ClienteMU, hud: Control) -> void:
 	caixa.visibility_changed.connect(func():
 		if caixa.visible:
 			caixa.get_parent().move_child(caixa, -1)
-		var r: Control = jogo.registro
-		if r:
-			if not r.has_meta("y0"):
-				r.set_meta("y0", r.position.y)
-			r.position.y = r.get_meta("y0") - (caixa.A * caixa.scale.y + 4 if caixa.visible else 0.0))
+		if jogo.registro:
+			jogo.registro.abrir_caixa(caixa.visible))
 	caixa.botao_registro.connect(func(l): jogo.registro.visible = l)
 	caixa.botao_sistema.connect(func(l): mostrar_sistema = l)
 	_ligar_cli()
@@ -163,7 +160,22 @@ func linha(tipo: String, nome: String, texto: String) -> void:
 	t = t.replace("[", "[lb]")
 	if tipo == "gm":
 		t = "[b]" + t + "[/b]"
-	jogo._msg("[bgcolor=#%s][color=#%s]%s[/color][/bgcolor]" % [c[0], c[1], t])
+	var cat: String = {"normal": "conversa", "alianca": "guilda", "gm": "sistema", "erro": "aviso"}.get(tipo, tipo)
+	if TemaJoia.ligado():
+		# sem a tarja de fundo: so a cor do canal no nome (o registro novo ja tem contorno e vidro)
+		var cor: String = {"conversa": "e8e2d4", "cochicho": "ffc832", "grupo": "5fd0ff", "guilda": "4fe39a", "gens": "b4d278",
+			"sistema": "7fa8ff", "aviso": "ff7a6a"}.get(cat, "e8e2d4")
+		if tipo == "gm":
+			cor = "fac832"
+		var corpo := texto.replace("[", "[lb]")
+		var bb := "[color=#%s]%s[/color]" % [cor, corpo]
+		if nome != "":
+			bb = "[color=#%s][b]%s[/b]:[/color] [color=#e8e2d4]%s[/color]" % [cor, nome.replace("[", "[lb]"), corpo]
+			if cat == "cochicho":
+				bb = "[color=#%s]%s[/color]" % [cor, bb.replace("[color=#e8e2d4]", "[color=#ffe7a8]")]
+		jogo._msg(bb, cat)
+		return
+	jogo._msg("[bgcolor=#%s][color=#%s]%s[/color][/bgcolor]" % [c[0], c[1], t], cat)
 
 
 # C1 00 que chegou: o prefixo diz o canal (ReceiveChat)

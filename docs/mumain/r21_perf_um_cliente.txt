@@ -1,0 +1,14 @@
+PERF mapa=1 fps=4.9 min=3.9 max=37.4 jogadores=1 msaa=4 sombras=1 auto=1
+PERF mapa=1 fps=4.7 min=4.0 max=5.5 jogadores=1 msaa=4 sombras=1 auto=1
+PERF mapa=1 fps=4.6 min=4.1 max=5.1 jogadores=1 msaa=4 sombras=1 auto=1
+TESTE qualidade auto: msaa desligado (4.2 fps)
+PERF mapa=1 fps=1.1 min=0.2 max=4.8 jogadores=1 msaa=1 sombras=1 auto=1
+PERF mapa=1 fps=4.0 min=0.9 max=7.9 jogadores=1 msaa=1 sombras=1 auto=1
+TESTE qualidade auto: sombras desligadas (2.2 fps)
+PERF mapa=1 fps=2.6 min=1.1 max=4.7 jogadores=1 msaa=1 sombras=0 auto=1
+PERF mapa=1 fps=5.5 min=4.4 max=7.0 jogadores=1 msaa=1 sombras=0 auto=1
+PERF mapa=1 fps=6.1 min=4.5 max=7.4 jogadores=1 msaa=1 sombras=0 auto=1
+PERF mapa=1 fps=7.2 min=5.7 max=9.1 jogadores=1 msaa=1 sombras=0 auto=1
+PERF mapa=1 fps=7.3 min=5.6 max=8.8 jogadores=1 msaa=1 sombras=0 auto=1
+PERF mapa=1 fps=6.0 min=2.6 max=8.1 jogadores=1 msaa=1 sombras=0 auto=1
+PERF mapa=1 fps=5.1 min=3.2 max=6.4 jogadores=1 msaa=1 sombras=0 auto=1

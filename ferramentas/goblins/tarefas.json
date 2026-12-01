@@ -1,0 +1,20 @@
+{
+ "verde_modelo": "01a1cdcb-5152-71a6-ba3f-0e69030c977e",
+ "vermelho_modelo": "01a1cdcb-515e-7271-a838-fa969ad6de2c",
+ "azul_modelo": "01a1cdcb-5190-7482-aaae-d7192a5b1ee3",
+ "verde_rig": "01a1cdcc-9601-76f0-a07f-991e27c0bcd9",
+ "vermelho_rig": "01a1cdcc-966d-7400-9268-59a3fc31ae2a",
+ "azul_rig": "01a1cdcc-beae-709a-9d33-1c4d709e5409",
+ "verde_anim_parado": "01a1cdcc-f370-7320-8cc5-5a04e636cfd6",
+ "vermelho_anim_parado": "01a1cdcc-f4d5-75f8-8107-9e6fe11c0c8c",
+ "azul_anim_parado": "01a1cdcd-1c5e-7640-9619-3ea6c3584a2b",
+ "verde_anim_andar": "01a1cdcd-1e68-744e-ba28-b729d38e9002",
+ "vermelho_anim_andar": "01a1cdcd-2001-7693-806d-6a07ef0c4030",
+ "azul_anim_andar": "01a1cdcd-4748-7085-a824-326800334502",
+ "verde_anim_atacar": "01a1cdcd-4969-7200-b5a7-442fed5d3b83",
+ "vermelho_anim_atacar": "01a1cdcd-4b4d-76cc-ad2a-a10c1c610532",
+ "azul_anim_atacar": "01a1cdcd-7249-73dd-b126-76cdb0303d60",
+ "verde_anim_morrer": "01a1cdcd-7464-76fc-9481-073e81cd4f8e",
+ "vermelho_anim_morrer": "01a1cdcd-767b-7783-8f02-a89e521463c4",
+ "azul_anim_morrer": "01a1cdcd-9d54-76a1-8671-4dd360956486"
+}

@@ -34,9 +34,9 @@ var _desde_refresh := 0.0
 
 func _ready() -> void:
 	for n in ["msg_topo", "msg_meio", "msg_baixo"]:
-		_tex[n] = load(PASTA + n + ".png")
-	_tex.fundo = load(PASTA + "kanturu/msg_fundo.png")
-	_tex.btn_mini = load(PASTA + "templo/btn_mini.png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
+	_tex.fundo = HudMu.peca(PASTA + "kanturu/msg_fundo.png")
+	_tex.btn_mini = HudMu.peca(PASTA + "templo/btn_mini.png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()

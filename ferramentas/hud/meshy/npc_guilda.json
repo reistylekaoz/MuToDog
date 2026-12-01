@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-7965-7724-9f07-d6074ff4e4b2",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a blue heraldic banner flag with a golden star on a golden pole, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529261943,
+ "started_at": 1794529261955,
+ "finished_at": 1794529271327,
+ "expires_at": 1794788471327,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-7965-7724-9f07-d6074ff4e4b2_0.png?Expires=1794788471&Signature=ZdRMqJ9M9WBG7zVrAmP9felYY-N51AhDS0zhYzYJTnEvRaQmv1fu7awrZSu-8nwseyZosjv8PPSyZryEAp7UIHczxefWkCBxA~os33q9TaYQv0tW4juEI~irwbvk0om2XzlNryiGMPFvZ8eBUdQrRmW97Ogi92PNbHccxGHhcfON5hrL2SyGO5kN6ZJy5SXTvvP22FN7YGsQE4TBQ2HmeR2D1gwulEf9fqnYFxfpSE90mlPxurYTrn-09H~J~pFO9eO7H80Hstzye5KWmtXKYPH0EoMyR9LNsZ8gzvP~vxK13gBuULqryPq5Y~QdgW~Z0IGz7pJIYnaum5A6c5vGeA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

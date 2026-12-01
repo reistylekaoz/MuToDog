@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c03a-715f-9305-d3da4035d099",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: a giant crystalline refinery tower in a ruined desert with a colossal stone giantess Maya, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002083,
+ "started_at": 1794329002093,
+ "finished_at": 1794329010745,
+ "expires_at": 1794588210745,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c03a-715f-9305-d3da4035d099_0.png?Expires=1794588210&Signature=bNKarpxkF4qTVx3DPhqbdsNvYfDwlp3cJa8ta-wMY7mERX7zA6IuaLYLVd5N~60EnhQYY6rW61WUTN5d37osDawxvHiT5YLZnbk2NiEJLzruO4RQ3gg9-iXmnEEnrjmgwhBjywBAsE9-Uj4F2uRB3AX10Fet44RZQ6Uo-2CfaIwTTPHIsGB9oO7cpopHLQFxKeigOJvEqUH4rqkQleD~7ct9dJ5KcA12LZNbpVLxDpnatHKHrO25~7u8liGFpbVDIqerz5oFWR-~nUJ7ifG2uZCpiHuvsNhS1xH8ggygLEdXXATLk4QnXwahm0UsKESbN3TGE7qGHrygeIbIjWQicQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1da63-5a25-732d-98f9-e3744dd1918e",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of dark aged leather, deep brown almost black, natural pebble grain and soft creases, slightly worn, flat orthographic top-down view, even neutral soft lighting, matte, high detail, no text, no logo, no border, no frame, no objects",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794665306745,
+ "started_at": 1794665306758,
+ "finished_at": 1794665314072,
+ "expires_at": 1794924514072,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1da63-5a25-732d-98f9-e3744dd1918e_0.png?Expires=1794924514&Signature=AB0MW1IjS2eGKtikMpLMk~nvFJIf-9PRP-9E0lpaScBTj4yejTb38hsukuiW9srRGfuSFioUOtuQnYSaV8O8pevpOVX4kvgpum9M2UodNHLQZOXNKbjmnhF6jKwIWJogmEZgwCryuQ63SK2wubXDxYIITDl1ejhz5Zec5l1UD4jOaXnhJG4QdpCYK8TfzzvpCSoNlZOvPHrBmvLkKsn3Ew7-ppocTykFpHkCxXWWPzwwqwvAejPvfSdYS8gxgVUuEVKP42RX5VGxUYwaEMd5ZMa-yupVEP6Hcl7bEwqe-q1qnMqpsovTfL-1E~oGbrIKEK6WsGfRPSefnKsrsG45mA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

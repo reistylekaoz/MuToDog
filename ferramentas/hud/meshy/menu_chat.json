@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-e37f-75bb-a573-635dc276a67f",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a blue speech bubble made of glass with three dots, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178474889,
+ "started_at": 1794178474896,
+ "finished_at": 1794178482098,
+ "expires_at": 1794437682098,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-e37f-75bb-a573-635dc276a67f_0.png?Expires=1794437682&Signature=FFcOZzJJdib7lFiFNhcy-dCWKtKH2mJKXZaWYhZA~Rte0t~uxO2C~V5GyWMzU8Dl8NVYr2PJCjoUpv7HVs18na-poEDKfDUChlSKP26DwtCcAbbWa8mKtsQeQqS-B4yq~nmy1eucch9hSKjF2P5syKaqzuokOL22haat-Y3IVhCVhJLn2quro5~xOaHZzOhBpkZh-G7V7s-C4BghIHwZDUghnU29CzRsFEFr59orEEmyZW89hc~IUXbcFgz8DcFF4jxKC306oZV-E7rL7zfB~V62fbLLArFV5sc1uOPdP~X17z63wY-J0od5Tn3isedvGP2c5XQ52P5VUCyyvyaNng__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

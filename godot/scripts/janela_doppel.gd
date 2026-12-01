@@ -23,8 +23,8 @@ var _mouse := Vector2(-100, -100)
 
 func _ready() -> void:
 	for n in ["inv_fundo", "inv_topo", "inv_esq", "inv_dir", "inv_baixo", "quest_linha"]:
-		_tex[n] = load(Inventario.PASTA + n + ".png")
-	_tex.btn_mini = load(PASTA + "btn_mini.png")
+		_tex[n] = HudMu.peca(Inventario.PASTA + n + ".png")
+	_tex.btn_mini = HudMu.peca(PASTA + "btn_mini.png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
@@ -33,7 +33,7 @@ func _ready() -> void:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)

@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-8b00-7692-bc22-a6a6c14dfd58",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a pair of white feathered angel wings with a soft green glow, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529266444,
+ "started_at": 1794529266454,
+ "finished_at": 1794529273166,
+ "expires_at": 1794788473166,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-8b00-7692-bc22-a6a6c14dfd58_0.png?Expires=1794788473&Signature=SvtMJLKfHuvQPbQjiDevSoBs-TFyEXxI50OBerDQZ16C9ONnqm5kdfa0tielZCg76Zi63Ga1pjG2au-g5RUl5es3yaxOWebMxUJCGX4o62w-T~b2LxE3dSDiu29laBhjIfv6yY8p3B~8aDGna6ramJXgPNbfKmXWp1Hlta0VmrGtBzEmcevkCQoYx~Df3SJkKK2g5qtCKmR3QehfLx6fZcwtJ8fdAoNDAwwi~2EoOJVCPpJ2pLnhD4YwSyOTALpA7MRMaJXILB0RsKBDVHEbxMmBFAu0on7C9hbwq9oCNahVQdSq5XdVKuhQHW-OSYD9NpXotjqlSKZmCrYmb3ea7g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-65eb-76f4-9117-6deb4a0741b2",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a blacksmith anvil with a hammer and swirling purple chaos energy, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529256950,
+ "started_at": 1794529256963,
+ "finished_at": 1794529263947,
+ "expires_at": 1794788463947,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-65eb-76f4-9117-6deb4a0741b2_0.png?Expires=1794788463&Signature=n3gIt-DFxGPaz7T8tLR7Zp4uE8SH-t~MjzhOhjbTF-sky5zBGe47uafCWtQJqlNCdDs9jWkfxZLg4xOVwoXopTofsYSK~1PcOAV7cm98OfhPznZuv-kLuWcurfsbPovb4DN5C6~D324JLEmiebKgLwUeWiTiuNkqpfVxFJ6qeD6GD4AGFJocJK~yUgFz~DqS8k-8aO~-OQP-83ratmlQfItnp1zKz~StMYmCgIQyWWgJ47e-SWfbQcjHoaAtUKMTvZKWhZ97DpeiIlvm7Q3WkVpajdIos42MpXIiERuouBSzqGef9MkUV9I4EhIlYdAX7Xs7s-r4YfszOwuyQTncUQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

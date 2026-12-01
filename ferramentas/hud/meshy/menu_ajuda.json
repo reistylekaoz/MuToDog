@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5f-17a7-773f-b230-9cbcc1d3b79f",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a blue glass orb with a golden question mark, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178488251,
+ "started_at": 1794178488257,
+ "finished_at": 1794178494739,
+ "expires_at": 1794437694739,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5f-17a7-773f-b230-9cbcc1d3b79f_0.png?Expires=1794437694&Signature=Dm3Yw~dwNo~~3ulb805JFncswqF8E8vqWR3Jr7BVU5C03e4iqpaX0iuruJAOvYrlCW8K1wt9XEfs3E0w-5k9EseEmdWKM6tvAEUsQ-hYVMBJCyEbFIZb--B~BhtCjwi9EbLFl~4XYeAZXDLCykaBfnLeDQxyFzx~dmGX3MnXoYZdILpCO-jqHLjz-xRqyk86lJ5nBoc~eNPqTV0xOBysBLD9hRLlC~Ld7hYZDkztE5RGRBsTeGOQDW4y2m3GKDA6-jkqVC0~x4Rs5cNZXYTcRWPa5269JZUoLqzlbdS6y6zjjc6BdRYMqGrhgIOgfvOCoqWnv9ffeuZ1yIEYfzZ3lA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

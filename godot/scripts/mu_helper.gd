@@ -29,7 +29,9 @@ var _alvo := -1
 var _combo := 0
 var _item := -1
 var _item_t := 0.0
-var _tentados := {}          # item do chao -> true (nao insiste no que nao pegou)
+var _tentados := {}          # item do chao -> segundo em que volta a tentar (deixado de lado)
+var _tentativas := {}        # item do chao -> quantas vezes pediu e ele continuou no chao
+var _pedido_t := -1.0        # tempo esperando o item sumir depois de pedir
 var _atacando := {}          # monstro que me bateu -> segundos do helper
 var _buff_i := 0
 var _buff_timer := false
@@ -163,7 +165,33 @@ func alternar() -> void:
 		jogo._msg("[color=#e8b04a]O MU Helper nao liga na zona segura.[/color]")
 		return
 	pedindo = true
+	# 17/11: o OpenMU recusa ligar o que ja esta rodando ("already running", sem o BF 51), e o helper ficava preso
+	# ligado no servidor e parado aqui. Desligar antes nao custa nada se estava desligado e destrava se estava preso
+	jogo.cli.helper(false)
 	jogo.cli.helper(true)
+
+
+# 17/11 (o Murilo: "o mu helper fica ativado e nao reativa sozinho"): troca ou recarga de mapa limpava o mundo e
+# desligava o helper so aqui; o servidor seguia com ele ligado (e cobrando). Agora a troca so pausa e, com o mapa
+# novo carregado, ele volta sozinho; na zona segura (voltou pra cidade) desliga de vez, avisando o servidor.
+var _retomar := false
+
+func pausar_mapa() -> void:
+	if ligado:
+		parar("", true)
+		_retomar = true
+
+
+func retomar_mapa() -> void:
+	if not _retomar:
+		return
+	_retomar = false
+	if jogo.eu == null or jogo.mundo.zona_segura(jogo.eu.tile.x, jogo.eu.tile.y):
+		jogo.cli.helper(false)
+		jogo._msg("[color=#e8b04a]MU Helper desligado. Entrou na zona segura.[/color]")
+		mudou.emit(false)
+		return
+	comecar(true)
 
 
 # C1 BF 51 do servidor
@@ -179,10 +207,11 @@ func estado(pausado: bool, consumiu: bool, zen: int) -> void:
 		parar("O servidor desligou o MU Helper.")
 
 
-func comecar() -> void:
+func comecar(de_volta := false) -> void:
 	if ligado:
 		return
 	ligado = true
+	_retomar = false
 	_segundos = 0
 	_longe = 0
 	_laco = 0
@@ -192,15 +221,20 @@ func comecar() -> void:
 	_buff_i = 0
 	_buff_t.clear()
 	_tentados.clear()
+	_tentativas.clear()
 	_atacando.clear()
 	_voltando = false
 	_origem = jogo.eu.tile
-	jogo._msg("[color=#9fe0a0]MU Helper ligado (Home ou o botao de novo desliga).[/color]")
+	if de_volta:
+		jogo._msg("[color=#9fe0a0]MU Helper segue ligado aqui.[/color]")
+	else:
+		jogo._msg("[color=#9fe0a0]MU Helper ligado (Home ou o botao de novo desliga).[/color]")
 	print("TESTE helper ligado em %s" % _origem)
 	mudou.emit(true)
 
 
-func parar(motivo: String) -> void:
+func parar(motivo: String, quieto := false) -> void:
+	_retomar = false
 	if not ligado:
 		return
 	ligado = false
@@ -209,8 +243,10 @@ func parar(motivo: String) -> void:
 	jogo.alvo_id = -1
 	jogo.item_alvo = -1
 	jogo.skill_numero = -1
+	print("TESTE helper desligado (%s)" % ("troca de mapa" if quieto else motivo))
+	if quieto:
+		return
 	jogo._msg("[color=#e8b04a]MU Helper desligado.%s[/color]" % ((" " + motivo) if motivo != "" else ""))
-	print("TESTE helper desligado (%s)" % motivo)
 	mudou.emit(false)
 
 
@@ -297,7 +333,7 @@ func _tenho(n: int) -> bool:
 
 func _pode(n: int) -> bool:
 	var info: Array = jogo._info_skill(n)
-	return _tenho(n) and jogo.barra_mu.mana >= int(info[4]) and jogo.barra_mu.ag >= int(info[5])
+	return _tenho(n) and jogo.recarga_falta(n) <= 0.0 and jogo.barra_mu.mana >= int(info[4]) and jogo.barra_mu.ag >= int(info[5])
 
 
 func _soltar(n: int, alvo: int) -> void:
@@ -392,18 +428,47 @@ func _quero(it: ItemChao) -> bool:
 	return false
 
 
+# 12/11 (Murilo: "pegar item no helper e prioridade... ele ta ignorando itens no chao"): antes o helper mandava pegar
+# uma vez e, se o item continuava no chao, desistia dele pra sempre. Mas o servidor anda o personagem passo a passo,
+# com atraso: quando o cliente chega e pede, o servidor as vezes ainda o ve longe (mais de 3 tiles) e recusa; e o item
+# de outro dono tem prioridade por alguns segundos. Agora espera o item sumir, pede de novo (ate TENTAR vezes) e, se
+# nao der, so deixa ele de lado por ESQUECER segundos, nunca pra sempre. Pegar vem antes de atacar sempre.
+const TENTAR := 6
+const ESPERA_PEGAR := 0.6     # depois de pedir, quanto espera o item sumir antes de pedir de novo
+const ESQUECER := 20.0
+
+
 func _pegar() -> bool:
 	var eu: Entidade = jogo.eu
+	var agora := Time.get_ticks_msec() / 1000.0
+	for id in _tentados.keys():
+		if not jogo.itens.has(id) or float(_tentados[id]) <= agora:
+			_tentados.erase(id)
+			_tentativas.erase(id)
 	if _item >= 0:
-		if not jogo.itens.has(_item) or _item_t <= 0.0:
-			_tentados[_item] = true
-			_item = -1
+		if not jogo.itens.has(_item):
+			_tentativas.erase(_item)
+			_item = -1   # pegou (ou sumiu): segue pro proximo
+		elif _item_t <= 0.0:
+			_largar(agora, "nao chegou")
 		elif jogo.item_alvo >= 0 or eu.andando():
+			return false   # ainda indo ate ele
+		elif _pedido_t < 0.0:
+			_pedido_t = ESPERA_PEGAR   # o jogo acabou de mandar pegar: espera a resposta
 			return false
 		else:
-			# o jogo ja mandou pegar: se nao sumiu, nao insiste
-			_tentados[_item] = true
-			_item = -1
+			_pedido_t -= LACO
+			if _pedido_t > 0.0:
+				return false
+			var n := int(_tentativas.get(_item, 0)) + 1
+			_tentativas[_item] = n
+			if n >= TENTAR:
+				_largar(agora, "recusado %d vezes" % n)
+			else:
+				print("TESTE helper pede de novo %d (tentativa %d)" % [_item, n + 1])
+				_pedido_t = -1.0
+				jogo.pegar_item(_item)
+				return false
 	var longe := _distancia_por_alcance(c.pegar)
 	var melhor: ItemChao = null
 	for it: ItemChao in jogo.itens.values():
@@ -415,12 +480,22 @@ func _pegar() -> bool:
 	if melhor == null:
 		return true
 	_item = melhor.id
-	_item_t = 6.0
+	_item_t = 8.0
+	_pedido_t = -1.0
 	print("TESTE helper pegando %s em %s" % [melhor.nome, melhor.tile])
 	if jogo.alvo_id >= 0 and jogo.entidades.has(jogo.alvo_id):
 		jogo.entidades[jogo.alvo_id].destacar(false)
 	jogo.pegar_item(melhor.id)
 	return false
+
+
+func _largar(agora: float, por: String) -> void:
+	print("TESTE helper deixa %d de lado por %ds (%s)" % [_item, int(ESQUECER), por])
+	_tentados[_item] = agora + ESQUECER
+	_tentativas.erase(_item)
+	_item = -1
+	if jogo.item_alvo >= 0:
+		jogo.item_alvo = -1
 
 
 # --- voltar pro lugar ------------------------------------------------------------

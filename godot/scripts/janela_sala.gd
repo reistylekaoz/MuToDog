@@ -144,8 +144,8 @@ func _conteudo() -> void:
 		for i in amigos_online.size():
 			var cor := TEXTO
 			if i == _sel_convite:
-				draw_rect(Rect2(dentro(w - 159, i * 13), Vector2(79, 13)), Color.WHITE)
-				cor = Color.BLACK
+				draw_rect(Rect2(dentro(w - 159, i * 13), Vector2(79, 13)), Color8(26, 79, 147) if TemaJoia.azul else Color.WHITE)
+				cor = JanelaAmigos._cor_sel()
 			texto(dentro(w - 157, 3 + i * 13), amigos_online[i], cor)
 	draw_rect(Rect2(dentro(0, h - 16), Vector2(w, 1)), COR[2])
 	draw_rect(Rect2(dentro(0, h - 15), Vector2(w, 15)), COR[7])

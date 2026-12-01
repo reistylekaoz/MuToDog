@@ -1,0 +1,16 @@
+{
+ "id": "01a1da63-59f8-771d-be15-8f8da6a75d8c",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of polished black obsidian volcanic stone, very dark charcoal with subtle cold blue-grey sheen and faint conchoidal ripples, flat orthographic top-down view, even neutral soft lighting, matte, high detail, no text, no logo, no border, no frame, no objects",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794665306647,
+ "started_at": 1794665306696,
+ "finished_at": 1794665315033,
+ "expires_at": 1794924515033,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1da63-59f8-771d-be15-8f8da6a75d8c_0.png?Expires=1794924515&Signature=a~5LB3YBv3n6hRCnFgEDevKLnZKV73k1ZirhsBT6W-LI-dRBWJ7NWiBR7UPyvgVzAJ8FJtFwB03TvnyY6KrFJH-2SnLCX9e7EE76WX24ft8at0vgqg4XZX5OgHgvaqxLK9qF1tAReDz7LaoD8RgLlgTX8KWRfkb2321~EQf8Mjrh-7yzFfRXJ2klSFPG4~V4pUAQZ8xwXpV5jGOAzyd--MJQRIiSgaqjIT8Of~XKT22ybrhHa584bBsYLSH6qJ2u1dv36HoKsrmOXu3SLArvNK57USEDA-51M2rM~ZL520ItWeZu5EkB48xpdxS8HCjQ5yQaIJM53j3IV0p4N9F18A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

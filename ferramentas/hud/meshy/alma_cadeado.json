@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-f8d3-73fc-88e0-2d94f63aea5d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a small closed antique iron padlock with gold details, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529294564,
+ "started_at": 1794529294575,
+ "finished_at": 1794529302006,
+ "expires_at": 1794788502006,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-f8d3-73fc-88e0-2d94f63aea5d_0.png?Expires=1794788502&Signature=FxdttWbjr0hb6YVskwfPlpmwa6~EbakqUODGGy87zrAITX5q7RXq9QBF7OGrqFNbeUHj2lthilZDb8CTmXFAaechpPDQ9viQTMDakKUfyJGDo~hQXVW-W-jLpwl1RbHtMW2CeHRNPnIUUCfSZTH-j1mpqs0s9PWhHg~dv0qeQ8y7wktm5VT6Yi-ASa6P6s78KjfY-kazMAHXXyUBJ5vf3GncTnjqMF2X3eaOcUmJMJpnqPyosuHedWoaU2Zh0IbkFzquzpVMaAsSbyhNL4zAR8bzbXYc4Ctn9z4iiazoeCw3i1JeY4QN-CQh5qnBOK0SXKNOofy3V0yRJWRcGdBfDQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

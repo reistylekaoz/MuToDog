@@ -39,7 +39,7 @@ func _ready() -> void:
 	super._ready()
 	for n in ["helper_opcao", "helper_menos", "helper_numero", "helper_texto", "helper_ajuste", "helper_bt",
 			"cha_mais", "opc_check", "pet_aba", "skillbox", "skillbox_uso", "opc_vol_fundo", "opc_vol_cor"]:
-		_tex[n] = load(Inventario.PASTA + n + ".png")
+		_tex[n] = HudMu.peca(Inventario.PASTA + n + ".png")
 	for i in 9:
 		_tex["r%d" % i] = load(Inventario.PASTA + "crywolf/r%d.png" % i)
 	# caixas de digitar do cliente: imagem branca e letra preta (SetBackColor 255 e SetTextColor 0)
@@ -54,13 +54,18 @@ func _ready() -> void:
 func _novo_campo(nome: String, r: Rect2, maximo: int, numero: bool) -> void:
 	var e := LineEdit.new()
 	e.position = r.position + Vector2(1, 0)
-	e.size = r.size - Vector2(2, 0)
-	e.custom_minimum_size = e.size
+	# o minimo vem do retangulo: e.size aqui (fora da arvore) ja cresceu pra 68 x 30 com a fonte padrao
+	e.custom_minimum_size = r.size - Vector2(2, 0)
+	e.size = e.custom_minimum_size
 	e.max_length = maximo
 	e.alignment = HORIZONTAL_ALIGNMENT_CENTER if numero else HORIZONTAL_ALIGNMENT_LEFT
 	e.add_theme_font_size_override("font_size", 9)
-	e.add_theme_color_override("font_color", Color.BLACK)
-	e.add_theme_color_override("caret_color", Color.BLACK)
+	# sem largura minima de 4 letras: senao o campo de 20 cresce e o numero sai pra fora da caixa
+	e.add_theme_constant_override("minimum_character_width", 0)
+	# campo do S6 e branco (texto preto); o azul e escuro (texto claro)
+	var cor := TemaJoia.TEXTO if HudMu.dream() else Color.BLACK
+	e.add_theme_color_override("font_color", cor)
+	e.add_theme_color_override("caret_color", cor)
 	e.add_theme_color_override("selection_color", Color(0.5, 0.6, 0.9, 0.6))
 	for st in ["normal", "focus", "read_only"]:
 		var s := StyleBoxEmpty.new()
@@ -507,6 +512,7 @@ func _campo_em(nome: String, r: Rect2) -> void:
 	draw_texture_rect(_tex.helper_texto if nome == "item" else _tex.helper_numero, r, false)
 	var e: LineEdit = _campos[nome]
 	e.position = r.position + Vector2(1, 0)
+	e.size = r.size - Vector2(2, 0)
 	e.visible = true
 
 

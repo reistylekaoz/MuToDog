@@ -6,13 +6,19 @@ extends Control
 #   Server, Switch Character, Option e Cancel (textos 381 a 385 e 384);
 # - a janela Option (CNewUIOptionWindow): moldura de 190 (topo de 64, laterais de 10 em 10, pe de 45),
 #   linhas e pontos do cliente, barras de volume de 124x16 em 10 passos e o Close de 54x30 em x 68.
-#   Aqui ela tem Volume (efeitos), musica, brilho, a luz nova e as texturas HD (Polido, so no PC); o resto das opcoes do cliente nao existe neste jogo.
+#   Aqui ela tem Volume (efeitos), musica, brilho, a luz nova, a sombra, o anti-serrilhado, a arte da HUD (08/11: desmarcada
+#   volta a de 06/11) e as texturas HD (Polido, so no PC);
+#   o resto das opcoes do cliente nao existe neste jogo.
 # As opcoes ficam guardadas em user://opcoes.cfg.
 
 signal musica(v: float)
 signal efeitos(v: float)
 signal brilho(v: float)
 signal luz_nova(ligada: bool)
+signal sombra(ligada: bool)
+signal msaa(ligado: bool)
+signal hud_nova(ligada: bool)
+signal aura(minha: bool, ligada: bool)   # aura por forca: a minha ou a dos outros (14/11)
 signal trocar_personagem
 signal trocar_servidor
 signal mover
@@ -22,7 +28,7 @@ const ARQ := "user://opcoes.cfg"
 const PASTA := "res://dados/hud/"
 const L_CAIXA := 230.0
 const L_OPCAO := 190.0
-const LATERAIS := 19            # pedacos de 10 entre o topo e o pe da janela Option
+const LATERAIS := 29            # pedacos de 10 entre o topo e o pe da janela Option
 const BRILHO_DE := 0.5
 const BRILHO_ATE := 3.0
 
@@ -31,6 +37,11 @@ var vol_efeitos := 0.8
 var _brilho := 2.0
 var _luz := true
 var _hd := true
+var _sombra := true
+var _msaa := true
+var _hud := true
+var _aura_minha := true
+var _aura_outros := true
 var _hd_aviso := false          # mudou o HD: vale ao abrir o jogo de novo
 var pagina := "menu"            # "menu" (caixa do Esc) ou "opcao"
 var _tex := {}
@@ -47,7 +58,7 @@ func _ready() -> void:
 		vol_efeitos = c.get_value("som", "efeitos", vol_efeitos)
 	for n in ["msg_fundo", "msg_topo", "msg_meio", "msg_baixo", "btn_vazio", "opc_topo", "opc_esq", "opc_dir", "opc_baixo",
 			"opc_linha", "opc_ponto", "opc_vol_fundo", "opc_vol_cor", "opc_fechar"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	visible = false
@@ -58,6 +69,11 @@ func alternar(brilho_atual: float) -> void:
 	_brilho = brilho_atual
 	_luz = Polido.opcao()
 	_hd = Polido.opcao_hd()
+	_sombra = Polido.opcao_grafico("sombra")
+	_msaa = Polido.opcao_grafico("msaa")
+	_hud = Polido.opcao_grafico("hud_nova")
+	_aura_minha = Polido.opcao_grafico("aura_minha")
+	_aura_outros = Polido.opcao_grafico("aura_outros")
 	pagina = "menu"
 	_arrastando = ""
 	_apertado = ""
@@ -111,8 +127,28 @@ func _rect_luz() -> Rect2:
 	return Rect2(20.0, 204.0, 150.0, 14.0)
 
 
-func _rect_hd() -> Rect2:
+func _rect_sombra() -> Rect2:
 	return Rect2(20.0, 224.0, 150.0, 14.0)
+
+
+func _rect_msaa() -> Rect2:
+	return Rect2(20.0, 244.0, 150.0, 14.0)
+
+
+func _rect_hud() -> Rect2:
+	return Rect2(20.0, 264.0, 150.0, 14.0)
+
+
+func _rect_aura_outros() -> Rect2:
+	return Rect2(20.0, 284.0, 150.0, 14.0)
+
+
+func _rect_aura_minha() -> Rect2:
+	return Rect2(20.0, 304.0, 150.0, 14.0)
+
+
+func _rect_hd() -> Rect2:
+	return Rect2(20.0, 324.0, 150.0, 14.0)
 
 
 func _rect_fechar() -> Rect2:
@@ -179,7 +215,12 @@ func _draw() -> void:
 		if v > 0.0:
 			draw_texture_rect_region(_tex.opc_vol_cor, Rect2(r.position, Vector2(124.0 * v, 16.0)), Rect2(0, 0, 124.0 * v, 16.0))
 		draw_texture_rect(_tex.opc_linha, Rect2(18, b[3] + 22, 154, 2), false)
-	_marcar(f, _rect_luz(), _luz, "New lighting (shadows)")
+	_marcar(f, _rect_luz(), _luz, "New lighting")
+	_marcar(f, _rect_sombra(), _sombra, "Shadows")
+	_marcar(f, _rect_msaa(), _msaa, "Anti-aliasing")
+	_marcar(f, _rect_hud(), _hud, "New HUD art")
+	_marcar(f, _rect_aura_outros(), _aura_outros, "Other players' auras")
+	_marcar(f, _rect_aura_minha(), _aura_minha, "My aura")
 	var rh := _rect_hd()
 	if not OS.has_feature("web"):   # no navegador nao tem pacote HD
 		_marcar(f, rh, _hd, "HD textures")
@@ -238,6 +279,16 @@ func _sob_mouse(p: Vector2) -> String:
 		return ""
 	if _rect_luz().has_point(p):
 		return "luz"
+	if _rect_sombra().has_point(p):
+		return "sombra"
+	if _rect_msaa().has_point(p):
+		return "msaa"
+	if _rect_hud().has_point(p):
+		return "hud"
+	if _rect_aura_outros().has_point(p):
+		return "aura_outros"
+	if _rect_aura_minha().has_point(p):
+		return "aura_minha"
 	if _rect_hd().has_point(p) and not OS.has_feature("web"):
 		return "hd"
 	return "fechar" if _rect_fechar().has_point(p) else ""
@@ -260,6 +311,21 @@ func _clicou(nome: String) -> void:
 		"luz":
 			_luz = not _luz
 			luz_nova.emit(_luz)
+		"sombra":
+			_sombra = not _sombra
+			sombra.emit(_sombra)
+		"msaa":
+			_msaa = not _msaa
+			msaa.emit(_msaa)
+		"hud":
+			_hud = not _hud
+			hud_nova.emit(_hud)
+		"aura_outros":
+			_aura_outros = not _aura_outros
+			aura.emit(false, _aura_outros)
+		"aura_minha":
+			_aura_minha = not _aura_minha
+			aura.emit(true, _aura_minha)
 		"hd":
 			_hd = not _hd
 			_hd_aviso = true

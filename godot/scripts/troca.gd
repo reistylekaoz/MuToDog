@@ -34,7 +34,7 @@ var _campo: LineEdit
 func _ready() -> void:
 	super._ready()
 	for n in ["bt_aceitar", "bt_zen", "nome_fundo", "linha", "inv_zen"]:
-		_tex[n] = load(Inventario.PASTA + n + ".png")
+		_tex[n] = HudMu.peca(Inventario.PASTA + n + ".png")
 	_campo = LineEdit.new()
 	_campo.placeholder_text = "zen"
 	_campo.position = Vector2(54, 394)

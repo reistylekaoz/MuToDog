@@ -1,0 +1,33 @@
+<!doctype html><html><body style="margin:0;background:#1b1d22">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const q0=new URLSearchParams(location.search),q=q0;
+// Calcula o giro do cetro (no espaço da pose em T) pra ele ficar em pé no idle, e mostra as animações.
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const W=300,H=400,N=+(q0.get("n")||6);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W*N,H);r.setScissorTest(true);
+r.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x2a2d35);
+s.add(new THREE.HemisphereLight(0xffffff,0x444444,2.2));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(1,2,2);s.add(dl);
+const chao=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({color:0x3a3f4a}));chao.rotation.x=-Math.PI/2;s.add(chao);
+const c=new THREE.PerspectiveCamera(30,W/H,.01,100);
+
+new GLTFLoader().load('http://x.test/'+(q.get('m')||'m.glb'),g=>{s.add(g.scene);const mx=new THREE.AnimationMixer(g.scene);let mesh;g.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=o});
+ const sk=mesh.skeleton,hi=sk.bones.findIndex(b=>b.name.endsWith('RightHand'));
+ const clip=n=>g.animations.find(a=>a.name.startsWith(n));
+ const S=()=>{g.scene.updateMatrixWorld(true);return new THREE.Matrix4().copy(mesh.matrixWorld).multiply(mesh.bindMatrixInverse).multiply(sk.bones[hi].matrixWorld).multiply(sk.boneInverses[hi]).multiply(mesh.bindMatrix)};
+ window.calc=()=>{mx.stopAllAction();mx.clipAction(clip('idle')).play();mx.setTime(0);const M=S();
+  const up=new THREE.Vector3(0,1,0),R3=new THREE.Matrix3().setFromMatrix4(M),inv=R3.clone().invert();
+  const dB=up.clone().applyMatrix3(inv).normalize();const quat=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dB);
+  const g0=new THREE.Vector3(-0.31,0.72,0.048),base=new THREE.Vector3(-0.31,0,0.048);
+  const b1=base.clone().sub(g0).applyQuaternion(quat).add(g0).applyMatrix4(M);
+  const step=dB.clone().applyMatrix3(R3);const sAx=(0.0-b1.y)/step.y;
+  return {hi,quat:quat.toArray(),grip:g0.toArray(),desliza:sAx,eixo:dB.toArray()}};
+ window.nomes=g.animations.map(a=>a.name);
+ window.quadro=(i,ang)=>{const a=g.animations[i];mx.stopAllAction();mx.clipAction(a).play();
+  const t=ang*Math.PI/180;c.position.set(Math.sin(t)*3,0.6,Math.cos(t)*3);c.lookAt(0,0.5,0);
+  for(let k=0;k<N;k++){mx.setTime(a.duration*k/(N-1)*0.999);r.setViewport(k*W,0,W,H);r.setScissor(k*W,0,W,H);r.render(s,c);}};
+ window.perto=(i,f,angs)=>{const a=g.animations[i];mx.stopAllAction();mx.clipAction(a).play();mx.setTime(a.duration*f);g.scene.updateMatrixWorld(true);
+  const p=new THREE.Vector3().setFromMatrixPosition(sk.bones[hi].matrixWorld);c.fov=12;c.updateProjectionMatrix();
+  angs.forEach((ang,k)=>{const t=ang*Math.PI/180;c.position.set(p.x+Math.sin(t)*1.2,p.y+0.15,p.z+Math.cos(t)*1.2);c.lookAt(p);r.setViewport(k*W,0,W,H);r.setScissor(k*W,0,W,H);r.render(s,c);});c.fov=30;c.updateProjectionMatrix();};
+ window.pronto=1;},undefined,e=>{window.erro=String(e)});
+</script></body></html>

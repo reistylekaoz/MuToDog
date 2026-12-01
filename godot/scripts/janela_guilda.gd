@@ -43,7 +43,7 @@ func _ready() -> void:
 	for n in ["inv_fundo", "inv_topo01", "inv_esq", "inv_dir", "inv_baixo", "inv_sair", "btn_vazio", "btn_pequeno",
 			"guilda_abas", "guilda_aba", "guilda_aba_titulo", "tab_ce", "tab_cd", "tab_be", "tab_bd", "tab_c", "tab_b",
 			"tab_e", "tab_d"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
@@ -52,7 +52,7 @@ func _ready() -> void:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)
@@ -210,7 +210,7 @@ func sou_mestre_da_alianca() -> bool:
 
 
 func _btn_alianca(i: int) -> Rect2:
-	return Rect2(30 + i * 70, 230, 64, 29)
+	return Rect2(17 + i * 80, 230, 76, 29)
 
 
 func _linha_alianca(i: int) -> Rect2:
@@ -270,8 +270,12 @@ func _botao(t: Texture2D, r: Rect2, w: int, txt: String) -> void:
 func _texto(f: Font, p: Vector2, t: String, largura: float, cor: Color) -> void:
 	var al := HORIZONTAL_ALIGNMENT_CENTER if largura > 0 else HORIZONTAL_ALIGNMENT_LEFT
 	var w := largura if largura > 0 else -1.0
-	draw_string_outline(f, p, t, al, w, 10, 2, Color(0, 0, 0, 0.9))
-	draw_string(f, p, t, al, w, 10, cor)
+	# no botao a letra encolhe ate caber (Disband Alliance, Leave Alliance), nunca corta
+	var tam := 10
+	while largura > 0 and tam > 7 and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > largura - 6:
+		tam -= 1
+	draw_string_outline(f, p, t, al, w, tam, 2, Color(0, 0, 0, 0.9))
+	draw_string(f, p, t, al, w, tam, cor)
 
 
 # --- mouse -----------------------------------------------------------------------

@@ -1,0 +1,788 @@
+diff --git a/src/GameLogic/NPC/AttackableNpcBase.cs b/src/GameLogic/NPC/AttackableNpcBase.cs
+index 6ca9621..3c6d0cf 100644
+--- a/src/GameLogic/NPC/AttackableNpcBase.cs
++++ b/src/GameLogic/NPC/AttackableNpcBase.cs
+@@ -46,8 +46,17 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+         this._plugInManager = plugInManager;
+         this.MagicEffectList = new MagicEffectsList(this);
+         this.Attributes = new MonsterAttributeHolder(this);
++        if (DisputaDano.Bosses.Contains(stats.Number))
++        {
++            this.Disputa = new DisputaDano(this);
++        }
+     }
+ 
++    /// <summary>
++    /// Gets a disputa de dano (estudo, 06/11/2026): so nos bosses da casa, o resto e null.
++    /// </summary>
++    public DisputaDano? Disputa { get; }
++
+     /// <summary>
+     /// Occurs when this instance died.
+     /// </summary>
+@@ -202,6 +211,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+             }
+ 
+             this._registrations.Clear();
++            this.Disputa?.Dispose();
+         }
+ 
+         base.Dispose(managed);
+@@ -236,6 +246,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+         var killed = this.TryHit(hitInfo.TotalDamage, attacker);
+ 
+         var player = this.GetHitNotificationTarget(attacker);
++        if (player is not null && this.Disputa is { } disputa)
++        {
++            disputa.Registrar(player, hitInfo.TotalDamage);
++        }
++
+         if (player is not null)
+         {
+             if (isFinalStreakHit.HasValue)
+@@ -371,9 +386,16 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+                     selectedCharacter.StateRemainingSeconds -= (int)this.Attributes[Stats.Level];
+                 }
+ 
+-                _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
++                // disputa de dano: o drop e de quem tem mais dano acumulado, nao de quem deu o ultimo golpe
++                var dono = this.Disputa?.Lider is { SelectedCharacter: not null } lider ? lider : player;
++                _ = this.DropItemDelayedAsync(dono, experienceShares); // don't wait for completion.
+             }
+         }
++
++        if (this.Disputa is { } disputa)
++        {
++            await disputa.EncerrarAsync(this.Disputa.Lider ?? player).ConfigureAwait(false);
++        }
+     }
+ 
+     private async ValueTask RemoveFromMapAndDisposeAsync()
+@@ -496,7 +518,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+                 dropCoordinates = this.CurrentMap.Terrain.GetRandomCoordinate(this.Position, MaximumDropDistance);
+             }
+ 
+-            var owners = killer.Party?.PartyList.AsEnumerable() ?? killer.GetAsEnumerable();
++            var owners = this.Disputa is null ? killer.Party?.PartyList.AsEnumerable() ?? killer.GetAsEnumerable() : killer.GetAsEnumerable();
+             var droppedItem = new DroppedItem(item, dropCoordinates, this.CurrentMap, null, owners);
+             await this.CurrentMap.AddAsync(droppedItem).ConfigureAwait(false);
+             await killer.GameContext.PlugInManager.NotifyPlugInsAsync<IMonsterItemDroppedPlugIn>(
+diff --git a/src/GameLogic/NPC/BasicMonsterIntelligence.cs b/src/GameLogic/NPC/BasicMonsterIntelligence.cs
+index 190f6f3..46ed703 100644
+--- a/src/GameLogic/NPC/BasicMonsterIntelligence.cs
++++ b/src/GameLogic/NPC/BasicMonsterIntelligence.cs
+@@ -16,6 +16,7 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
+ {
+     private Timer? _aiTimer;
+     private Monster? _monster;
++    private bool _voltando;
+ 
+     /// <summary>
+     /// Finalizes an instance of the <see cref="BasicMonsterIntelligence"/> class.
+@@ -166,12 +167,55 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
+             return;
+         }
+ 
++        // boss com disputa de dano (a Sephora): sem alvo, volta pro ponto dela em vez de passear
++        if (this.Monster.Disputa is not null
++            && this.Monster.Position.EuclideanDistanceTo(DisputaDano.Casa(this.Monster)) > DisputaDano.PertoDeCasa)
++        {
++            await this.Monster.WalkToAsync(DisputaDano.Casa(this.Monster)).ConfigureAwait(false);
++            return;
++        }
++
+         if (await this.IsObservedByAttackerAsync().ConfigureAwait(false))
+         {
+             await this.Monster.RandomMoveAsync().ConfigureAwait(false);
+         }
+     }
+ 
++    /// <summary>
++    /// Estudo (06/11/2026, pedido do Murilo: "faz ela voltar pro portao"): o boss com disputa de dano puxado pra mais
++    /// de <see cref="DisputaDano.Coleira"/> tiles do ponto dele larga o alvo e volta andando ate chegar perto do ponto,
++    /// sem atacar no caminho.
++    /// </summary>
++    /// <returns>true enquanto esta voltando (o tick acaba aqui).</returns>
++    private async ValueTask<bool> VoltarProPontoAsync()
++    {
++        var casa = DisputaDano.Casa(this.Monster);
++        var distancia = this.Monster.Position.EuclideanDistanceTo(casa);
++        if (distancia > DisputaDano.Coleira)
++        {
++            this._voltando = true;
++        }
++        else if (distancia <= DisputaDano.PertoDeCasa)
++        {
++            this._voltando = false;
++        }
++
++        if (!this._voltando)
++        {
++            return false;
++        }
++
++        this.CurrentTarget = null;
++        if (!await this.Monster.WalkToAsync(casa).ConfigureAwait(false))
++        {
++            // sem caminho (preso atras de alguma coisa): aparece no ponto
++            await this.Monster.MoveAsync(casa).ConfigureAwait(false);
++            this._voltando = false;
++        }
++
++        return true;
++    }
++
+     /// <summary>
+     /// Determines whether the handled monster is observed by any attacker.
+     /// </summary>
+@@ -229,6 +273,11 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
+             return;
+         }
+ 
++        if (this.Monster.Disputa is not null && await this.VoltarProPontoAsync().ConfigureAwait(false))
++        {
++            return;
++        }
++
+         this.CurrentTarget = await this.ResolveTargetAsync().ConfigureAwait(false);
+ 
+         if (this.CurrentTarget is null)
+diff --git a/src/GameLogic/NPC/DisputaDano.cs b/src/GameLogic/NPC/DisputaDano.cs
+new file mode 100644
+index 0000000..809354e
+--- /dev/null
++++ b/src/GameLogic/NPC/DisputaDano.cs
+@@ -0,0 +1,348 @@
++// <copyright file="DisputaDano.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.NPC;
++
++using System.Text;
++using System.Threading;
++using MUnique.OpenMU.GameLogic.Attributes;
++using MUnique.OpenMU.Pathfinding;
++
++/// <summary>
++/// Estudo (06/11/2026, pedido do Murilo): disputa de dano dos bosses da casa (a Sephora). Quem tem mais dano
++/// acumulado tem o direito ao drop. Morreu, ou ficou mais de <see cref="TempoLonge"/> longe do boss (mais de
++/// <see cref="Longe"/> tiles ou fora do mapa), perde o dano acumulado e o segundo colocado assume.
++/// Os clientes perto do boss recebem C1 FA 01 (barra do topo) a cada meio segundo e C1 FA 02 quando acaba.
++/// </summary>
++public sealed class DisputaDano : IDisposable
++{
++    /// <summary>
++    /// Tiles a partir dos quais o jogador conta como longe do boss.
++    /// </summary>
++    public const int Longe = 15;
++
++    /// <summary>
++    /// Tiles em volta do boss em que o cliente recebe a barra.
++    /// </summary>
++    public const int AlcanceBarra = 20;
++
++    /// <summary>
++    /// Tiles do ponto de nascer a partir dos quais o boss larga o alvo e volta (ninguem arrasta ele pelo mapa).
++    /// </summary>
++    public const int Coleira = 12;
++
++    /// <summary>
++    /// Tiles do ponto de nascer que ja contam como em casa.
++    /// </summary>
++    public const int PertoDeCasa = 2;
++
++    /// <summary>
++    /// Numeros dos monstros que tem disputa de dano (900 = Sephora).
++    /// </summary>
++    public static readonly HashSet<short> Bosses = new() { 900 };
++
++    /// <summary>
++    /// Tempo longe que zera o dano.
++    /// </summary>
++    public static readonly TimeSpan TempoLonge = TimeSpan.FromSeconds(5);
++
++    private static readonly TimeSpan Intervalo = TimeSpan.FromMilliseconds(500);
++
++    private readonly AttackableNpcBase _boss;
++    private readonly object _trava = new();
++    private readonly Dictionary<Player, Entrada> _danos = new();
++    private readonly GolpeBoss _golpe;
++    private Timer? _relogio;
++    private int _rodando;
++
++    /// <summary>
++    /// Initializes a new instance of the <see cref="DisputaDano"/> class.
++    /// </summary>
++    /// <param name="boss">O boss.</param>
++    public DisputaDano(AttackableNpcBase boss)
++    {
++        this._boss = boss;
++        this._golpe = new GolpeBoss(boss);
++    }
++
++    /// <summary>
++    /// Gets or sets o envio de bytes crus pro cliente do jogador (o GameServer liga no RemotePlayer).
++    /// </summary>
++    public static Func<Player, byte[], ValueTask>? EnviarCru { get; set; }
++
++    /// <summary>
++    /// Gets o jogador com mais dano acumulado agora (null sem disputa).
++    /// </summary>
++    public Player? Lider
++    {
++        get
++        {
++            lock (this._trava)
++            {
++                return this.Ordem().FirstOrDefault().Key;
++            }
++        }
++    }
++
++    /// <summary>
++    /// O ponto onde o boss nasce (o meio da area de spawn).
++    /// </summary>
++    /// <param name="npc">O boss.</param>
++    /// <returns>O ponto.</returns>
++    public static Point Casa(NonPlayerCharacter npc)
++    {
++        var a = npc.SpawnArea;
++        return new Point((byte)((a.X1 + a.X2) / 2), (byte)((a.Y1 + a.Y2) / 2));
++    }
++
++    /// <summary>
++    /// Soma o dano de um golpe.
++    /// </summary>
++    /// <param name="jogador">Quem bateu (ou o dono do bicho que bateu).</param>
++    /// <param name="dano">O dano.</param>
++    public void Registrar(Player jogador, uint dano)
++    {
++        if (dano == 0)
++        {
++            return;
++        }
++
++        lock (this._trava)
++        {
++            if (!this._danos.TryGetValue(jogador, out var e))
++            {
++                e = new Entrada { Nome = jogador.Name };
++                this._danos[jogador] = e;
++            }
++
++            e.Dano += dano;
++            e.LongeDesde = null;
++            this._relogio ??= new Timer(_ => this.Passo(), null, TimeSpan.Zero, Intervalo);
++        }
++    }
++
++    /// <summary>
++    /// Boss morreu: avisa o vencedor e limpa.
++    /// </summary>
++    /// <param name="vencedor">Quem ficou com o drop.</param>
++    public async ValueTask EncerrarAsync(Player? vencedor)
++    {
++        var quem = this.Perto();
++        this.Parar();
++        var pacote = Fim(this._boss.Id, 0, vencedor?.Name ?? string.Empty);
++        foreach (var p in quem)
++        {
++            await Enviar(p, pacote).ConfigureAwait(false);
++        }
++    }
++
++    /// <inheritdoc />
++    public void Dispose()
++    {
++        this.Parar();
++    }
++
++    /// <summary>
++    /// C1 FA 01: id do boss, numero, vida, vida maxima, dano do lider, meu dano, minha posicao (0 fora), quantos
++    /// na disputa e o nome do lider (10 bytes).
++    /// </summary>
++    internal static byte[] Barra(ushort id, short numero, int vida, int vidaMax, long danoLider, long meuDano, int posicao, int quantos, string lider)
++    {
++        var b = new byte[36];
++        b[0] = 0xC1;
++        b[1] = (byte)b.Length;
++        b[2] = 0xFA;
++        b[3] = 0x01;
++        BitConverter.TryWriteBytes(b.AsSpan(4), id);
++        BitConverter.TryWriteBytes(b.AsSpan(6), numero);
++        BitConverter.TryWriteBytes(b.AsSpan(8), Math.Max(0, vida));
++        BitConverter.TryWriteBytes(b.AsSpan(12), Math.Max(1, vidaMax));
++        BitConverter.TryWriteBytes(b.AsSpan(16), (uint)Math.Min(danoLider, uint.MaxValue));
++        BitConverter.TryWriteBytes(b.AsSpan(20), (uint)Math.Min(meuDano, uint.MaxValue));
++        b[24] = (byte)Math.Min(posicao, 255);
++        b[25] = (byte)Math.Min(quantos, 255);
++        Nome(lider, b.AsSpan(26, 10));
++        return b;
++    }
++
++    /// <summary>
++    /// C1 FA 02: id do boss, resultado (0 morreu, 1 ninguem mais na disputa) e o nome do vencedor (10 bytes).
++    /// </summary>
++    internal static byte[] Fim(ushort id, byte resultado, string vencedor)
++    {
++        var b = new byte[17];
++        b[0] = 0xC1;
++        b[1] = (byte)b.Length;
++        b[2] = 0xFA;
++        b[3] = 0x02;
++        BitConverter.TryWriteBytes(b.AsSpan(4), id);
++        b[6] = resultado;
++        Nome(vencedor, b.AsSpan(7, 10));
++        return b;
++    }
++
++    private static void Nome(string nome, Span<byte> destino)
++    {
++        var bytes = Encoding.UTF8.GetBytes(nome);
++        bytes.AsSpan(0, Math.Min(bytes.Length, destino.Length)).CopyTo(destino);
++    }
++
++    private static async ValueTask Enviar(Player p, byte[] pacote)
++    {
++        if (EnviarCru is { } enviar)
++        {
++            try
++            {
++                await enviar(p, pacote).ConfigureAwait(false);
++            }
++            catch
++            {
++                // conexao caiu: a proxima rodada tira ele
++            }
++        }
++    }
++
++    // do maior dano pro menor
++    private IEnumerable<KeyValuePair<Player, Entrada>> Ordem() => this._danos.OrderByDescending(kv => kv.Value.Dano);
++
++    private List<Player> Perto()
++    {
++        if (this._boss.CurrentMap is not { } mapa)
++        {
++            return new List<Player>();
++        }
++
++        return mapa.GetAttackablesInRange(this._boss.Position, AlcanceBarra).OfType<Player>().ToList();
++    }
++
++    private void Parar()
++    {
++        lock (this._trava)
++        {
++            this._relogio?.Dispose();
++            this._relogio = null;
++            this._danos.Clear();
++        }
++    }
++
++    private void PararRelogio()
++    {
++        lock (this._trava)
++        {
++            this._relogio?.Dispose();
++            this._relogio = null;
++        }
++    }
++
++    // a cada meio segundo: tira quem morreu ou ficou longe demais e manda a barra pra quem esta perto
++    private void Passo()
++    {
++        if (Interlocked.Exchange(ref this._rodando, 1) == 1)
++        {
++            return;
++        }
++
++        _ = this.PassoAsync();
++    }
++
++    private async Task PassoAsync()
++    {
++        try
++        {
++            if (!this._boss.IsAlive)
++            {
++                return;
++            }
++
++            var agora = DateTime.UtcNow;
++            List<KeyValuePair<Player, Entrada>> ordem;
++            lock (this._trava)
++            {
++                foreach (var (p, e) in this._danos.ToList())
++                {
++                    // saiu do jogo ou morreu: perde na hora (quem saiu nem pode pegar o drop)
++                    if (!p.IsConnected || p.SelectedCharacter is null)
++                    {
++                        this._danos.Remove(p);
++                        continue;
++                    }
++
++                    var noMapa = p.CurrentMap == this._boss.CurrentMap;
++                    if (!p.IsAlive && noMapa)
++                    {
++                        this._danos.Remove(p);
++                        continue;
++                    }
++
++                    var longe = !noMapa || p.Position.EuclideanDistanceTo(this._boss.Position) > Longe;
++                    if (!longe)
++                    {
++                        e.LongeDesde = null;
++                    }
++                    else if (e.LongeDesde is null)
++                    {
++                        e.LongeDesde = agora;
++                    }
++                    else if (agora - e.LongeDesde.Value > TempoLonge)
++                    {
++                        this._danos.Remove(p);
++                    }
++                }
++
++                ordem = this.Ordem().ToList();
++            }
++
++            var perto = this.Perto();
++            if (ordem.Count == 0)
++            {
++                this._golpe.Parar();
++                this.PararRelogio();
++                var fim = Fim(this._boss.Id, 1, string.Empty);
++                foreach (var p in perto)
++                {
++                    await Enviar(p, fim).ConfigureAwait(false);
++                }
++
++                return;
++            }
++
++            // golpe especial (07/11/2026): a cada 15 s de luta ela marca o chao e quem fica dentro morre
++            this._golpe.Passo(perto, Enviar);
++            var lider = ordem[0];
++            var vidaMax = (int)this._boss.Attributes[Stats.MaximumHealth];
++            foreach (var p in perto)
++            {
++                var i = ordem.FindIndex(kv => kv.Key == p);
++                var pacote = Barra(
++                    this._boss.Id,
++                    this._boss.Definition.Number,
++                    this._boss.Health,
++                    vidaMax,
++                    lider.Value.Dano,
++                    i >= 0 ? ordem[i].Value.Dano : 0,
++                    i + 1,
++                    ordem.Count,
++                    lider.Value.Nome);
++                await Enviar(p, pacote).ConfigureAwait(false);
++            }
++        }
++        catch
++        {
++            // a proxima rodada tenta de novo
++        }
++        finally
++        {
++            Interlocked.Exchange(ref this._rodando, 0);
++        }
++    }
++
++    private sealed class Entrada
++    {
++        public long Dano { get; set; }
++
++        public string Nome { get; set; } = string.Empty;
++
++        public DateTime? LongeDesde { get; set; }
++    }
++}
+diff --git a/src/GameLogic/NPC/GolpeBoss.cs b/src/GameLogic/NPC/GolpeBoss.cs
+new file mode 100644
+index 0000000..ee1e7a2
+--- /dev/null
++++ b/src/GameLogic/NPC/GolpeBoss.cs
+@@ -0,0 +1,213 @@
++// <copyright file="GolpeBoss.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.NPC;
++
++using System.Threading;
++using MUnique.OpenMU.Pathfinding;
++
++/// <summary>
++/// Estudo (07/11/2026, pedido do Murilo): golpes especiais da Sephora. Durante a luta (enquanto a disputa de dano
++/// roda), a cada <see cref="Intervalo"/> ela marca areas no chao; quem estiver dentro quando o golpe cai morre.
++/// Os tres se revezam:
++///  1. Chuva de Cinzas: um circulo embaixo de cada jogador (ate 4), 3 s pra sair.
++///  2. Coroa de Chamas: anel em volta dela (de 3 a 9 tiles); quem gruda nela ou foge pra longe escapa.
++///  3. Eclipse: tudo em volta dela (10 tiles) queima, menos 2 pocas de luz; 4 s pra entrar numa.
++/// C1 FA 03 (aviso) e C1 FA 04 (impacto) pros clientes perto: id do boss, tipo, espera em decimos de segundo,
++/// quantas areas e cada area em 5 bytes (x, y, raio de dentro, raio de fora, 1 se for area segura).
++/// </summary>
++public sealed class GolpeBoss
++{
++    /// <summary>
++    /// Tempo entre um golpe e o proximo.
++    /// </summary>
++    public static readonly TimeSpan Intervalo = TimeSpan.FromSeconds(15);
++
++    /// <summary>
++    /// Tempo de luta antes do primeiro golpe.
++    /// </summary>
++    public static readonly TimeSpan Primeiro = TimeSpan.FromSeconds(8);
++
++    private readonly AttackableNpcBase _boss;
++    private DateTime? _proximo;
++    private int _tipo;
++    private int _correndo;
++
++    /// <summary>
++    /// Initializes a new instance of the <see cref="GolpeBoss"/> class.
++    /// </summary>
++    /// <param name="boss">O boss.</param>
++    public GolpeBoss(AttackableNpcBase boss)
++    {
++        this._boss = boss;
++    }
++
++    /// <summary>
++    /// Luta parou: o proximo golpe so conta quando ela recomecar, de novo pela Chuva de Cinzas.
++    /// </summary>
++    public void Parar()
++    {
++        this._proximo = null;
++        this._tipo = 0;
++    }
++
++    /// <summary>
++    /// Chamado a cada passo da disputa (meio segundo) enquanto ha luta.
++    /// </summary>
++    /// <param name="perto">Quem esta perto do boss.</param>
++    /// <param name="enviar">Manda os bytes pra um jogador.</param>
++    public void Passo(IReadOnlyList<Player> perto, Func<Player, byte[], ValueTask> enviar)
++    {
++        var agora = DateTime.UtcNow;
++        this._proximo ??= agora + Primeiro;
++        if (agora < this._proximo || Interlocked.Exchange(ref this._correndo, 1) == 1)
++        {
++            return;
++        }
++
++        this._proximo = agora + Intervalo;
++        var tipo = (this._tipo % 3) + 1;
++        this._tipo++;
++        _ = this.GolpeAsync(tipo, perto, enviar);
++    }
++
++    /// <summary>
++    /// Quem esta dentro da area que mata (fora das areas seguras).
++    /// </summary>
++    internal static bool Dentro(Point p, IReadOnlyList<Area> areas)
++    {
++        var mata = false;
++        foreach (var a in areas)
++        {
++            var d = p.EuclideanDistanceTo(new Point(a.X, a.Y));
++            var dentro = d >= a.RaioDentro && d <= a.RaioFora;
++            if (dentro && a.Segura)
++            {
++                return false;
++            }
++
++            mata |= dentro && !a.Segura;
++        }
++
++        return mata;
++    }
++
++    /// <summary>
++    /// C1 FA 03/04: id, tipo, espera (decimos de segundo), quantas areas e as areas.
++    /// </summary>
++    internal static byte[] Pacote(byte sub, ushort id, int tipo, TimeSpan espera, IReadOnlyList<Area> areas)
++    {
++        var b = new byte[9 + (areas.Count * 5)];
++        b[0] = 0xC1;
++        b[1] = (byte)b.Length;
++        b[2] = 0xFA;
++        b[3] = sub;
++        BitConverter.TryWriteBytes(b.AsSpan(4), id);
++        b[6] = (byte)tipo;
++        b[7] = (byte)Math.Clamp(espera.TotalMilliseconds / 100, 0, 255);
++        b[8] = (byte)areas.Count;
++        for (var i = 0; i < areas.Count; i++)
++        {
++            var a = areas[i];
++            var o = 9 + (i * 5);
++            b[o] = a.X;
++            b[o + 1] = a.Y;
++            b[o + 2] = a.RaioDentro;
++            b[o + 3] = a.RaioFora;
++            b[o + 4] = (byte)(a.Segura ? 1 : 0);
++        }
++
++        return b;
++    }
++
++    private static byte Limite(int v) => (byte)Math.Clamp(v, 0, 255);
++
++    private (TimeSpan Espera, List<Area> Areas) Montar(int tipo, IReadOnlyList<Player> perto)
++    {
++        var c = this._boss.Position;
++        var areas = new List<Area>();
++        switch (tipo)
++        {
++            case 1:
++                foreach (var p in perto.Where(p => p.IsAlive).OrderBy(_ => Random.Shared.Next()).Take(4))
++                {
++                    areas.Add(new Area(p.Position.X, p.Position.Y, 0, 3, false));
++                }
++
++                return (TimeSpan.FromSeconds(3), areas);
++            case 2:
++                areas.Add(new Area(c.X, c.Y, 3, 9, false));
++                return (TimeSpan.FromSeconds(3.5), areas);
++            default:
++                areas.Add(new Area(c.X, c.Y, 0, 10, false));
++                var g = Random.Shared.NextDouble() * Math.PI * 2;
++                for (var i = 0; i < 2; i++)
++                {
++                    var a = g + (i * Math.PI) + ((Random.Shared.NextDouble() - 0.5) * 1.2);
++                    var r = 5 + (Random.Shared.NextDouble() * 2);
++                    var x = Limite((int)Math.Round(c.X + (Math.Cos(a) * r)));
++                    var y = Limite((int)Math.Round(c.Y + (Math.Sin(a) * r)));
++                    areas.Add(new Area(x, y, 0, 2, true));
++                }
++
++                return (TimeSpan.FromSeconds(4), areas);
++        }
++    }
++
++    private async Task GolpeAsync(int tipo, IReadOnlyList<Player> perto, Func<Player, byte[], ValueTask> enviar)
++    {
++        try
++        {
++            var (espera, areas) = this.Montar(tipo, perto);
++            if (areas.Count == 0)
++            {
++                return;
++            }
++
++            var aviso = Pacote(0x03, this._boss.Id, tipo, espera, areas);
++            foreach (var p in perto)
++            {
++                await enviar(p, aviso).ConfigureAwait(false);
++            }
++
++            await Task.Delay(espera).ConfigureAwait(false);
++            if (!this._boss.IsAlive || this._boss.CurrentMap is not { } mapa)
++            {
++                return;
++            }
++
++            var agora = mapa.GetAttackablesInRange(this._boss.Position, DisputaDano.AlcanceBarra).OfType<Player>().ToList();
++            var impacto = Pacote(0x04, this._boss.Id, tipo, TimeSpan.Zero, areas);
++            foreach (var p in agora)
++            {
++                await enviar(p, impacto).ConfigureAwait(false);
++            }
++
++            foreach (var p in agora.Where(p => p.IsAlive && p.CurrentMap == mapa && Dentro(p.Position, areas)))
++            {
++                try
++                {
++                    await p.KillInstantlyAsync().ConfigureAwait(false);
++                }
++                catch
++                {
++                    // saiu no meio: segue com os outros
++                }
++            }
++        }
++        catch
++        {
++            // o proximo golpe tenta de novo
++        }
++        finally
++        {
++            Interlocked.Exchange(ref this._correndo, 0);
++        }
++    }
++
++    /// <summary>
++    /// Uma area do golpe, em tiles.
++    /// </summary>
++    internal readonly record struct Area(byte X, byte Y, byte RaioDentro, byte RaioFora, bool Segura);
++}
+diff --git a/src/GameLogic/NPC/Monster.cs b/src/GameLogic/NPC/Monster.cs
+index 4628f56..f7b5486 100644
+--- a/src/GameLogic/NPC/Monster.cs
++++ b/src/GameLogic/NPC/Monster.cs
+@@ -295,6 +295,23 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
+     {
+         base.OnLastObserverRemoved();
+         this._intelligence.Pause();
++
++        // boss com disputa de dano longe do ponto e ninguem olhando: aparece no ponto (parado ele nao anda)
++        if (this.Disputa is not null && this.IsAlive
++            && this.Position.EuclideanDistanceTo(DisputaDano.Casa(this)) > DisputaDano.PertoDeCasa)
++        {
++            _ = Task.Run(async () =>
++            {
++                try
++                {
++                    await this.MoveAsync(DisputaDano.Casa(this)).ConfigureAwait(false);
++                }
++                catch
++                {
++                    // mapa fechando: nasce no ponto de qualquer jeito
++                }
++            });
++        }
+     }
+ 
+     /// <inheritdoc/>
+diff --git a/src/GameServer/RemoteView/RemotePlayer.cs b/src/GameServer/RemoteView/RemotePlayer.cs
+index 5fefa26..b3134f4 100644
+--- a/src/GameServer/RemoteView/RemotePlayer.cs
++++ b/src/GameServer/RemoteView/RemotePlayer.cs
+@@ -24,6 +24,15 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
+ 
+     private ClientVersion _clientVersion;
+ 
++    /// <summary>
++    /// Initializes static members of the <see cref="RemotePlayer"/> class.
++    /// Estudo (06/11/2026): a disputa de dano do boss manda a barra (C1 FA) por aqui.
++    /// </summary>
++    static RemotePlayer()
++    {
++        MUnique.OpenMU.GameLogic.NPC.DisputaDano.EnviarCru = (p, bytes) => p is RemotePlayer { Connection: { } c } ? EnviarCruAsync(c, bytes) : ValueTask.CompletedTask;
++    }
++
+     /// <summary>
+     /// Initializes a new instance of the <see cref="RemotePlayer"/> class.
+     /// </summary>
+@@ -220,4 +229,15 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
+ 
+         return string.Empty;
+     }
+-}
+\ No newline at end of file
++
++    private static async ValueTask EnviarCruAsync(IConnection connection, byte[] bytes)
++    {
++        int Escrever()
++        {
++            bytes.CopyTo(connection.Output.GetSpan(bytes.Length)[..bytes.Length]);
++            return bytes.Length;
++        }
++
++        await connection.SendAsync(Escrever).ConfigureAwait(false);
++    }
++}

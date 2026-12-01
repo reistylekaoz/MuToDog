@@ -1,0 +1,16 @@
+{
+ "id": "01a1c08e-d761-7043-bfbe-2ae1d83d72a5",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a stack of shiny gold coins with a glowing red upward arrow, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794231949183,
+ "started_at": 1794231949200,
+ "finished_at": 1794231973890,
+ "expires_at": 1794491173890,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c08e-d761-7043-bfbe-2ae1d83d72a5_0.png?Expires=1794491173&Signature=VBgUHWdCtYdmgocpEnzy3fMr85hEKZGku0~Poeh163qF4h~fh5FEjuc3jM9C3heybc3qtnpY~h0dC9qpwP5y8bfI~Ff1DnhgOpn1wtrOY5x4SoBOGFFpQSEkuM1qPDNVVaiuo-TR7ehAjN-L1Be~tAJbQiHFVlyUJtE2XvxklDEV4o3G1L27w5I2MgeZ28qBFeybLNYIN~KoMHaUBQKZRdZr5lvZRK2y2u~FQJAZijC-5wBsxStQ5SpJuXYJynH8juxMg~3eYWGhGEmTDg5za5KEwXeGFcGKGZXIllMTEmzBGEnpsXKI8fOl6dieF8ROixQDgZ6LxsVMu188BHzNzQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

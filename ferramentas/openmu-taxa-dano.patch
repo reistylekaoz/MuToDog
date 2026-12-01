@@ -1,0 +1,106 @@
+From 936e8db5717393901dd872b93057fc1e1aaaf0b0 Mon Sep 17 00:00:00 2001
+From: Murilo <murilovieiracardoso@gmail.com>
+Date: Sat, 14 Nov 2026 17:48:29 -0300
+Subject: [PATCH] TaxaDanoClasse: taxa de dano final por classe do IGCN, RF e
+ Fist Master em 25%
+
+Pedido do Murilo (14/11): "o dano do RF estava muito alto em comparacao com os outros".
+Medido com godot/testes/dano_classes.sh (status 32767 nos dois): Killing Blow 2,49 mi por
+golpe x 4 golpes = 10,0 mi por uso, Death Stab do DK 0,91 mi por uso. As formulas do RF sao
+as do original/IGCN (FOR/5 + VIT/12, 50 + VIT/10), a diferenca vem dos 4 golpes cheios por uso.
+Balanceamento (nao bug), no molde do RFPvMDamageRate/RFToXX_PvPDamageRate do IGC_CalcCharacter.ini.
+MU_DANO_LOG=1 no servidor escreve "DANO ..." por golpe pro teste.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/GameLogic/AttackableExtensions.cs | 16 +++++++++++
+ src/GameLogic/TaxaDanoClasse.cs       | 40 +++++++++++++++++++++++++++
+ 2 files changed, 56 insertions(+)
+ create mode 100644 src/GameLogic/TaxaDanoClasse.cs
+
+diff --git a/src/GameLogic/AttackableExtensions.cs b/src/GameLogic/AttackableExtensions.cs
+index a68c723..dfb5236 100644
+--- a/src/GameLogic/AttackableExtensions.cs
++++ b/src/GameLogic/AttackableExtensions.cs
+@@ -282,6 +282,8 @@ public static class AttackableExtensions
+             }
+         }
+ 
++        dmg = TaxaDanoClasse.Aplicar(attacker, dmg);   // estudo: taxa de dano por classe do IGCN (RF 25%, 14/11)
++
+         if (dmg > 0)
+         {
+             // To-do: Ice arrow magic effect duration is reduced by 1s for every successful hit (dmg >0)
+@@ -306,9 +308,23 @@ public static class AttackableExtensions
+             }
+         }
+ 
++        if (DanoLog && attackerPlayer is not null && attacker is Player)
++        {
++            // estudo: testes/dano_classes.sh (MU_DANO_LOG=1 no servidor) mostra de onde sai o dano de cada classe
++            var a = attacker.Attributes;
++            Console.WriteLine($"DANO {attackerPlayer.SelectedCharacter?.Name} skill={skill?.Skill?.Number ?? 0} base={baseMinDamage}-{baseMaxDamage} tipo={damageType} "
++                + $"physInc={a[Stats.PhysicalBaseDmgIncrease]:0.###} minPhys={a[Stats.MinimumPhysBaseDmg]:0} maxPhys={a[Stats.MaximumPhysBaseDmg]:0} "
++                + $"arma={a[Stats.MaximumPhysBaseDmgByWeapon]:0} skillMult={a[Stats.SkillMultiplier]:0.###} vitMult={a[Stats.VitalitySkillMultiplier]:0.###} "
++                + $"atkInc={a[Stats.AttackDamageIncrease]:0.###} excBonus={a[Stats.ExcellentDamageBonus]:0} critBonus={a[Stats.CriticalDamageBonus]:0} "
++                + $"final={a[Stats.FinalDamageBonus]:0} greater={a[Stats.GreaterDamageBonus]:0} duplo={a[Stats.DoubleDamageChance]:0.###} "
++                + $"def={defense} attr={attributes} dano={dmg}");
++        }
++
+         return defender.GetHitInfo((uint)dmg, attributes, attacker, (uint)manaToll, skill);
+     }
+ 
++    private static readonly bool DanoLog = Environment.GetEnvironmentVariable("MU_DANO_LOG") == "1";
++
+     /// <summary>
+     /// Gets the hit information, calculates which part of the damage damages the shield and which the health.
+     /// </summary>
+diff --git a/src/GameLogic/TaxaDanoClasse.cs b/src/GameLogic/TaxaDanoClasse.cs
+new file mode 100644
+index 0000000..05609cc
+--- /dev/null
++++ b/src/GameLogic/TaxaDanoClasse.cs
+@@ -0,0 +1,40 @@
++// <copyright file="TaxaDanoClasse.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic;
++
++/// <summary>
++/// Taxa de dano final por classe, o mesmo botao do IGCN x6 (IGC_CalcCharacter.ini, [PvMDamage] XXPvMDamageRate e
++/// [PvPDamage] XXToYY_PvPDamageRate: "final damage is 10000, XXPvMDamageRate = 10, final damage will be then 1000").
++/// No IGCN vem tudo em 100. Estudo mu-online, 14/11/2026 (pedido do Murilo: "o dano do RF estava muito alto em
++/// comparacao com os outros"): com os mesmos status (32767) o RF tem o dano base de duas fontes (FOR/5 + VIT/12,
++/// igual ao original), o mesmo multiplicador de skill do DK (50 + VIT/10 contra 200 + ENE/10) e o Killing Blow,
++/// o Dragon Roar e o Chain Drive dao 4 golpes cheios por uso (o DK da 1). Medido em godot/testes/dano_classes.sh:
++/// Killing Blow 10,0 mi por uso contra 0,9 mi do Death Stab. Decisao de balanceamento (nao e bug): o RF fica com 25%
++/// ("os 4 golpes valem 1"), e o Killing Blow segue uns 2x o Death Stab com o mesmo equipamento.
++/// </summary>
++public static class TaxaDanoClasse
++{
++    /// <summary>Taxa em % pelo numero da classe (CharacterClass.Number); classe fora da lista fica em 100.</summary>
++    private static readonly Dictionary<byte, int> Taxas = new()
++    {
++        { 24, 25 }, // Rage Fighter
++        { 25, 25 }, // Fist Master
++    };
++
++    /// <summary>Aplica a taxa da classe do atacante no dano final (PvM e PvP).</summary>
++    /// <param name="attacker">Quem bate (so jogador; pet e invocacao ficam como estao).</param>
++    /// <param name="dmg">O dano final.</param>
++    /// <returns>O dano com a taxa.</returns>
++    public static int Aplicar(IAttacker attacker, int dmg)
++    {
++        if (dmg <= 1 || attacker is not Player { SelectedCharacter.CharacterClass: { } classe }
++            || !Taxas.TryGetValue(classe.Number, out var taxa) || taxa == 100)
++        {
++            return dmg;
++        }
++
++        return Math.Max(1, (int)((long)dmg * taxa / 100));
++    }
++}
+-- 
+2.52.0
+

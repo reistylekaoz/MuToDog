@@ -1,0 +1,16 @@
+{
+ "id": "01a1cc2b-0d11-7109-a204-3bbf14cd76f5",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Quest giver NPC: mysterious hooded bounty master, dark leather coat with blue glowing rune patterns, half mask, a large ledger book chained to his belt, quest posters pinned on a wooden board strapped to his back, golden eye glow. full body character concept art, front view, standing straight with arms slightly away from body, plain light grey background, MU Online fantasy MMORPG style, high detail, game NPC, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794426735917,
+ "started_at": 1794426735933,
+ "finished_at": 1794426743071,
+ "expires_at": 1794685943071,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cc2b-0d11-7109-a204-3bbf14cd76f5_0.png?Expires=1794685943&Signature=L1sflMWzAAL4haIFrlDvsYjbVDsfFR0T0LYFBLmHEpPhX2Fw~UfGM1qEx0yRVmlEMKIvMX0yLKw8rksbNCcPwaWQjQ~oHwD7p5atxgY33TH8QnwBpkX331LVegUv7ufGLKVOymFBwVd-I5br-DhqOuG-wW7EfCdPfvBRvFNMUMg6-3bmwEdWOzIlVSPfdXbwFiPJv6EUw5TC-IaLrMFARf2I-M6DokdulMg8DQTbaTzNaFOPc8EvgnZEAdGsVcHV94KWIk5cgNiv7MD57ptRhemIjgroUCWfELtePZzLUc8FoVk7Y8Yuq1TA7lFcjQ9AGindOfCza3-7AiyRo8JRkA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,15 @@
+Mu TD (cliente MuMain no mesmo servidor do jogo no navegador)
+
+O servidor e o mesmo do jogo no navegador: mesma conta, mesmos personagens e itens. Voce so precisa deste launcher.
+
+1. Descompacte esta pasta onde quiser (ex.: C:\MuMain). Precisa de 1 GB livre.
+2. Dois cliques em MuTD.exe. (Quem tinha o OpenMU-MuMain.exe: ponha o MuTD.exe na mesma pasta e apague o antigo; o cliente ja baixado continua valendo.)
+   - Se o Windows avisar "o Windows protegeu o computador": Mais informacoes > Executar assim mesmo.
+   - Na primeira vez ele baixa o cliente (488 MB) pra pasta "cliente" ao lado do exe.
+     Nas proximas, so o que mudou.
+   - O MuTD.exe tambem se atualiza sozinho: quando sai launcher novo, ele baixa, se troca e reabre.
+   - Depois abre o Mu TD ja conectado no servidor.
+3. Deixe a janela preta aberta enquanto joga: ela e a conexao com o servidor. Fechou o jogo, ela fecha.
+4. Conta: a mesma que voce usa no site e no navegador. Chat de amigos: F > escolha o amigo > Chat.
+
+Usa as portas 44406, 45901-45906 e 55980 so dentro do seu PC. Feche o launcher antigo antes de abrir este.

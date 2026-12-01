@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-715f-765f-a5db-b4ac06dce892",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a branching chain of blue-white lightning arcing and jumping between three glowing orbs, deep electric blue background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573169019,
+ "started_at": 1794573169030,
+ "finished_at": 1794573184986,
+ "expires_at": 1794832384986,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-715f-765f-a5db-b4ac06dce892_0.png?Expires=1794832384&Signature=mDv8V0J9oJY8M-EPCanRVbD970gczV-JwpjXLKXkjLSyj12Otw8LKmF8Iaf4LiyRVSqmGe~MKyNY9yu646LQ92SAMHgOC4pLx1O33IPjsAoxNLvvSBIX3nTqkGR3DKkIOBbi6PxYJqLI~oYzmX7Ziq48bsn6SFOYN631YtMI7G9PlUAeJACysweeXy6om2vnEKxiZJPs2p5mAjT4dj69uDFS7hh7WyhjMyfRbYdORxCeC20m4EPdi434I7ggiuTvNVa4H6NBqIx0gKKO~0-7vrNaicfkAbQY1wP8rGBhYajM3V4sbskKhlmEgd9QIxXfGAxRKSoH8T9dUyRvsW-i4g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

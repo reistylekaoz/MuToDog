@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5e-bfbd-778c-998f-dffe0acb1a76",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a brown leather adventurer backpack with brass buckles, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178465765,
+ "started_at": 1794178465773,
+ "finished_at": 1794178472637,
+ "expires_at": 1794437672637,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5e-bfbd-778c-998f-dffe0acb1a76_0.png?Expires=1794437672&Signature=UFzRrK~kyoUreiGDAcNFPUPwy2vjSmv85wsG4pcd--bss~CnUE6dGurFDckmRmLnvP~tRvjwn3YDFvtsL0xR6HKhU85kZ~WYrpKoahw9EWtI8P3uCEI4TfuB3~5foZBeyCW~-QbBtcm7EtBapO7F3ygCdhbWa8h3xjSJxdCwlU-MlnXTDwpHRdIMuLpQRWccOMojj4v8XWZekfplJ0mnoHEw8PKJbOYyWQFJPO10US45bKrOGtT7j~-KguNAwNG4au2nlZSQ60KVA~hHIKRtaihk2pHTMMCAeKCujismlXpJF2ZtPY66KFNnG0CzRjxmer7vAveXsoNr5twIkKVK1A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-9542-7581-97e7-5e37f84272fb",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "an armored fist smashing straight through a steel shield that shatters into flying fragments, crimson background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573178201,
+ "started_at": 1794573178212,
+ "finished_at": 1794573185495,
+ "expires_at": 1794832385495,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-9542-7581-97e7-5e37f84272fb_0.png?Expires=1794832385&Signature=QRLlvYtoLwsF6iDiDUGNrE0Z~suxRiIL6Qret6CnEY8Gcq5tG0z-DM88aXgZ1-Q5NU7s2g72ttbPt2vn3KyLlI7L6R-VP7tc~wJ6YahyoyRMgUepBkCCzJJW9AWKSpgPZHlU5BXEW1GnlJPdpb6~oltoDtvgdzEGqggae0TSpXoZLd2zM5qmuRx~PjkS6P93yjXa7qlXEiLcb0dDhvi713HO9-dMrM2XqloFYDbRyHvMGycRva-E5CJHFdYCBgrHEoZTZNMaAB8ioN4Xt5XZNI2PfjyzDH1G-aTAWj1GpbAqzeSFQdLzcFUVDa5yRRqiCw42KipmRx~g-2JfyRtR5g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

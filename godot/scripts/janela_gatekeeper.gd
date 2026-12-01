@@ -40,7 +40,7 @@ func mudou_publico(sim: bool) -> void:
 
 
 func _conteudo() -> void:
-	texto(Vector2(15, 13 + 9), DicaItem.t(1596), 160, Color8(220, 220, 220), true)
+	titulo(DicaItem.t(1596), 13)
 	match tipo:
 		3: _mestre()
 		2: _membro()

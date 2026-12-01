@@ -36,7 +36,7 @@ var _quadro := 0.0
 
 func _ready() -> void:
 	for n in ["double_back", "double_bary", "double_baro", "double_barr", "double_micon01", "double_baricon01", "double_baricon04"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 

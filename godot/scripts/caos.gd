@@ -43,7 +43,7 @@ static func e_caos(mapa: int) -> bool:
 static func vestido_no_caos(classe: String, equip: Dictionary) -> Dictionary:
 	var d := equip.duplicate(true)
 	var niveis: Dictionary = d.get("niveis", {}).duplicate()
-	for s in [0, 1, 7, 8]:
+	for s in [0, 1, 7, 8, 239]:
 		d.erase(s)
 		niveis.erase(s)
 	var a: Array = ARMAS.get(classe, ["", ""])

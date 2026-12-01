@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-ad6b-71c4-ad6b-c0d31a26174f",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a big glossy golden exclamation mark glowing, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529275270,
+ "started_at": 1794529275283,
+ "finished_at": 1794529282305,
+ "expires_at": 1794788482305,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-ad6b-71c4-ad6b-c0d31a26174f_0.png?Expires=1794788482&Signature=JfEOm8g~3RZhXrfoNhNJl-Kf4Cad7Xg7GWgVngnXBrc00Ym6OpXKMtIccYgZsS7FaKIES4FmRef6Byo6EAIwPb905KcSgPwBTuxaiQGLhsZPSR4c1zSO4JABRsm5cFqJ4OodUHOAccZW~lQy-WVuoTcquPwyZR1QyTrOFFvdlPE5ktRtDxll2B9gtT7vA~nl1k9dH0d5CjW96vsHNoUdvUZT79eIusAtlFo7WtPsAsWC5aWbRvXz~cpkWY3I8WufzdCsHz09DaVC4X6xtL1B6OrTR5bG2lywhDVh9oQa7crvl5k18dsc~1~AXioiFc6-6reA9L38HBCo6QLCn5yQSg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

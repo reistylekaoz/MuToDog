@@ -1,0 +1,16 @@
+{
+ "id": "01a1da63-5a05-752c-a364-e34a831ee25d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of brushed sterling silver metal, cool light grey, fine straight brushing lines, slight dark tarnish in scratches, flat orthographic top-down view, even neutral soft lighting, matte, high detail, no text, no logo, no border, no frame, no objects",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794665306714,
+ "started_at": 1794665306727,
+ "finished_at": 1794665314869,
+ "expires_at": 1794924514869,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1da63-5a05-752c-a364-e34a831ee25d_0.png?Expires=1794924514&Signature=Hr~kg6OjH2a54-n2wo460hcKiIhCzC0UTbvNDHyiSPyq6dK3kBBmatPCk61JpY20n9GOjCPynRPKbluNAudrAeMPOJjzoLLGPKhfM3F50abUFfk4KoLFvCRo-Mhl69XCeyC~dFfJxD3fFidWcWkmHKBGgWtGD0~IDIF2HJP1L8KSkOtHdQkVN80IvlsG~gs4UyGDAda~7GH4K3aMbIUOTWJKpTIzdiAheAXdvplkLr1ZSUf084fhM7R8QdFDgHu6fB8rQNRDHMfulwCTB3AtxZx1sf1aySPeEIvTl9ZCCptJdX6KYCNV4orCgq-hMPzbogj98guEe0-vqqroIoiQ9A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

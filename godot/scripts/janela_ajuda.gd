@@ -8,8 +8,7 @@ const LINHAS := [
 	["Clique esquerdo", "anda, ataca, pega item, fala com NPC"],
 	["Clique direito", "usa a skill escolhida"],
 	["Ctrl + clique", "ataca outro jogador"],
-	["Setas", "giram a camera"],
-	["Roda do mouse", "aproxima e afasta"],
+	["Roda do mouse", "aproxima e afasta (perto fica de frente)"],
 	["Teclado", ""],
 	["1 a 0", "troca a skill (mouse na lista: grava)"],
 	["Shift + 1 a 4", "ordens do corvo"],
@@ -25,15 +24,16 @@ const LINHAS := [
 	["B", "gens"],
 	["D", "comandos (troca, grupo, duelo)"],
 	["J", "comandos do chat"],
+	["K", "log de caca (dano no Boneco de Treino)"],
 	["M", "mover de mapa"],
 	["Tab", "minimapa"],
-	["S", "loja pessoal"],
 	["X", "loja de cash"],
 	["Z", "configurar o MU Helper"],
 	["Home", "liga e desliga o MU Helper"],
 	["U ou Esc", "menu (Esc fecha a janela de cima)"],
 	["- e =", "brilho"],
 	["F1", "esta ajuda"],
+	["F10", "menu com um botao por atalho"],
 ]
 const ALTURA := 12.0
 

@@ -4,7 +4,7 @@
 // e o brilho pulsando: luz = base + amp * sin(t * w). Vai no next_pass do material da malha
 // (Boneco.camada). Sem escrever POSITION: no navegador ele fica indefinido onde nao e escrito.
 shader_type spatial;
-render_mode blend_add, unshaded, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode blend_add, fog_disabled, unshaded, depth_draw_never, cull_disabled, shadows_disabled;
 
 uniform sampler2D tex : source_color, filter_linear, repeat_enable;
 uniform vec4 cor = vec4(1.0);

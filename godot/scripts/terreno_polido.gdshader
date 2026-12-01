@@ -15,6 +15,12 @@ uniform bool usar_normal = false;
 uniform sampler2D luz_extra : filter_nearest, hint_default_black;
 uniform float repete[32];
 uniform float brilho = 1.0;
+// visual dream (VisualDream): o preto da luz pintada sobe pro piso (sombra clara e azulada); 0 = o original
+uniform vec3 piso = vec3(0.0);
+vec3 levanta(vec3 l) {
+	return piso + (vec3(1.0) - piso) * l;
+}
+
 // invasao do dragao (MoveBoids com EnableEvent): AddTerrainLight (-0,3 -0,3 -0,2) em 16 tiles do heroi
 uniform vec3 sombra = vec3(0.0);       // x e y do heroi em tiles, raio (0 = desligada)
 uniform vec3 sombra_cor = vec3(-0.3, -0.3, -0.2);
@@ -64,7 +70,7 @@ void fragment() {
 	int i2 = int(m.g * 255.0 + 0.5);
 	vec3 c1 = amostra(i1, UV);
 	vec3 c2 = amostra(i2, UV);
-	vec3 luz = COLOR.rgb * brilho;
+	vec3 luz = levanta(COLOR.rgb) * brilho;
 	vec3 c;
 	if (agua_soma && i2 == agua) {
 		float q = mod(floor(TIME * 25.0), 32.0);

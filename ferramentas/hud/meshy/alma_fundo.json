@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-d119-7699-bd0b-052404930690",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Background art for a game window: a dark mystical sanctuary hall with four tall glowing soul crystals, ethereal blue mist, stone floor with runes, fantasy MMORPG MU Online style, dark and moody, darker in the middle, no characters, no text, no frame",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529284394,
+ "started_at": 1794529284405,
+ "finished_at": 1794529292810,
+ "expires_at": 1794788492810,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-d119-7699-bd0b-052404930690_0.png?Expires=1794788492&Signature=phD3S2no8pZdVMs4MsS7YpsF08EwiOcdtelHpRRSXGHFnRQEPLO6jyciBf8FaCtbuDhFc9yMPLCOVF5GOvN9wDYrnlKEj4MAO6-GcuJK~YUanUOn-utZzSdtIeeV5C~eGen1gJqlZ~cl~b5jfo3tkugcaxaWQOFeE~fF4xRYItwbRVmwyHWvP1y8Mc5oi-v8oZzT9c8V4rY~TUvF3bxqgI8S6-oPzYJ9OeXb9jxQMh7~M2lzHIEhK26MQttgI1PA5BEa3DM039qpOS3DlQlYDcZvhH~aIQ1YsjqIlI7ENwSsY2iwX8QYWif8WWepY3wjewPqHas9fI5iBAS9jnxAGg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

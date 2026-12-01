@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5f-a692-71b9-b6ee-354dd71a265e",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of an old rolled treasure map with a red dotted route and a small brass compass on it, fantasy MMORPG style like MU Online, polished 3D render, rich materials, centered, fills the frame, isolated on pure black background, no circle, no ring, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178524829,
+ "started_at": 1794178524836,
+ "finished_at": 1794178531374,
+ "expires_at": 1794437731374,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5f-a692-71b9-b6ee-354dd71a265e_0.png?Expires=1794437731&Signature=U~63ZRjNXfojFlr2~Zzzd4nY9jSPizFeNfw6t~RIwSbTZNg1UOJBt4ZdG2ldflyTKxBZpyZnZv46YBdBjW46UGH9hwIl07L0iaAB5ghziNNQNpPgW657dGY7yFt3d6bvBsPr0tsKK1GNygNHoRFvgZ4Mf--9z7Uq1KhIn-ksovnycOxL2zXodunZRlJ125BbysUfOPHVGJAY4JNfjMgpuW0N3x9ONlO0xS2jI2HAmLgPuPbx9xH290Aq-Vb-Nm7UVxrBw2r5pPzw7PnwZOoqGrnoUQpW-g89HMAwjuHDWOPZ93epX-RVOAqeTcNpDbE0qZvbuNAlyRUIOIm-m-6AqQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

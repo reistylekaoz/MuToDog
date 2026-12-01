@@ -9,7 +9,7 @@ signal pronto(sub: int, pin: int, senha: String)
 
 const L := 200.0
 const A := 170.0
-const BOTOES := [228, 229]   # OK, Cancel
+const BOTOES := ["OK", "Cancelar"]
 
 var sub := 0                 # 0 destrancar, 1 criar, 2 tirar
 var passo := 0               # criar: 0 escolhe, 1 repete, 2 senha da conta
@@ -37,7 +37,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_btn = load("res://dados/hud/btn_vazio.png")
+	_btn = HudMu.peca("res://dados/hud/btn_vazio.png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	get_viewport().size_changed.connect(_ajustar)
@@ -65,6 +65,10 @@ func abrir(s: int) -> void:
 	_conta.text = ""
 	_conta.visible = passo == 2
 	visible = true
+	# por cima do bau e do inventario (abria atras do bau, painel das HUDs 08/11)
+	z_index = 100
+	if get_parent():
+		get_parent().move_child(self, -1)
 	_ajustar()
 	if passo == 2 and _conta.is_inside_tree():
 		_conta.grab_focus()
@@ -80,16 +84,16 @@ func fechar() -> void:
 
 func titulo() -> String:
 	if sub == 0:
-		return DicaItem.t(692)
-	return DicaItem.t(690) if passo == 2 else DicaItem.t(693 if passo == 0 else 694)
+		return "Senha do baú"
+	return "Senha da conta" if passo == 2 else ("Nova senha do baú" if passo == 0 else "Repita a senha")
 
 
 func pergunta() -> String:
 	if passo == 2:
-		return DicaItem.t(691).replace("WEBZEN.COM", "")
+		return "Digite a senha da sua conta"
 	if sub == 1 and passo == 1:
-		return DicaItem.t(696)
-	return DicaItem.t(695)
+		return "Digite os mesmos 4 números de novo"
+	return "Digite 4 números"
 
 
 func _rect_digito(i: int) -> Rect2:
@@ -122,7 +126,7 @@ func _ok() -> void:
 		pronto.emit(sub, pin, _conta.text)
 		return
 	if digitos.length() < 4:
-		aviso = DicaItem.t(695)
+		aviso = "Faltam números: são 4"
 		queue_redraw()
 		return
 	if sub == 0:
@@ -132,7 +136,7 @@ func _ok() -> void:
 	if passo == 0:
 		# o cliente nao aceita os 4 iguais (texto 442)
 		if digitos == digitos[0].repeat(4):
-			aviso = DicaItem.t(442)
+			aviso = "Não use os 4 números iguais"
 			digitos = ""
 		else:
 			primeira = digitos
@@ -141,7 +145,7 @@ func _ok() -> void:
 		queue_redraw()
 		return
 	if digitos != primeira:
-		aviso = DicaItem.t(440)
+		aviso = "As senhas não batem, comece de novo"
 		digitos = ""
 		passo = 0
 		queue_redraw()
@@ -162,16 +166,26 @@ func clicar(i: int) -> void:
 
 func _draw() -> void:
 	var f := get_theme_default_font()
-	draw_rect(Rect2(0, 0, L, A), Color8(14, 12, 10, 245))
-	draw_rect(Rect2(0, 0, L, A), Color8(150, 120, 70), false, 1.0)
-	_linha(f, 20, titulo(), Color8(255, 204, 26))
+	var dream := HudMu.dream()
+	var borda := Color8(70, 110, 160) if dream else Color8(150, 120, 70)
+	draw_rect(Rect2(0, 0, L, A), Color8(14, 21, 33, 248) if dream else Color8(14, 12, 10, 245))
+	draw_rect(Rect2(0, 0, L, A), borda, false, 1.0)
+	if dream:
+		draw_rect(Rect2(8, 7, L - 16, 18), Color8(6, 10, 16))
+		draw_rect(Rect2(8, 24, L - 16, 1), Color8(93, 122, 163, 150))
+	_linha(f, 20, titulo(), Color8(242, 212, 140) if dream else Color8(255, 204, 26))
 	_linha(f, 38, pergunta(), Color8(255, 230, 210))
 	if passo < 2:
 		_linha(f, 56, "* ".repeat(digitos.length()).strip_edges() if digitos != "" else "_ _ _ _", Color8(255, 255, 255))
 		for i in 10:
 			var r := _rect_digito(i)
-			draw_rect(r, Color8(60, 45, 25) if r.has_point(_mouse) else Color8(35, 28, 18))
-			draw_rect(r, Color8(150, 120, 70), false, 1.0)
+			var sob := r.has_point(_mouse)
+			if dream:
+				draw_rect(r, Color8(26, 79, 147) if sob else Color8(9, 14, 22))
+				draw_rect(r, Color8(120, 191, 255) if sob else Color8(44, 61, 87), false, 1.0)
+			else:
+				draw_rect(r, Color8(60, 45, 25) if sob else Color8(35, 28, 18))
+				draw_rect(r, borda, false, 1.0)
 			draw_string(f, Vector2(r.position.x, r.position.y + 18), str(ordem[i]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 12,
 				Color8(255, 230, 210))
 	if aviso != "":
@@ -179,7 +193,7 @@ func _draw() -> void:
 	for i in 2:
 		var b := _rect_botao(i)
 		draw_texture_rect_region(_btn, b, Rect2(0, 29 * (1 if b.has_point(_mouse) else 0), 108, 29))
-		draw_string(f, Vector2(b.position.x, b.position.y + 19), DicaItem.t(BOTOES[i]), HORIZONTAL_ALIGNMENT_CENTER,
+		draw_string(f, Vector2(b.position.x, b.position.y + 19), BOTOES[i], HORIZONTAL_ALIGNMENT_CENTER,
 			b.size.x, 10, Color8(255, 230, 210))
 
 

@@ -25,7 +25,7 @@ func _init(qual := "ds") -> void:
 func _ready() -> void:
 	super._ready()
 	for n in ["msg_linha", "msg_separa"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	if modo == "bc":
 		var t := DicaItem.t(858) + " " + DicaItem.t(857) if bc.get("ok", false) else DicaItem.t(860) + " " + DicaItem.t(859)
 		_frase = _quebrar(get_theme_default_font(), t, 210.0)

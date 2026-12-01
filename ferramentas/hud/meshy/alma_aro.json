@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-f621-7743-8568-17f1eb5f1de1",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface asset: an empty round ornate antique gold ring frame with small gems, thick filigree, the inside of the ring is empty pure black, front view, centered, isolated on pure black background, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529293868,
+ "started_at": 1794529293878,
+ "finished_at": 1794529320128,
+ "expires_at": 1794788520128,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-f621-7743-8568-17f1eb5f1de1_0.png?Expires=1794788520&Signature=Yld7Yr1ntjf9EdrczCJaIaHT7id78C-yXtsERhGP2uYGczA7MgdrSiWJ10hY5Tzb~o65vnGoZF7cJW9PclL13aRkZ4QscaOUhgRl1oGS9qcL6GVEaJvdI0D5O6IRbQUa0wAIfEPTLVgw9CJgEn6k-PzvN547PlcXOEU7QWoh95ywUDNJb75uVPNCCvlMCO2YIgQ4xUq3SDH43gBOgRWbzoV15uji8ORBFjtsGkxzNLl6FD~34hSFoYxKdtZ2gvlGecNMb29jtkxk481KkyhLyFxGb0BvJ3nJyT-nX-q3MV~7GC91auolDzbR-YA5dbzHIzFtX6mj5edZNgCtZImTPg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

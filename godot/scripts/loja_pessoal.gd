@@ -34,7 +34,7 @@ var _pergunta := {}
 func _ready() -> void:
 	super._ready()
 	for n in ["bt_abrir_loja", "bt_fechar_loja", "titulo_loja"]:
-		_tex[n] = load(Inventario.PASTA + n + ".png")
+		_tex[n] = HudMu.peca(Inventario.PASTA + n + ".png")
 	_campo = _novo_campo(Vector2(20, 55), Vector2(150, 16), "nome da loja")
 	_campo.max_length = 26
 	add_child(_campo)

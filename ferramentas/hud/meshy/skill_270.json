@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-c959-7461-8d5b-23fad3bad5be",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a blazing phoenix of fire with spread wings bursting up out of a punching fist, red and orange background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573191525,
+ "started_at": 1794573191533,
+ "finished_at": 1794573199904,
+ "expires_at": 1794832399904,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-c959-7461-8d5b-23fad3bad5be_0.png?Expires=1794832399&Signature=onedZTtDszNj2jMKeRzP66sqpjjfZzG9NDdYrqHaJrsVNAycD-ARaZG-RR0lEXMFkT47RUFVWdKulfesO6Izz7n0EI040ptcSGJ4ZVBw0PAWns1fl0gUiL8nvJLN6FithvnvDFykBaW0Ng6YOKOou7UyKutNI9H2F4HYO0p~1DK7M5VtpwNxtOvxssG-46XLWHILZqspPtWY5igNho39BqBlDBfTZSglv7pBW~41mxsIDA-NgKWvoxRLyC0MQaEtXK1zY5Fnb~Qg~FCi5kYm5-z2rzFIHRSEs1TqvTt2Dc8e2KdWER00~a-~vlMjT64DRTATZIWfbbddkmrXuE59uw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

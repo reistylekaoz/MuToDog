@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5f-0745-7373-bfc1-762f922aaf82",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a green glowing power button orb, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178484052,
+ "started_at": 1794178484059,
+ "finished_at": 1794178490146,
+ "expires_at": 1794437690146,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5f-0745-7373-bfc1-762f922aaf82_0.png?Expires=1794437690&Signature=RFCImo8ZysV9hB58e6yk-D-YpxD55bIAK9ZIE8haY7h2J7LmfKQrPtUMx-F6pa7Vk6zHYKku1z0rzcuTE5egQUWvoxuyxBnGnTIQPd6~2~dTJ4kzeUqBGBpP3TeqQSDIbtdg6yJX7DrZVEaoguwCje2KRZclDiJBXseOk1ZXxQv5XxG2s7MUgphQ1nvRlmFCYNByTEuotG6AAkRwWO0lWJvU7TcQMtRzjoBy7m5EHo7~yt39P5-Iw6gsdasXr5vCHCVcLg3cMP71d8auXqmllyLwUPQvfyML~bWIi7ixWjaPzNmIJsN0vo1xSb5vbLJXe6SNU2xnQmXgC0bpassrmQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

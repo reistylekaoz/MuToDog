@@ -1,0 +1,97 @@
+{
+ "b1b": {
+  "tri": 2893,
+  "tex": 512,
+  "kb": 428,
+  "anims": []
+ },
+ "s1a": {
+  "tri": 1980,
+  "tex": 512,
+  "kb": 960,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s1b": {
+  "tri": 1932,
+  "tex": 512,
+  "kb": 944,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s2a": {
+  "tri": 2086,
+  "tex": 512,
+  "kb": 352,
+  "anims": []
+ },
+ "s2b": {
+  "tri": 2086,
+  "tex": 512,
+  "kb": 330,
+  "anims": []
+ },
+ "b2b": {
+  "tri": 2884,
+  "tex": 512,
+  "kb": 1111,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s3a": {
+  "tri": 2051,
+  "tex": 512,
+  "kb": 956,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s3b": {
+  "tri": 2076,
+  "tex": 512,
+  "kb": 936,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "s3c": {
+  "tri": 2024,
+  "tex": 512,
+  "kb": 910,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ },
+ "b3b": {
+  "tri": 3064,
+  "tex": 512,
+  "kb": 1102,
+  "anims": [
+   "parado",
+   "anda",
+   "ataque",
+   "morre"
+  ]
+ }
+}

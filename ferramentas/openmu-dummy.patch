@@ -1,0 +1,32 @@
+diff --git a/src/GameLogic/NPC/AttackableNpcBase.cs b/src/GameLogic/NPC/AttackableNpcBase.cs
+--- a/src/GameLogic/NPC/AttackableNpcBase.cs
++++ b/src/GameLogic/NPC/AttackableNpcBase.cs
+@@ -428,6 +428,11 @@
+         }
+     }
+ 
++    /// <summary>
++    /// O boneco de treino de Lorencia (monstro 924).
++    /// </summary>
++    public const short BonecoDeTreino = 924;
++
+     private bool TryHit(uint damage, IAttacker attacker)
+     {
+         if (damage > 0)
+@@ -435,6 +440,16 @@
+             this.RegisterHit(attacker);
+         }
+ 
++        if (this.Definition.Number == BonecoDeTreino)
++        {
++            // 16/11: boneco de treino de Lorencia (ferramentas/dummy_openmu.py) nunca morre (sem exp, zen e drop):
++            // abaixo da metade a vida volta cheia
++            var maximo = (int)this.Attributes[Stats.MaximumHealth];
++            var resta = (long)this.Health - damage;
++            this.Health = resta < maximo / 2 ? maximo : (int)resta;
++            return false;
++        }
++
+         if (damage >= this.Health)
+         {
+             this.IsAlive = false;

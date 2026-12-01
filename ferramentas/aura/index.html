@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura por força · Brilho +7 a +15 · proposta</title>
+<style>
+:root { --f1:#152031; --f2:#0b111b; --borda:#78bfff; --ferro:#3a5478; --titulo:#f4e2aa; --texto:#e8ecf4; --bt:#1a4f93; --bt2:#2f7fd6; --bt3:#0f3263; --campo:#06090f; }
+* { box-sizing: border-box; }
+body { margin:0; background:#070b12; color:var(--texto); font:15px/1.45 "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width:1280px; margin:0 auto; padding:18px 16px 60px; }
+h1, h2, h3 { color:var(--titulo); font-weight:600; margin:0 0 6px; letter-spacing:.3px; }
+h1 { font-size:26px; } h2 { font-size:21px; margin-top:6px; } h3 { font-size:16px; }
+p { margin:4px 0 10px; color:#c9d3e3; }
+.painel { background:linear-gradient(180deg,var(--f1),var(--f2)); border:1px solid var(--ferro); border-radius:6px; padding:14px 16px; margin:16px 0; box-shadow:0 0 0 1px #000 inset; }
+.painel > h2 { border-bottom:1px solid var(--ferro); padding-bottom:6px; margin-bottom:10px; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { border:1px solid var(--ferro); padding:5px 8px; text-align:left; vertical-align:top; }
+th { background:#0f1826; color:var(--titulo); }
+.cor { display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px; margin-right:5px; border:1px solid #0008; }
+.grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(232px,1fr)); gap:10px; }
+.card { background:#0a1019; border:1px solid var(--ferro); border-radius:5px; padding:8px; }
+.card.ok { border-color:#4fd47a; box-shadow:0 0 0 1px #4fd47a55; }
+.card.aj { border-color:#ffb347; box-shadow:0 0 0 1px #ffb34755; }
+video { width:100%; display:block; border-radius:3px; background:#000; cursor:zoom-in; }
+.card .nome { color:var(--titulo); font-weight:600; margin:6px 0 2px; }
+.card .det { font-size:13px; color:#aab6c8; min-height:36px; }
+.botoes { display:flex; gap:6px; margin:6px 0; }
+button { background:var(--bt); color:#fff; border:1px solid var(--borda); border-radius:4px; padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; }
+button:hover { background:var(--bt2); } button:active { background:var(--bt3); }
+button.sel { background:#2f7fd6; box-shadow:0 0 6px #78bfff; }
+textarea { width:100%; min-height:38px; background:var(--campo); color:var(--texto); border:1px solid var(--ferro); border-radius:4px; padding:5px; font:inherit; font-size:13px; resize:vertical; }
+.estilo-topo { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+.estilo-topo .jogo { flex:1 1 560px; }
+.estilo-topo .txt { flex:1 1 300px; }
+.escolher { display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:6px 10px; border:1px solid var(--borda); border-radius:4px; background:#0f2440; cursor:pointer; }
+.legenda { font-size:12px; color:#8fa0b8; margin-top:3px; }
+.niveis { display:grid; grid-template-columns:repeat(5,1fr); text-align:center; color:var(--titulo); font-weight:600; margin-top:3px; }
+#resposta { width:100%; min-height:150px; margin-top:8px; }
+.rodape { font-size:12px; color:#7d8ba1; }
+#zoom { position:fixed; inset:0; background:#000d; display:none; align-items:center; justify-content:center; z-index:9; cursor:zoom-out; }
+#zoom video { width:auto; max-width:96vw; max-height:92vh; }
+</style>
+</head>
+<body>
+<main>
+<h1>Auras por força</h1>
+<p>Proposta pra aprovar. Nada disso está no jogo ainda. Cada personagem ganha uma aura que cresce com o Gear Score (GS): são 3 estilos, cada um com 7 degraus. Escolha o estilo, aprove ou peça ajuste em cada degrau, e no fim toque em <b>Copiar minha resposta</b> pra colar no Telegram. O que você marcar fica salvo neste navegador.</p>
+<p class="legenda">Clique num vídeo pra ver grande. Vídeos gravados no próprio cliente Godot, no chão claro da Lorencia, com a câmera do jogo (26 m) e com uma câmera de perto.</p>
+
+<section class="painel">
+<h2>Degraus por Gear Score</h2>
+<p>Conta: somei o GS de tudo que cada personagem do banco de teste está vestindo, pela mesma regra do servidor (base do item + nível + linhas de excelente + sorte, skill, opção e ancient). Os 78 personagens ficam assim: recém criados de 4 a 410, quests de 657 a 1020, sets 300 de 1058 a 1369, ancient e socket de 1398 a 2066, sets 400 de 2053 a 2803 e os maximizados +15 de 4608 a 4990. Os degraus cortam nesses grupos: abaixo de 500 não tem aura, e cada degrau pede uns 30 a 50% a mais de GS que o anterior.</p>
+<table>
+<tr><th>Degrau</th><th>GS</th><th>Cor</th><th>Quem do banco de teste cai aqui</th></tr>
+<tr><td>sem aura</td><td>0 a 499</td><td>-</td><td>personagens novos (4 a 410)</td></tr>
+<tr><td>1</td><td>500 a 999</td><td><span class="cor" style="background:#8cccff"></span>branco azulado</td><td>quest1Dw 657, quest1Dl 795, quest1Dk 948</td></tr>
+<tr><td>2</td><td>1000 a 1499</td><td><span class="cor" style="background:#33ff59"></span>verde</td><td>quest1Elf 1020, test300Dk 1324, ancientDw 1398</td></tr>
+<tr><td>3</td><td>1500 a 1999</td><td><span class="cor" style="background:#2673ff"></span>azul</td><td>ancientDk 1502, socketElf 1649, testgmDl 1907</td></tr>
+<tr><td>4</td><td>2000 a 2799</td><td><span class="cor" style="background:#b340ff"></span>roxo</td><td>testgmElf 2083, test400Dw 2138, test400Dk 2753</td></tr>
+<tr><td>5</td><td>2800 a 3799</td><td><span class="cor" style="background:#ff8c1f"></span>laranja</td><td>testgmDk 2803 (set 400 com asa 3 e tudo excelente)</td></tr>
+<tr><td>6</td><td>3800 a 4599</td><td><span class="cor" style="background:#ff2e26"></span>vermelho</td><td>ninguém ainda: é quem está no caminho do set 400 pro maximizado</td></tr>
+<tr><td>7</td><td>4600 ou mais</td><td><span class="cor" style="background:#ffc740"></span>dourado</td><td>test1Rf 4608, testgmDw 4903, test1Sum 4990 (tudo +15)</td></tr>
+</table>
+</section>
+
+<div id="estilos"></div>
+
+<section class="painel brilho">
+<h2>Brilho +7 a +15</h2>
+<p>O brilho dos itens que entrou na rodada 30 (cores do EnchantEffect da Season 21), girando devagar. Da esquerda pra direita: +7, +9, +11, +13 e +15.</p>
+<div id="brilhos"></div>
+</section>
+
+<section class="painel">
+<h2>Sua resposta</h2>
+<p>Monta um texto com o estilo escolhido, os degraus aprovados, os ajustes e as notas. Depois é só colar no Telegram.</p>
+<div class="botoes"><button id="copiar">Copiar minha resposta</button><button id="limpar">Começar de novo</button></div>
+<textarea id="resposta" readonly placeholder="A resposta aparece aqui."></textarea>
+<p class="rodape">Custo medido: 7 personagens com a aura máxima na tela, no renderizador por software da máquina de teste (sem placa de vídeo), somam de 3 a 7 ms por quadro (Anel rúnico o mais leve, Chamas o mais pesado). No PC com placa de vídeo deve ser bem menos.</p>
+</section>
+</main>
+<div id="zoom"></div>
+
+<script>
+const ESTILOS = [
+  {id: "A", nome: "Chamas", txt: "Chama subindo do chão num anel em volta do personagem. Cresce em altura, quantidade e cor; nos degraus altos ganha brasas, um anel de chama por fora e anéis de energia girando no chão.",
+   graus: ["chama baixa em anel e brilho no chão", "mais chamas, mais altas", "brasas subindo", "chamas maiores e mais rápidas", "segundo anel de chama por fora", "anel de energia girando no chão", "segundo anel girando ao contrário, tudo dourado"]},
+  {id: "B", nome: "Anel rúnico", txt: "Círculo de runas girando no chão. Cresce de tamanho, ganha uma segunda runa girando ao contrário e pilares de luz em volta, que aumentam em número e altura.",
+   graus: ["runa girando no chão", "brilho embaixo e faíscas subindo", "segunda runa ao contrário e 2 pilares de luz", "3 pilares mais altos", "4 pilares", "6 pilares", "8 pilares e uma runa flutuando acima da cabeça"]},
+  {id: "C", nome: "Órbita de luz", txt: "Orbes de luz com rastro girando em volta do corpo. Cresce em número de orbes, ganha anel no chão, faíscas elétricas, uma segunda órbita cruzada, asas de luz e, no degrau máximo, uma coroa.",
+   graus: ["2 orbes com rastro", "anel de energia no chão", "3 orbes e faíscas elétricas em volta", "segunda órbita cruzada", "4 orbes e asas de luz nas costas", "5 orbes, asas maiores", "6 orbes, asas grandes e coroa de luz"]},
+];
+const GS = ["500 a 999", "1000 a 1499", "1500 a 1999", "2000 a 2799", "2800 a 3799", "3800 a 4599", "4600+"];
+const BRILHOS = [["set", "Set Dragon vestido (DK) com Lightning Sword"], ["espada", "Lightning Sword"], ["cajado", "Dragon Soul Staff"], ["arco", "Celestial Bow"], ["escudo", "Grand Soul Shield"]];
+const CHAVE = "aura-aprovacao-v1";
+let est = JSON.parse(localStorage.getItem(CHAVE) || "{}");
+est.itens = est.itens || {};
+const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(est));
+
+function video(nome, poster) {
+  return `<video data-n="${nome}" poster="${poster || nome}.webp" autoplay loop muted playsinline preload="metadata"><source src="${nome}.webm" type="video/webm"><source src="${nome}.mp4" type="video/mp4"></video>`;
+}
+function aprovar(id, titulo) {
+  const e = est.itens[id] || {};
+  return `<div class="botoes"><button data-id="${id}" data-v="ok" class="${e.v === "ok" ? "sel" : ""}">Aprovar</button>` +
+    `<button data-id="${id}" data-v="aj" class="${e.v === "aj" ? "sel" : ""}">Ajustar</button></div>` +
+    `<textarea data-nota="${id}" placeholder="Nota (opcional): o que mudar em ${titulo}">${e.nota || ""}</textarea>`;
+}
+function marcar(card, id) {
+  const e = est.itens[id] || {};
+  card.classList.toggle("ok", e.v === "ok");
+  card.classList.toggle("aj", e.v === "aj");
+}
+
+let html = "";
+for (const s of ESTILOS) {
+  html += `<section class="painel"><h2>Estilo ${s.id} · ${s.nome}</h2><div class="estilo-topo">` +
+    `<div class="jogo">${video(s.id + "jogo")}<div class="legenda">Câmera do jogo: degraus 1 a 7, da esquerda pra direita.</div></div>` +
+    `<div class="txt"><p>${s.txt}</p><label class="escolher"><input type="radio" name="estilo" value="${s.id}" ${est.estilo === s.id ? "checked" : ""}> Quero este estilo</label></div></div>` +
+    `<h3 style="margin-top:12px">De perto, degrau por degrau</h3><div class="grade">`;
+  s.graus.forEach((g, i) => {
+    const id = s.id + (i + 1);
+    html += `<div class="card" data-card="${id}">${video(id)}<div class="nome">Degrau ${i + 1} · GS ${GS[i]}</div><div class="det">${g}</div>${aprovar(id, s.nome + " degrau " + (i + 1))}</div>`;
+  });
+  html += `</div></section>`;
+}
+document.getElementById("estilos").innerHTML = html;
+let hb = "";
+for (const [n, t] of BRILHOS) {
+  const id = "brilho-" + n;
+  hb += `<div class="card" data-card="${id}" style="margin-bottom:10px">${video(id)}<div class="niveis"><span>+7</span><span>+9</span><span>+11</span><span>+13</span><span>+15</span></div><div class="nome">${t}</div>${aprovar(id, t)}</div>`;
+}
+document.getElementById("brilhos").innerHTML = hb;
+document.querySelectorAll("[data-card]").forEach(c => marcar(c, c.dataset.card));
+
+document.body.addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-id]");
+  if (b) {
+    const id = b.dataset.id, e = est.itens[id] = est.itens[id] || {};
+    e.v = e.v === b.dataset.v ? "" : b.dataset.v;
+    salvar();
+    b.parentElement.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x.dataset.v === e.v));
+    marcar(b.closest(".card"), id);
+    return;
+  }
+  const v = ev.target.closest("main video");
+  if (v) {
+    const z = document.getElementById("zoom");
+    const n = v.dataset.n;
+    z.innerHTML = `<video autoplay loop muted playsinline><source src="${n}.webm" type="video/webm"><source src="${n}.mp4" type="video/mp4"></video>`;
+    z.style.display = "flex";
+  }
+});
+document.getElementById("zoom").addEventListener("click", e => { e.currentTarget.style.display = "none"; e.currentTarget.innerHTML = ""; });
+document.body.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.dataset.nota) { (est.itens[t.dataset.nota] = est.itens[t.dataset.nota] || {}).nota = t.value; salvar(); }
+  if (t.name === "estilo") { est.estilo = t.value; salvar(); }
+});
+
+function montar() {
+  const L = ["Aura por força e brilho +7 a +15 (painel de aprovação)"];
+  const s = ESTILOS.find(x => x.id === est.estilo);
+  L.push("Estilo escolhido: " + (s ? s.id + " (" + s.nome + ")" : "nenhum ainda"));
+  for (const x of ESTILOS) {
+    const ok = [], aj = [], notas = [];
+    for (let i = 1; i <= 7; i++) {
+      const e = est.itens[x.id + i] || {};
+      if (e.v === "ok") ok.push(i);
+      if (e.v === "aj") aj.push(i);
+      if ((e.nota || "").trim()) notas.push("  degrau " + i + ": " + e.nota.trim());
+    }
+    if (!ok.length && !aj.length && !notas.length) continue;
+    L.push("", "Estilo " + x.id + " (" + x.nome + ")");
+    if (ok.length) L.push("  aprovados: " + ok.join(", "));
+    if (aj.length) L.push("  ajustar: " + aj.join(", "));
+    L.push(...notas);
+  }
+  const br = [];
+  for (const [n, t] of BRILHOS) {
+    const e = est.itens["brilho-" + n] || {};
+    if (e.v || (e.nota || "").trim())
+      br.push("  " + t + ": " + (e.v === "ok" ? "aprovado" : e.v === "aj" ? "ajustar" : "sem marca") + ((e.nota || "").trim() ? " · " + e.nota.trim() : ""));
+  }
+  if (br.length) L.push("", "Brilho +7 a +15", ...br);
+  return L.join("\n");
+}
+document.getElementById("copiar").onclick = async () => {
+  const t = montar(), r = document.getElementById("resposta");
+  r.value = t;
+  try { await navigator.clipboard.writeText(t); document.getElementById("copiar").textContent = "Copiado"; }
+  catch (e) { r.select(); document.execCommand("copy"); document.getElementById("copiar").textContent = "Copiado"; }
+  setTimeout(() => document.getElementById("copiar").textContent = "Copiar minha resposta", 1800);
+};
+document.getElementById("limpar").onclick = () => { if (confirm("Apagar tudo que você marcou?")) { localStorage.removeItem(CHAVE); location.reload(); } };
+</script>
+</body>
+</html>

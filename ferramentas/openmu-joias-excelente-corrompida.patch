@@ -1,0 +1,214 @@
+--- a/src/GameLogic/ExcellentTiers.cs
++++ b/src/GameLogic/ExcellentTiers.cs
+@@ -19,9 +19,12 @@
+     /// <summary>O tier dos itens de antes.</summary>
+     public const byte Rare = 3;
+ 
+-    /// <summary>Linhas no drop: no maximo 3 (a 4a so pela joia futura).</summary>
++    /// <summary>Linhas no drop: no maximo 3 (a 4a so pela Jewel of Excellent).</summary>
+     public const int MaximumDroppedLines = 3;
+ 
++    /// <summary>Linhas no item: no maximo 4, a 4a so pela Jewel of Excellent (14,156).</summary>
++    public const int MaximumLines = 4;
++
+     /// <summary>Chance de cada tier por linha, em %: Comum, Incomum, Raro, Epico, Lendario.</summary>
+     public static readonly int[] TierChances = { 50, 28, 15, 6, 1 };
+ 
+@@ -79,6 +82,27 @@
+     }
+ 
+     /// <summary>
++    /// As linhas excelentes do item.
++    /// </summary>
++    /// <param name="item">O item.</param>
++    /// <returns>As linhas.</returns>
++    public static IEnumerable<ItemOptionLink> ExcellentLines(Item item)
++        => item.ItemOptions.Where(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Excellent));
++
++    /// <summary>
++    /// As opcoes excelentes que o item pode ganhar e ainda nao tem (Jewel of Excellent e Jewel of Corruption),
++    /// ou null quando o item nao tem opcao excelente.
++    /// </summary>
++    /// <param name="item">O item.</param>
++    /// <returns>As opcoes livres.</returns>
++    public static IList<IncreasableItemOption>? FreeExcellentOptions(Item item)
++        => item.Definition?.PossibleItemOptions
++            .FirstOrDefault(o => o.PossibleOptions.Any(p => object.Equals(p.OptionType, ItemOptionTypes.Excellent)))?
++            .PossibleOptions
++            .Where(p => object.Equals(p.OptionType, ItemOptionTypes.Excellent) && item.ItemOptions.All(o => !object.Equals(o.ItemOption, p)))
++            .ToList();
++
++    /// <summary>
+     /// O tier da linha: 1..5, ou Raro pros itens de antes.
+     /// </summary>
+     /// <param name="link">A linha do item.</param>
+--- a/src/GameLogic/BancoJoias.cs
++++ b/src/GameLogic/BancoJoias.cs
+@@ -35,6 +35,8 @@
+         (14, 151), // Shimmer (joia da casa)
+         (14, 152), // Luck (joia da casa)
+         (14, 153), // Skill (joia da casa)
++        (14, 156), // Excellent (joia da casa)
++        (14, 157), // Corruption (joia da casa)
+     ];
+ 
+     private static bool _criada;
+--- /dev/null
++++ b/src/GameLogic/PlayerActions/ItemConsumeActions/ExcellentJewelConsumeHandlerPlugIn.cs
+@@ -0,0 +1,75 @@
++// <copyright file="ExcellentJewelConsumeHandlerPlugIn.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
++
++using System.Runtime.InteropServices;
++using MUnique.OpenMU.DataModel.Configuration.Items;
++using MUnique.OpenMU.Persistence;
++using MUnique.OpenMU.PlugIns;
++
++/// <summary>
++/// Consume handler for the Jewel of Excellent (14,156, green), a custom jewel of this server: it adds one more
++/// excellent option, with its own tier (<see cref="ExcellentTiers"/>), to an excellent item, up to
++/// <see cref="ExcellentTiers.MaximumLines"/> options.
++/// </summary>
++[Guid("917B0731-8DDA-45C2-AE54-6F06EDEC8C73")]
++[PlugIn]
++[Display(Name = "Jewel of Excellent", Description = "Adds one excellent option to an excellent item, up to 4.")]
++public class ExcellentJewelConsumeHandlerPlugIn : ItemModifyConsumeHandlerPlugIn, ISupportCustomConfiguration<ChanceJewelConfiguration>, ISupportDefaultCustomConfiguration
++{
++    /// <summary>
++    /// The identifier of the Jewel of Excellent.
++    /// </summary>
++    public static readonly ItemIdentifier JewelOfExcellent = new(156, 14);
++
++    private readonly IRandomizer _randomizer;
++
++    /// <summary>
++    /// Initializes a new instance of the <see cref="ExcellentJewelConsumeHandlerPlugIn"/> class.
++    /// </summary>
++    public ExcellentJewelConsumeHandlerPlugIn()
++        : this(Rand.GetRandomizer())
++    {
++    }
++
++    /// <summary>
++    /// Initializes a new instance of the <see cref="ExcellentJewelConsumeHandlerPlugIn"/> class.
++    /// </summary>
++    /// <param name="randomizer">The randomizer.</param>
++    public ExcellentJewelConsumeHandlerPlugIn(IRandomizer randomizer)
++    {
++        this._randomizer = randomizer;
++    }
++
++    /// <inheritdoc />
++    public override ItemIdentifier Key => JewelOfExcellent;
++
++    /// <inheritdoc />
++    public ChanceJewelConfiguration? Configuration { get; set; }
++
++    /// <inheritdoc />
++    public object CreateDefaultConfig() => new ChanceJewelConfiguration { SuccessRatePercentage = 100 };
++
++    /// <inheritdoc />
++    protected override bool ModifyItem(Item item, IContext persistenceContext)
++    {
++        var lines = ExcellentTiers.ExcellentLines(item).Count();
++        if (lines == 0 || lines >= ExcellentTiers.MaximumLines || ExcellentTiers.FreeExcellentOptions(item) is not { Count: > 0 } free)
++        {
++            return false;
++        }
++
++        var config = this.Configuration ??= new ChanceJewelConfiguration { SuccessRatePercentage = 100 };
++        if (this._randomizer.NextRandomBool(config.SuccessRatePercentage) && free.SelectRandom(this._randomizer) is { } option)
++        {
++            var link = persistenceContext.CreateNew<ItemOptionLink>();
++            link.ItemOption = option;
++            link.Level = ExcellentTiers.RollTier(this._randomizer);
++            item.ItemOptions.Add(link);
++        }
++
++        return true; // true doesn't mean that it was successful, just that the consumption happened.
++    }
++}
+--- /dev/null
++++ b/src/GameLogic/PlayerActions/ItemConsumeActions/CorruptedJewelConsumeHandlerPlugIn.cs
+@@ -0,0 +1,78 @@
++// <copyright file="CorruptedJewelConsumeHandlerPlugIn.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
++
++using System.Runtime.InteropServices;
++using MUnique.OpenMU.DataModel.Configuration.Items;
++using MUnique.OpenMU.Persistence;
++using MUnique.OpenMU.PlugIns;
++
++/// <summary>
++/// Consume handler for the Jewel of Corruption (14,157, dark purple), a custom jewel of this server: it rolls all
++/// excellent options of an excellent item again. The item keeps how many options it has; each one gets a new option
++/// (without repeating) and a new tier, and the two Excellent Bonus Options (<see cref="ExcellentBonus"/>) are rolled again.
++/// </summary>
++[Guid("D59738E4-010B-4F9A-8F4A-9BC7CB3797EA")]
++[PlugIn]
++[Display(Name = "Jewel of Corruption", Description = "Rolls all excellent options of an excellent item again.")]
++public class CorruptedJewelConsumeHandlerPlugIn : ItemModifyConsumeHandlerPlugIn
++{
++    /// <summary>
++    /// The identifier of the Jewel of Corruption.
++    /// </summary>
++    public static readonly ItemIdentifier JewelOfCorruption = new(157, 14);
++
++    private readonly IRandomizer _randomizer;
++
++    /// <summary>
++    /// Initializes a new instance of the <see cref="CorruptedJewelConsumeHandlerPlugIn"/> class.
++    /// </summary>
++    public CorruptedJewelConsumeHandlerPlugIn()
++        : this(Rand.GetRandomizer())
++    {
++    }
++
++    /// <summary>
++    /// Initializes a new instance of the <see cref="CorruptedJewelConsumeHandlerPlugIn"/> class.
++    /// </summary>
++    /// <param name="randomizer">The randomizer.</param>
++    public CorruptedJewelConsumeHandlerPlugIn(IRandomizer randomizer)
++    {
++        this._randomizer = randomizer;
++    }
++
++    /// <inheritdoc />
++    public override ItemIdentifier Key => JewelOfCorruption;
++
++    /// <inheritdoc />
++    protected override bool ModifyItem(Item item, IContext persistenceContext)
++    {
++        var old = ExcellentTiers.ExcellentLines(item).ToList();
++        if (old.Count == 0 || ExcellentTiers.FreeExcellentOptions(item) is null)
++        {
++            return false;
++        }
++
++        foreach (var link in old)
++        {
++            item.ItemOptions.Remove(link);
++        }
++
++        for (var i = 0; i < old.Count && ExcellentTiers.FreeExcellentOptions(item) is { Count: > 0 } free; i++)
++        {
++            var link = persistenceContext.CreateNew<ItemOptionLink>();
++            link.ItemOption = free.SelectRandom(this._randomizer);
++            link.Level = ExcellentTiers.RollTier(this._randomizer);
++            item.ItemOptions.Add(link);
++        }
++
++        if (item.Definition is { } definition && ExcellentBonus.CanHave(definition))
++        {
++            ExcellentBonus.SetSeed(item, this._randomizer.NextInt(0, ExcellentBonus.SeedCount));
++        }
++
++        return true;
++    }
++}

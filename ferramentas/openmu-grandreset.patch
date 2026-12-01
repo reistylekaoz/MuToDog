@@ -1,0 +1,340 @@
+diff --git a/src/GameLogic/Attributes/Stats.cs b/src/GameLogic/Attributes/Stats.cs
+index f575c14..55d3128 100644
+--- a/src/GameLogic/Attributes/Stats.cs
++++ b/src/GameLogic/Attributes/Stats.cs
+@@ -127,6 +127,12 @@ public class Stats
+     /// <remarks>So far includes skeleton xfm ring, pet panda, pet skeleton bonus.</remarks>
+     public static AttributeDefinition BonusExperienceRate { get; } = new(new Guid("D48A9D05-533A-4556-9FC3-F71C8BEC4B8E"), "Bonus Experience Rate", "The bonus experience rate which is added to the base experience rate multiplier.");
+ 
++    /// <summary>
++    /// Gets the item drop rate attribute definition, which is added to the base drop chance of 1.0 (0.5 = +50 %).
++    /// </summary>
++    /// <remarks>So far includes the seals of wealth and divinity and the gold channel ticket (VIP).</remarks>
++    public static AttributeDefinition ItemDropRate { get; } = new(new Guid("6E3B1F0A-4C2D-4E8B-9A51-2F7C8D9E0B13"), "Item Drop Rate", "The bonus item drop rate which is added to the base drop chance multiplier of 1.0.");
++
+     /// <summary>
+     /// Gets the master level definition.
+     /// </summary>
+@@ -147,6 +153,11 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition Resets { get; } = new(new Guid("89A891A7-F9F9-4AB5-AF36-12056E53A5F7"), "Resets", "Reset quantity of current character");
+ 
++    /// <summary>
++    /// Gets the grand reset quantity attribute definition. A grand reset sets <see cref="Resets"/> back to 0.
++    /// </summary>
++    public static AttributeDefinition GrandResets { get; } = new(new Guid("6B1E4C2A-8F3D-4E5B-9A7C-2D4F6E8A0B13"), "Grand Resets", "Grand reset quantity of current character");
++
+     /// <summary>
+     /// Gets the registered renas / items attribute definition.
+     /// </summary>
+@@ -398,7 +409,7 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition AttackSpeed { get; } = new(new Guid("BACC1115-1E8B-4E62-B952-8F8DDB58A949"), "Attack Speed", string.Empty)
+     {
+-        MaximumValue = 200,
++        // sem teto (estudo mu-online, 04/11/2026: attack speed "meio que ilimitado", o Murilo ajusta depois)
+     };
+ 
+     /// <summary>
+@@ -437,7 +448,7 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition MagicSpeed { get; } = new(new Guid("AE32AA45-9C18-43B3-9F7B-648FD7F4B0AD"), "Magic Speed", string.Empty)
+     {
+-        MaximumValue = 200,
++        // sem teto (estudo mu-online, 04/11/2026)
+     };
+ 
+     /// <summary>
+@@ -1430,6 +1441,26 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition FullyReflectDamageAfterHitChance { get; } = new(new Guid("1F7C1E04-4FBD-4FCB-A6C2-EB51A91D8C3E"), "Chance to fully reflect damage when getting hit", "3rd Wing Option");
+ 
++    /// <summary>
++    /// Gets the chance that a critical hit against the owner counts as a normal hit (shield +13, ItemLevelBonus).
++    /// </summary>
++    public static AttributeDefinition CriticalDamageResistanceChance { get; } = new(new Guid("CD5B4151-6AD9-4226-9071-A7F6482708CB"), "Critical damage resistance chance", "Chance that a critical hit received counts as a normal hit");
++
++    /// <summary>
++    /// Gets the chance that an excellent hit against the owner counts as a normal hit (shield +14, ItemLevelBonus).
++    /// </summary>
++    public static AttributeDefinition ExcellentDamageResistanceChance { get; } = new(new Guid("6021CCE0-4C42-4A50-A109-5F6DE924A04C"), "Excellent damage resistance chance", "Chance that an excellent hit received counts as a normal hit");
++
++    /// <summary>
++    /// Gets the gear score of the equipped items (sum of the grade score of each item, see <see cref="GearScore"/>).
++    /// </summary>
++    public static AttributeDefinition GearScore { get; } = new(new Guid("DFA7DC72-3C93-4461-B596-05A0F0793876"), "Gear Score", "Sum of the grade score of the equipped items");
++
++    /// <summary>
++    /// Gets the increase of defense and damage given by the gear score, as a fraction (0.176 = +17.6 %).
++    /// </summary>
++    public static AttributeDefinition GearScoreIncrease { get; } = new(new Guid("4B1E6F0C-8A2D-4C3B-9E57-1D6A0F2B8C34"), "Gear Score Increase", "Defense and damage increase of the gear score bonus");
++
+     /// <summary>
+     /// Gets the health loss after hit definition.
+     /// </summary>
+diff --git a/src/GameLogic/Resets/ResetCharacterAction.cs b/src/GameLogic/Resets/ResetCharacterAction.cs
+index 5b18b06..73a5913 100644
+--- a/src/GameLogic/Resets/ResetCharacterAction.cs
++++ b/src/GameLogic/Resets/ResetCharacterAction.cs
+@@ -188,7 +188,8 @@ public class ResetCharacterAction
+ 
+         if (configuration.ReplacePointsPerReset)
+         {
+-            this._player.SelectedCharacter!.LevelUpPoints = resetProgression.TotalPointsAfterReset;
++            this._player.SelectedCharacter!.LevelUpPoints = resetProgression.TotalPointsAfterReset
++                + GrandResetAction.BonusPoints(this._player, configuration);
+         }
+         else
+         {
+diff --git a/src/GameLogic/Resets/ResetConfiguration.cs b/src/GameLogic/Resets/ResetConfiguration.cs
+index 0f584ce..0e61dd3 100644
+--- a/src/GameLogic/Resets/ResetConfiguration.cs
++++ b/src/GameLogic/Resets/ResetConfiguration.cs
+@@ -105,6 +105,26 @@ public class ResetConfiguration
+     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.ResetConfiguration_LogOut_Name))]
+     public bool LogOut { get; set; } = true;
+ 
++    /// <summary>
++    /// Gets or sets the maximum amount of grand resets. 0 turns the grand reset off.
++    /// </summary>
++    public int GrandResetLimit { get; set; }
++
++    /// <summary>
++    /// Gets or sets the resets a character needs for a grand reset (the grand reset sets them back to 0).
++    /// </summary>
++    public int ResetsForGrandReset { get; set; } = 50;
++
++    /// <summary>
++    /// Gets or sets the zen of a grand reset, multiplied with the number of the next grand reset.
++    /// </summary>
++    public int GrandResetMoney { get; set; } = 100_000_000;
++
++    /// <summary>
++    /// Gets or sets the points each grand reset keeps for good: they are added to the points of every reset after it.
++    /// </summary>
++    public int PointsPerGrandReset { get; set; } = 3000;
++
+     /// <summary>
+     /// Tier definition for the points which are granted when resetting.
+     /// </summary>
+diff --git a/src/GameLogic/Resets/ResetInfoChatCommandPlugIn.cs b/src/GameLogic/Resets/ResetInfoChatCommandPlugIn.cs
+index 24ebb4b..4d6036c 100644
+--- a/src/GameLogic/Resets/ResetInfoChatCommandPlugIn.cs
++++ b/src/GameLogic/Resets/ResetInfoChatCommandPlugIn.cs
+@@ -61,6 +61,13 @@ public class ResetInfoChatCommandPlugIn : IChatCommandPlugIn
+             return;
+         }
+ 
++        if (configuration.GrandResetLimit > 0)
++        {
++            await player.ShowBlueMessageAsync(
++                    $"Grand resets: {(int)player.Attributes[Stats.GrandResets]} de {configuration.GrandResetLimit} (pede {configuration.ResetsForGrandReset} resets, /grandreset). Pontos guardados: {GrandResetAction.BonusPoints(player, configuration)}.")
++                .ConfigureAwait(false);
++        }
++
+         await player.ShowLocalizedBlueMessageAsync(
+                 nameof(PlayerMessage.NextResetInfoCompactNoItem),
+                 progression.NextResetCount,
+diff --git a/src/GameServer/MessageHandler/BancoJoiasHandlerPlugIn.cs b/src/GameServer/MessageHandler/BancoJoiasHandlerPlugIn.cs
+index db9c532..837e33d 100644
+--- a/src/GameServer/MessageHandler/BancoJoiasHandlerPlugIn.cs
++++ b/src/GameServer/MessageHandler/BancoJoiasHandlerPlugIn.cs
+@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.MessageHandler;
+ using System.Buffers.Binary;
+ using System.Runtime.InteropServices;
+ using MUnique.OpenMU.GameLogic;
++using MUnique.OpenMU.GameLogic.Resets;
+ using Microsoft.Extensions.Logging;
+ using MUnique.OpenMU.PlugIns;
+ 
+@@ -90,6 +91,17 @@ internal sealed class BancoJoiasHandlerPlugIn : IPacketHandlerPlugIn
+                 case 0x30:
+                     await QuestsMain.EnviarEstadoAsync(player).ConfigureAwait(false);
+                     return;
++                case 0x34:
++                    await GrandResetAction.EnviarEstadoAsync(player).ConfigureAwait(false);
++                    return;
++                case 0x35:
++                    await new ResetCharacterAction(player).ResetCharacterAsync().ConfigureAwait(false);
++                    await GrandResetAction.EnviarEstadoAsync(player).ConfigureAwait(false);
++                    return;
++                case 0x36:
++                    await new GrandResetAction().GrandResetAsync(player).ConfigureAwait(false);
++                    await GrandResetAction.EnviarEstadoAsync(player).ConfigureAwait(false);
++                    return;
+                 case >= 0x31 and <= 0x33 when packet.Length >= 5:
+                     var id = packet.Span[4];
+                     var erro = packet.Span[3] switch
+diff --git a/src/GameLogic/Resets/GrandResetAction.cs b/src/GameLogic/Resets/GrandResetAction.cs
+new file mode 100644
+index 0000000..b891532
+--- /dev/null
++++ b/src/GameLogic/Resets/GrandResetAction.cs
+@@ -0,0 +1,167 @@
++// <copyright file="GrandResetAction.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.Resets;
++
++using System.Buffers.Binary;
++using System.Runtime.InteropServices;
++using MUnique.OpenMU.GameLogic.Attributes;
++using MUnique.OpenMU.GameLogic.NPC;
++using MUnique.OpenMU.GameLogic.PlayerActions;
++using MUnique.OpenMU.GameLogic.PlugIns.ChatCommands;
++using MUnique.OpenMU.GameLogic.Views.Login;
++using MUnique.OpenMU.PlugIns;
++
++/// <summary>
++/// Grand reset: with <see cref="ResetConfiguration.ResetsForGrandReset"/> resets and the reset level, the resets go
++/// back to 0, the grand resets go up by 1 and each grand reset keeps <see cref="ResetConfiguration.PointsPerGrandReset"/>
++/// points for good. Up to <see cref="ResetConfiguration.GrandResetLimit"/>.
++/// </summary>
++public class GrandResetAction
++{
++    private readonly LogoutAction _logoutAction = new();
++
++    /// <summary>
++    /// The points the grand resets of the player keep (added to the points of every reset).
++    /// </summary>
++    public static int BonusPoints(Player player, ResetConfiguration configuration)
++    {
++        return (int)player.Attributes![Stats.GrandResets] * Math.Max(0, configuration.PointsPerGrandReset);
++    }
++
++    /// <summary>
++    /// C1 FB 34 pro cliente (janela Reset System e o botao do canto): ligado, resets, limite, nivel, zen e pontos do
++    /// proximo reset; grand resets, limite, resets pedidos, zen e pontos do proximo grand reset. Little endian.
++    /// </summary>
++    public static async ValueTask EnviarEstadoAsync(Player player)
++    {
++        if (player.Attributes is null || DisputaDano.EnviarCru is not { } enviar)
++        {
++            return;
++        }
++
++        var c = player.GameContext.FeaturePlugIns.GetPlugIn<ResetFeaturePlugIn>()?.Configuration;
++        var b = new byte[31];
++        b[0] = 0xC1;
++        b[1] = (byte)b.Length;
++        b[2] = 0xFB;
++        b[3] = 0x34;
++        if (c is not null)
++        {
++            var resets = (int)player.Attributes[Stats.Resets];
++            var grand = (int)player.Attributes[Stats.GrandResets];
++            var p = ResetProgressionCalculator.Calculate(resets, (int)player.Attributes[Stats.PointsPerReset], c);
++            b[4] = 1;
++            BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(5), (ushort)resets);
++            BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(7), (ushort)(c.ResetLimit ?? 0));
++            BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(9), (ushort)c.RequiredLevel);
++            BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(11), (uint)p.RequiredZen);
++            BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(15), (uint)(p.TotalPointsAfterReset + BonusPoints(player, c)));
++            b[19] = (byte)grand;
++            b[20] = (byte)Math.Max(0, c.GrandResetLimit);
++            BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(21), (ushort)c.ResetsForGrandReset);
++            BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(23), (uint)(Math.Max(0, c.GrandResetMoney) * (grand + 1)));
++            BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(27), (uint)((grand + 1) * Math.Max(0, c.PointsPerGrandReset)));
++        }
++
++        await enviar(player, b).ConfigureAwait(false);
++    }
++
++    /// <summary>
++    /// Does the grand reset of the player, or tells why not.
++    /// </summary>
++    public async ValueTask GrandResetAsync(Player player)
++    {
++        var configuration = player.GameContext.FeaturePlugIns.GetPlugIn<ResetFeaturePlugIn>()?.Configuration;
++        if (configuration is null || configuration.GrandResetLimit <= 0)
++        {
++            await player.ShowBlueMessageAsync("O grand reset esta desligado neste servidor.").ConfigureAwait(false);
++            return;
++        }
++
++        if (player.Attributes is null || player.SelectedCharacter is null)
++        {
++            return;
++        }
++
++        if (player.PlayerState.CurrentState != PlayerState.EnteredWorld)
++        {
++            await player.ShowBlueMessageAsync("Feche as janelas antes do grand reset.").ConfigureAwait(false);
++            return;
++        }
++
++        var grandResets = (int)player.Attributes[Stats.GrandResets];
++        var resets = (int)player.Attributes[Stats.Resets];
++        if (grandResets >= configuration.GrandResetLimit)
++        {
++            await player.ShowBlueMessageAsync($"Voce ja tem os {configuration.GrandResetLimit} grand resets do servidor.").ConfigureAwait(false);
++            return;
++        }
++
++        if (resets < configuration.ResetsForGrandReset)
++        {
++            await player.ShowBlueMessageAsync($"Grand reset pede {configuration.ResetsForGrandReset} resets (voce tem {resets}).").ConfigureAwait(false);
++            return;
++        }
++
++        if (player.Level < configuration.RequiredLevel)
++        {
++            await player.ShowBlueMessageAsync($"Grand reset pede o nivel {configuration.RequiredLevel}.").ConfigureAwait(false);
++            return;
++        }
++
++        var zen = Math.Max(0, configuration.GrandResetMoney) * (grandResets + 1);
++        if (zen > 0 && !player.TryRemoveMoney(zen))
++        {
++            await player.ShowBlueMessageAsync($"Grand reset custa {zen:N0} de zen.").ConfigureAwait(false);
++            return;
++        }
++
++        player.Attributes[Stats.GrandResets] = grandResets + 1;
++        player.Attributes[Stats.Resets] = 0;
++        player.Attributes[Stats.Level] = configuration.LevelAfterReset;
++        player.SelectedCharacter.Experience = 0;
++        if (configuration.ResetStats)
++        {
++            player.SelectedCharacter.CharacterClass!.StatAttributes
++                .Where(s => s.IncreasableByPlayer)
++                .ForEach(s => player.Attributes[s.Attribute] = s.BaseValue);
++        }
++
++        player.SelectedCharacter.LevelUpPoints = BonusPoints(player, configuration);
++        player.Logger.LogInformation("Grand reset {grandReset} de {name}", grandResets + 1, player.SelectedCharacter.Name);
++
++        var homeMapDef = player.SelectedCharacter.CharacterClass!.HomeMap;
++        if (configuration.MoveHome && homeMapDef is { }
++            && await player.GameContext.GetMapAsync((ushort)homeMapDef.Number).ConfigureAwait(false) is { SafeZoneSpawnGate: { } spawnGate })
++        {
++            player.SelectedCharacter.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2);
++            player.SelectedCharacter.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2);
++            player.SelectedCharacter.CurrentMap = spawnGate.Map;
++        }
++
++        await this._logoutAction.LogoutAsync(player, LogoutType.BackToCharacterSelection).ConfigureAwait(false);
++    }
++}
++
++/// <summary>
++/// /grandreset: does the grand reset.
++/// </summary>
++[Guid("C4E8A2F1-5B3D-4C6E-8F9A-1B2C3D4E5F60")]
++[PlugIn]
++[Display(Name = "Grand reset chat command", Description = "/grandreset: resets back to 0, +1 grand reset, points kept for good.")]
++[ChatCommandHelp(Command)]
++public class GrandResetChatCommandPlugIn : IChatCommandPlugIn
++{
++    private const string Command = "/grandreset";
++
++    /// <inheritdoc />
++    public string Key => Command;
++
++    /// <inheritdoc />
++    public CharacterStatus MinCharacterStatusRequirement => CharacterStatus.Normal;
++
++    /// <inheritdoc />
++    public ValueTask HandleCommandAsync(Player player, string command) => new GrandResetAction().GrandResetAsync(player);
++}

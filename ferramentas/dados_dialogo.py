@@ -32,6 +32,11 @@ for o in range(0, len(b) - 87, 88):
     respostas = [[palavras.get(v[2 + 2 * k], ""), v[3 + 2 * k]] for k in range(10) if v[2 + 2 * k]]
     dialogo["%d,%d" % (npc, estado)] = {"fala": palavras.get(v[1], ""), "respostas": respostas}
 
+# Guardiao da Dungeon das 3 etapas (15/11, NPC 913): estado 1 = lider ou sozinho, 0 = membro (C1 FA 21); 920 manda /dungeon
+dialogo["913,1"] = {"fala": "Eu guardo a Dungeon das 3 etapas.;Tres caminhos, hordas de ate 100 monstros, subchefes e um boss no fim de cada etapa. Nivel 300, uma vez por dia, ate 1 hora.;Voce abre a instancia da sua party: os outros tem 2 minutos pra entrar falando comigo.",
+                    "respostas": [["Abrir a Dungeon", 920], ["Agora nao", 0]]}
+dialogo["913,0"] = {"fala": "Eu guardo a Dungeon das 3 etapas.;So o lider da party abre a Dungeon. Se ele ja abriu, voce tem 2 minutos pra entrar.;Nivel 300, uma vez por dia.",
+                    "respostas": [["Entrar na Dungeon da party", 920], ["Agora nao", 0]]}
 json.dump({"dialogo": dialogo, "lista_quests": [palavras.get(1501, ""), palavras.get(1502, "")]},
           open(os.path.join(SAIDA, "npc_dialogo.json"), "w"), ensure_ascii=False, indent=0, sort_keys=True)
 print(len(palavras), "palavras,", len(dialogo), "estados:", sorted({k.split(",")[0] for k in dialogo}))

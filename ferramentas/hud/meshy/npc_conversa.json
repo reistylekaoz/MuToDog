@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-9d36-7687-92fd-0be6b1121253",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a white rounded speech bubble with three small dark dots inside, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529271144,
+ "started_at": 1794529271161,
+ "finished_at": 1794529278999,
+ "expires_at": 1794788478999,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-9d36-7687-92fd-0be6b1121253_0.png?Expires=1794788478&Signature=bmhTax0Ra7KfXzKigx1hzgVqzeWSK3Kjm6SAoygL6PQYKP2lGFwbeuuPdBipEH6bf7ugKEbvPXJ0ACjI9y1U3rQp9RZKNNxx2CP5eVZzz5IM~5ZAPg5vFYKOewA7PiPsw4Sxko2xQVVT~cXW4MZQcw60hxcnW7rWdTjkzw~CCLX2rqgZbMRHdUz9UU5XxXQTHMX~m6dzSCbDlzQnpCzEcLn2hAtRzih3wxIN1UQP9IAy92LDDCZeDI~mxLhLsob8mhjU1nkqr1iIpwkZm08r0SHVvZi4x8wD6bdjawy9Fut3ULSHFs9ANd7sjS7sx9yDwTMi-pjNt~Czae0HTy5NZA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

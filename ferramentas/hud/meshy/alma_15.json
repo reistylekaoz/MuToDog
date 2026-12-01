@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-313c-7534-aaec-1e9c1041903b",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface skill emblem: a round medallion with a thick ornate antique gold rim and a glossy dark amber enamel center, bearing a red healing droplet with a small cross of light in raised polished gold, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529243468,
+ "started_at": 1794529243484,
+ "finished_at": 1794529250733,
+ "expires_at": 1794788450733,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-313c-7534-aaec-1e9c1041903b_0.png?Expires=1794788450&Signature=LQk8rJ035qOqNv-KcgFS1o-Wy~NWoldMZW~xT3sQoCvYUMdmXTFiuCoBO-auPVW8StIO1huVYZ6zkBAQfOg9h7XKa0AFRcdc9CHSPZFrytP5SA6XKR-GfSxDgeGjzRiMiQaIzLIFyQGFXdlvn2uu35JXwiYRZ2y0kab0QbsZFXIxrOno5Me5WD~hZgaWGfqinJUYrxwUYBt7f38TCENZAZNQqG7ou3LqfQm1VdSTfJqhZ~nuG8zHhsX-PqFDtbslr4ZXdr7w5RXio-tcSjxWmAlMlzckHk2PMADIapmzZaWj1J1gOUaGxOVMPjl02rDANqc5Y7nAkdPu7brn1QVo0Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

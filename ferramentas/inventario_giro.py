@@ -13,6 +13,8 @@ for f in sorted(glob.glob(os.path.join(raiz, 'ref/Items/Models/Group*.json'))):
             rot[k] = r
         if m.get('renderStyle') == 'gambleItem':
             giram.append(k)
+# fora dos JSON do MuMain: os brincos do S21 (conversor item, de pe no eixo Y) giram em pe com 0,*,0
+rot['12,449'] = rot['12,457'] = [0, 0, 0]
 saida = os.path.join(raiz, 'godot/dados/modelos/inventario.json')
 json.dump({'rot': rot, 'giram': giram}, open(saida, 'w'), separators=(',', ':'))
 print('%d rotacoes, %d giram -> %s' % (len(rot), len(giram), saida))

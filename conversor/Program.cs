@@ -24,9 +24,32 @@ using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 using static Texturas;
 
+if (args[0] == "ossos") { await Personagens.Ossos(args[1], args.Length > 2 ? int.Parse(args[2]) : 0); return; }
 if (args[0] == "acoes") { await Personagens.Acoes(args[1]); return; }
+// bmdinfo <arq.bmd>...: malhas (vertices, triangulos, textura), ossos e quadros de cada acao, pra comparar versoes (17/11)
+if (args[0] == "bmdinfo")
+{
+    foreach (var a in args.Skip(1))
+    {
+        var b = await new BMDReader().Load(a);
+        Console.WriteLine($"{Path.GetFileName(a)}: {b.Meshes.Length} malhas, {b.Bones.Length} ossos, acoes [{string.Join(",", b.Actions.Select(x => x.NumAnimationKeys))}]");
+        foreach (var m in b.Meshes)
+            Console.WriteLine($"  {m.Vertices.Length} vert {m.Triangles.Length} tri {m.TexturePath}");
+    }
+    return;
+}
 if (args[0] == "personagens") { await Personagens.Rodar(args[1], args[2], args.Length > 3 ? args[3] : null); return; }
 if (args[0] == "itens") { await Itens.Rodar(args[1], args[2], args[3]); return; }
+// um modelo solto (ex.: brinco do S21, fora dos JSON do MuMain): conversor item <arquivo.bmd> <saida.glb> [rx,ry,rz]
+if (args[0] == "item")
+{
+    var r = (args.Length > 3 ? args[3] : "270,-10,0").Split(',').Select(float.Parse).ToArray();
+    var dir = Path.GetDirectoryName(Path.GetFullPath(args[1]))!;
+    var pastas = new List<string> { dir };
+    if (Itens.Arquivo(dir, "texture") is { } tex) pastas.Insert(0, tex);   // o S21 guarda a textura em Item/texture
+    await Itens.Glb(args[1], null, new System.Numerics.Vector3(r[0], r[1], r[2]), pastas, args[2]);
+    return;
+}
 if (args[0] == "modelos") { await Modelos.Rodar(args[1], args[2], args[3]); return; }
 if (args[0] == "variantes") { await Variantes.Rodar(args[1], args[2], args[3]); return; }
 if (args[0] == "extras") { await Extras.Rodar(args[1], int.Parse(args[2]), args[3]); return; }

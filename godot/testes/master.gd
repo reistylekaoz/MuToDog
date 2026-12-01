@@ -68,6 +68,15 @@ func _initialize() -> void:
 	confere("pontos por grupo", j.pontos_do_grupo(0) == 3 and j.pontos_do_grupo(1) == 10)
 	j.subiu(1, 4, 1.0, 2.0)
 	confere("F3 52 sobe a 300", j.nivel(300) == 4)
+	# dano duplo do IGCN: 370 no rank 6 da 3a caixa (indice 94), pede uma do rank 5 no 10; o Fist Master tem a 614
+	confere("370 na arvore do Blade Master, indice 94", e.call(370).size() > 0 and e.call(370)[0] == 94 and e.call(370)[2] == 2)
+	confere("370 bloqueada sem rank 5 no 10", not j.rank_ok(e.call(370)))
+	j.niveis[362] = [10, 0.0, 0.0]
+	confere("370 liberada com a 362 (rank 5) no 10", j.rank_ok(e.call(370)))
+	confere("dica 370: 1,20% no nivel 0", "Double damage rate increases by 1.20%." in j.linhas_dica(e.call(370)).map(func(x): return x.t))
+	j.definir_classe(25)   # Fist Master
+	confere("Fist Master: 614 no lugar da 370", e.call(614).size() > 0 and e.call(370).is_empty())
+	j.definir_classe(7)
 	confere("base: 326 -> 22, 332 -> 41, 300 fica", JanelaMaster.base(326) == 22 and JanelaMaster.base(332) == 41 and JanelaMaster.base(300) == 300 and JanelaMaster.base(41) == 41)
 	print("falhas: %d" % falhas)
 	quit(1 if falhas else 0)

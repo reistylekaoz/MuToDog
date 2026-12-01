@@ -10,15 +10,22 @@ uniform bool usar_normal = false;
 uniform sampler2D luz_mapa : filter_linear;
 uniform sampler2D luz_extra : filter_linear, hint_default_black;
 uniform float brilho = 1.0;
+// visual dream (VisualDream): o preto da luz pintada sobe pro piso (sombra clara e azulada); 0 = o original
+uniform vec3 piso = vec3(0.0);
+vec3 levanta(vec3 l) {
+	return piso + (vec3(1.0) - piso) * l;
+}
+
 uniform float corte = 0.0;
 uniform vec2 rolagem = vec2(0.0);
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
 	vec2 uv = (vec2(o.x, -o.z) + 0.5) / 256.0;
-	vec3 luz = texture(luz_mapa, uv).rgb + texture(luz_extra, uv).rgb;
+	vec3 luz = levanta(texture(luz_mapa, uv).rgb + texture(luz_extra, uv).rgb);
 	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
-	float lum = max(0.4 + 1.2 * n.z, 0.2);
+	// visual dream: a face de costas pra luz do MU nao passa do piso (telhado e parede sem breu)
+	float lum = max(0.4 + 1.2 * n.z, 0.2 + piso.g);
 	COLOR = vec4(min(luz * lum, vec3(1.0)) * brilho, 1.0);
 }
 

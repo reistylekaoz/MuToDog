@@ -1,0 +1,16 @@
+{
+ "id": "01a1d24a-5f11-737a-b0d4-5ba0571b8ca1",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a single steel knight helmet with a blue plume, floating alone, no circle, no disc, no badge behind it, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529451812,
+ "started_at": 1794529451826,
+ "finished_at": 1794529459079,
+ "expires_at": 1794788659079,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d24a-5f11-737a-b0d4-5ba0571b8ca1_0.png?Expires=1794788659&Signature=lsP1vCaLp7dRFf42UpeyWOT93By-q2pvbqvovOK6-ICcLrBoQhtReVq4q07UW8hvrS-RAnlFMiYYJQUoYlshHpjoO8n3NwQPZTau-sdyo6YkKCej-xWfWHh24~V9NuzPoR7HNf8eMsWX5tW1xDYV2ayqQer6j1FyuemMUyLu4mKnyCBwj9XqR9hdKQusvSI13EGPNcBqospdGJ3ppJE7Fo8Z28Vn6B8O9cW9PTve5kofX5QLFwywVDfFub5GFl3aW2Yxcc6YgAE~Jw2hYVzLDyvZ-btvDbkcBjPIuaZjCIM0egMVZ480u5iOT0zuxEzqcZ0~D~WSJYeH681BfYye-w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

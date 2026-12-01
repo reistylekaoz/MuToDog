@@ -1,0 +1,16 @@
+{
+ "id": "01a1cdc0-4181-764a-80c7-8b7ab34f446e",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Red Goblin: crimson red skin, black leather, ruby red treasure chest with gold trim and red glow. Treasure goblin monster for an invasion event: small hunched goblin, big pointed ears, sharp grin, wiry body, leather straps and a loincloth, hugging a heavy ornate treasure chest against its chest with both arms, the chest slightly open with jewels glowing inside. full body character concept art, front view, standing, feet visible, plain light grey background, MU Online fantasy MMORPG style, high detail, game monster, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794453291410,
+ "started_at": 1794453291420,
+ "finished_at": 1794453298426,
+ "expires_at": 1794712498426,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1cdc0-4181-764a-80c7-8b7ab34f446e_0.png?Expires=1794712498&Signature=QAc6y-DOSzRhfUv8Z9FDWLzQxWLSTZxV8wsimSKSkp9k81vKFMcETmWW0I1OrQ8D7krsG7LhFhBNktsEkZwkwdEOm7u4FqozGmjh2AN4s0cLC39L~mGHtZHqcw~8igmUk9r8~LzbsS72aWOsNOUw3YD-FKbNxMsS5h-9ANV8TNMO5ma~jUuQ980P9gQ0dM-i~C36TG6gqC6E0aWEADcIplWRUlQHks5V2b7t2WYGELIUhZXSXQjfV09HPEmwtxuC~76-LURpnB8USu0tW9YYjflBb9nQH5nom6K4xHfclIs62YdB4Lq4Jpkuh9CZsSNqmoZxegk1mDM5bBvr~uG1fQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

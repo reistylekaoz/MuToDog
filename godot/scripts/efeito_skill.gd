@@ -8,7 +8,8 @@ class_name EfeitoSkill
 
 const T := 0.04
 const BRANCO := Color(1, 1, 1)
-const MAGIA := [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 38, 39, 45, 233]
+const MAGIA := [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 38, 39, 45, 233, 214, 219, 221, 222, 223, 224, 225, 230]
+const MAO_SUM := [217, 218, 219, 220, 221, 222]
 const ESPADA := [19, 20, 21, 22, 23, 41, 42, 43, 47, 55, 56, 57]
 
 
@@ -16,7 +17,17 @@ static func v(por_tick: float) -> float:
 	return por_tick / 100.0 / T
 
 
+# sons das skills do Rage Fighter (Data/Sound/Ragefighter em OGG, dados/sons/rf): o jogo poe o Som aqui ao abrir
+static var som: Som
+
+static func _som_rf(nome: String) -> void:
+	if som:
+		som.tocar("res://dados/sons/rf/%s.ogg" % nome)
+
+
 static func _pos(x) -> Vector3:
+	if x == null:   # 16/11: alvo que sumiu no meio do Drain Life vinha null (SCRIPT ERROR no sum_skills_vivo.sh)
+		return Vector3.ZERO
 	if typeof(x) == TYPE_OBJECT:
 		return (x as Node3D).global_position if is_instance_valid(x) else Vector3.ZERO
 	return x
@@ -24,7 +35,7 @@ static func _pos(x) -> Vector3:
 
 # Vector3, ou no que ainda existe
 static func _vivo(x) -> bool:
-	return typeof(x) != TYPE_OBJECT or is_instance_valid(x)
+	return x != null and (typeof(x) != TYPE_OBJECT or is_instance_valid(x))
 
 
 static func _peito(x) -> Vector3:
@@ -52,6 +63,8 @@ static func criar(pai: Node3D, n: int, quem, alvo, area := false) -> void:
 	var b: Boneco = (quem as Entidade).boneco if quem is Entidade else null
 	if n in ESPADA and b:
 		_brilho_lamina(e, b, n)
+	if n in MAO_SUM and b:
+		_mao_summoner(e, b, n)
 	# magia sai no meio do gesto (AttackTime 15 do cliente; aqui o gesto e mais curto)
 	if n in MAGIA:
 		await e.get_tree().create_timer(0.3).timeout
@@ -118,6 +131,33 @@ static func criar(pai: Node3D, n: int, quem, alvo, area := false) -> void:
 		73: _raios_de_mana(e, de, frente)
 		236, 492, 494: _golpe_de_chama(e, quem, b)
 		237, 496: _tempestade(e, de, frente)
+		# 14/11 (auditoria): Summoner e Rage Fighter caiam na bola de energia. Chain Lightning so com a corrente do
+		# ReceiveChainMagic (jogo._corrente), como no original. O resto usa o efeito mais parecido que ja existe
+		# (aproximado; o proprio do cliente esta na lista de pendentes da auditoria)
+		215: pass
+		# 16/11 (o Murilo: "efeitos de skill e animacao errados"): os buffs e debuffs da Summoner eram o circulo do
+		# Heal da Elf e o Lightning Shock era o raio do Cancel Stun do castelo; agora os do cliente (secao no fim)
+		217, 219, 220: _alice_alvo(e, quem, alvo, n)               # Damage Reflection, Sleep, Blind
+		218: _alice_alvo(e, quem, quem, n)                         # Berserker (em si)
+		221, 222: _alice_zin(e, quem, n)                           # Weakness, Innovation
+		# 14/11 (pedido do dono): Summoner e RF com os efeitos do cliente (secao no fim do arquivo)
+		214: _drain_life(e, quem, b, frente, alvo)                 # Drain Life
+		49: _fire_breath(e, quem, frente)                          # Fire Breath (montado)
+		223: _sahamutt(e, quem, para)                              # Explosion (Sahamutt)
+		224: _neil(e, quem, frente, para)                          # Requiem (Neil)
+		225: _lagle(e, para)                                       # Pollution (Lagle)
+		230: _lightning_shock(e, quem, frente, alvo)               # Lightning Shock
+		260: _killing_blow(e, quem, b, frente, alvo)
+		261: _beast_uppercut(e, quem, frente, alvo)
+		262: _chain_drive(e, quem, b, frente, alvo)
+		264: _dragon_roar(e, quem, b, frente, alvo)
+		# 15/11 (o Murilo: "efeitos reaproveitados de outros personagens"): os que restavam emprestados (Decay do DW,
+		# Rageful Blow do DK, circulo de buff da Elf, Fire Burst do DL) viraram os do RageCreateEffect (MonkSystem.cpp)
+		263: _dark_side(e, quem)
+		265: _dragon_slasher(e, quem, frente, alvo)
+		266, 267, 268: _nossas_forcas(e, quem, n - 266)
+		269: _charge(e, quem, b, frente)
+		270: _phoenix_shot(e, quem, frente, alvo)
 		_:
 			if n in ESPADA or (b and b.tem_arma_de_corte()):
 				_faiscas(e, _peito(alvo), 8, Color(1, 0.8, 0.6))
@@ -503,13 +543,16 @@ static func _estocada(e: EfeitoMU, quem, b: Boneco, frente: Vector3, alvo) -> vo
 	var ponta := func(): return b.ponta_arma() if b and is_instance_valid(b) else _pos(quem) + Vector3.UP * 1.2
 	var lado := frente.cross(Vector3.UP).normalized()
 	var foco: Vector3 = _pos(quem) + Vector3.UP * 1.2 + frente * 3.0
+	# 10/11 ("o Death Stab esta reduzindo muito o fps"): eram 3 golpes seguidos = 255 fitas vivas, cada uma uma
+	# malha e uma chamada de desenho. Agora 1 fita por tique na energia que junta (mais larga) e 3 por lanca na
+	# espiral (eram 10 no mesmo caminho, atrasadas um tique: a mais larga cobre o mesmo desenho). testes/perf_estocada.gd
 	for tick in range(2, 9):
-		for i in 3:
+		for i in 1:
 			var ini := _pos(quem) - frente * _rnd(11, 17) + lado * _rnd(-3, 3) + Vector3.UP * _rnd(-1.8, 4.2)
 			var bambo := Vector3(_rnd(-1, 1), _rnd(-0.5, 0.5), _rnd(-1, 1))
 			var vida := (10 + i) * T
 			var atraso := (tick - 2) * T
-			cauda(e, "nskill", 0.6, Color(1, 0.3, 0.3), vida + atraso, 5, func(t):
+			cauda(e, "nskill", 0.9, Color(1, 0.3, 0.3), vida + atraso, 5, func(t):
 				var k := clampf((t - atraso) / vida, 0, 1)
 				return ini.lerp(foco, k) + bambo * sin(k * PI))
 	await e.get_tree().create_timer(6 * T).timeout
@@ -522,10 +565,10 @@ static func _estocada(e: EfeitoMU, quem, b: Boneco, frente: Vector3, alvo) -> vo
 		var base: Vector3 = ponta.call() + frente * (1.0 + (tick - 8) * 0.1)
 		for lanca in 2:
 			e.sprite("flare01", base, 0.8, Color(0.3, 0.3, 1), 10 * T)
-			for k in 10:
-				var atraso := k * T
+			for k in 3:
+				var atraso := k * 3 * T
 				var fase := _rnd(0, 360)
-				cauda(e, "flare", 1.0, Color(0.1, 0.1, 1), 70 * T + atraso, 25, func(t):
+				cauda(e, "flare", 1.8, Color(0.12, 0.12, 1), 70 * T + atraso, 25, func(t):
 					var tk := maxf(t - atraso, 0.0) / T
 					var a := (fase + 70.0 - tk) * 0.1
 					return base + frente * 0.04 * tk + lado * (-cos(a) * 0.26) + Vector3.UP * (sin(a) * 0.26 - (20.0 + tk) * 0.003),
@@ -869,7 +912,7 @@ static func _multiplas(e: EfeitoMU, de: Vector3, frente: Vector3) -> void:
 # Crescent Moon Slash (AT_SKILL_RUSH): ate o quadro 5 do golpe, faiscas e fogo nos pes;
 # depois a SwordForce: nasce a 1 de altura, cresce 0.9/tick por 3 ticks deixando copias
 # (escala 3.5, 5 ticks), anda 10/tick (+2 por tick) e some em 12 ticks soltando faisca e fogo.
-static func _lua(e: EfeitoMU, quem, b: Boneco, frente: Vector3) -> void:
+static func _lua(e: EfeitoMU, quem, b: Boneco, frente: Vector3, tex := "") -> void:
 	if b:
 		b.rastro(1.0, BRANCO, "motion_blur_r")
 	e.tarefa(T, 17 * T, func(ef, _i):
@@ -882,7 +925,7 @@ static func _lua(e: EfeitoMU, quem, b: Boneco, frente: Vector3) -> void:
 	var n := Node3D.new()
 	e.add_child(n)
 	n.global_position = p0
-	var forca := e.modelo("swordforce", p0, 0.01, BRANCO, 15 * T, {segue = n, dir = frente, some = 0.8})
+	var forca := e.modelo("swordforce", p0, 0.01, BRANCO, 15 * T, {segue = n, dir = frente, some = 0.8, tex = tex})
 	luz_chao(e, p0, Color(1, 0.8, 0.6), 1.0, 15 * T, {segue = n})
 	e.tarefa(T, 15 * T, func(ef, i):
 		var tam: float = 0.9 * (i + 1) if i < 3 else 2.7 - 0.05 * (i - 2)
@@ -890,7 +933,7 @@ static func _lua(e: EfeitoMU, quem, b: Boneco, frente: Vector3) -> void:
 		forca.tam1 = tam
 		n.global_position = p0 + frente * (10.0 * i + i * i) / 100.0
 		if i < 3:
-			ef.modelo("swordforce", n.global_position, 3.5, Color(0.5, 0.5, 0.5), 5 * T, {dir = frente, some = 1.0})
+			ef.modelo("swordforce", n.global_position, 3.5, Color(0.5, 0.5, 0.5), 5 * T, {dir = frente, some = 1.0, tex = tex})
 		else:
 			_faisca_fogo(ef, n.global_position - Vector3.UP * 1.0, frente))
 
@@ -1752,6 +1795,8 @@ static func corrente(pai: Node3D, quem: Node3D, alvos: Array) -> void:
 	var e := EfeitoMU.criar(pai)
 	var b: Boneco = (quem as Entidade).boneco if quem is Entidade else null
 	var cor := Color(0.4, 0.4, 1.0)
+	if b:
+		_mao_corrente(e, b)
 	var antes: Node3D = quem
 	for i in alvos.size():
 		var alvo: Node3D = alvos[i]
@@ -1782,3 +1827,919 @@ static func corrente(pai: Node3D, quem: Node3D, alvos: Array) -> void:
 				if ossos.is_empty():
 					ef.sprite("flare01", _peito(alvo), 1.5, Color(0.2, 0.2, 0.8), 10 * T, {some = 0.8}))
 		antes = alvo
+
+
+# --- Rage Fighter e Summoner no jeito do cliente (14/11) ------------------------------
+# MonkSystem::RageCreateEffect + MoveHandlers.cpp (RF) e CSummonSystem::CreateSummonObject (Summoner).
+# Os modelos (wolf_head_effect, wolf_head_effect2, knight_plancrack_dragon, volcano_of_monk) vem no
+# index.pck; os 3 bichos da Summoner (summon_sahamutt, summon_neil, summon_lagul) e as facas da Neil
+# vem no mapas/mundo992.pck (PacoteMapa.INVOCACAO) no navegador, baixado na primeira invocacao.
+
+# rumo sorteado do jeito do Move_MODEL_WOLF_HEAD_EFFECT: giro de passo*(1, 3 ou 5) pra um lado e,
+# 2 vezes em 3, o mesmo pra cima ou pra baixo
+static func _rumo_lobo(frente: Vector3, passo: float) -> Vector3:
+	var g: float = passo * [1.0, 3.0, 5.0][randi() % 3]
+	var d := frente.rotated(Vector3.UP, deg_to_rad(g if randf() < 0.5 else -g))
+	var s := randi() % 3
+	if s > 0:
+		d = d.rotated(d.cross(Vector3.UP).normalized(), deg_to_rad(g if s == 1 else -g))
+	return d.normalized()
+
+
+# Killing Blow (260): MODEL_WOLF_HEAD_EFFECT sub0 preso no osso 27 (mao do golpe), escala 1,5, luz e alfa = vida / 20,
+# por 10 / 0,4 (PlaySpeed do PLAYER_SKILL_THRUST) = 25 tiques. Ate faltar 3, a cada tique: 3 riscos BITMAP_PIN_LIGHT
+# (largura 5) e 2 cabecas filhas no rumo sacudido (Move_MODEL_WOLF_HEAD_EFFECT): sub1 escala 1,2 a 1,6 por 2 a 3
+# tiques a 50 por tique, sub2 escala 0,8 a 1,0 por 3 a 5 tiques a 40 por tique. No alvo, o BITMAP_SBUMB (20 tiques):
+# enquanto falta menos de 17, um estouro por tique (Sbumb, folha de 4 quadros) a +-0,4 tile e 0,3 a 1,5 de altura,
+# escala (1,5 a 1,68) x 2,1; som do golpe nos tiques 5, 11 e 14 (vida 15, 9 e 6).
+# 17/11: antes as cabecas ficavam paradas na mao, sem a principal, e o Sbumb saia com os 4 quadros achatados.
+static func _killing_blow(e: EfeitoMU, quem, b: Boneco, frente: Vector3, alvo) -> void:
+	_som_rf("rage_thrust")
+	var mao := func() -> Vector3: return _osso(b, 27) if b and is_instance_valid(b) else _peito(quem) + frente * 0.3
+	e.modelo("wolf_head_effect", mao.call(), 1.5, BRANCO, 25 * T, {dir = frente, some = 0.0,
+		anda = func(p, _k):
+			p.no.global_position = mao.call()
+			p.cor = BRANCO * clampf((25.0 - p.t / T) / 20.0, 0.0, 1.0)})
+	e.tarefa(T, 20 * T, func(ef, i):
+		if i in [5, 11, 14]:
+			_som_rf("rage_thrust_att")
+		if i < 3 or not _vivo(alvo):
+			return
+		var c := _pos(alvo)
+		ef.sprite("sbumb", c + Vector3(_rnd(-0.4, 0.4), _rnd(0.3, 1.5), _rnd(-0.4, 0.4)), _rnd(1.5, 1.68) * 2.1 * 0.5, BRANCO, 4 * T,
+			{quadros = 4, colunas = 4, linhas = 1, some = 0.3}))
+	e.tarefa(T, 22 * T, func(ef, i):
+		var q: Vector3 = mao.call()
+		var luz := clampf((25.0 - i) / 20.0, 0.0, 1.0)
+		for k in 3:
+			var p := q + Vector3(0, _rnd(0.06, 0.34), 0) + frente.cross(Vector3.UP) * _rnd(-0.1, 0.1)
+			ef.fita("pin_lights", p, p + frente * 0.6, 0.08, BRANCO, 5 * T, {some = 1.0})
+		var d1 := _rumo_lobo(frente, _rnd(7, 9))
+		var d2 := _rumo_lobo(frente, _rnd(7, 9))
+		ef.modelo("wolf_head_effect", q, 1.2 + (randi() % 5) * 0.1, BRANCO * luz, (2 + randi() % 2) * T, {dir = d1, vel = d1 * v(50), some = 0.5})
+		ef.modelo("wolf_head_effect", q, 0.8 + (randi() % 3) * 0.1, BRANCO * luz, (3 + randi() % 3) * T, {dir = d2, vel = d2 * v(40), some = 0.5}))
+
+
+# Beast Uppercut (261): RageCreateEffect no quadro 2 do PLAYER_SKILL_STAMP (5 tiques) cria o MODEL_DOWN_ATTACK_DUMMY_R
+# (down_right_punch.bmd, so ossos) e, quando ele chega no quadro 6, o _L (down_left_punch.bmd), os 2 a 0,8 quadro por
+# tique. O osso 0 deixa a fita BITMAP_FORCEPILLAR (largura 50) com um BITMAP_FLARE marrom (0,47; 0,36; 0,24) na ponta;
+# o direito bate no quadro 3 e o esquerdo no quadro 5: CreateBomb3 no alvo e o som do golpe. O caminho do osso 0 de
+# cada quadro saiu com 'conversor ossos' (17/11; antes era um arco inventado, com pedras e faiscas a mais).
+const _SOCO_D := [[47, 19.2, 192.2], [47, 19.2, 192.2], [20.9, -148.8, 138.8], [-47.8, -108.4, 79.7], [-77.1, -56.2, 54.1],
+	[-62.4, -14.2, 57.4], [-47.8, 8.4, 60.7], [-47.8, 8.4, 60.7]]
+const _SOCO_E := [[-101.5, 7.7, 58.5], [-101.5, 7.7, 58.5], [-43.6, -127.1, 59.2], [20.9, -131.6, 134.3], [47.2, -89.6, 191.3],
+	[50.5, -40.2, 181.8], [13.5, 20.6, 224.1], [15.3, -18.9, 239.4], [17.1, -59.2, 244.3]]
+
+static func _beast_uppercut(e: EfeitoMU, quem, frente: Vector3, alvo) -> void:
+	_som_rf("rage_stamp")
+	if not await _espera(e, 5 * T):
+		return
+	for soco in [[_SOCO_D, 6.0, 3.0], [_SOCO_E, 8.0, 5.0]]:
+		var cam: Array = soco[0]
+		var ponto := func(t: float) -> Vector3:
+			var f := clampf(t / T * 0.8, 0.0, cam.size() - 1.0)
+			var a: int = mini(int(f), cam.size() - 2)
+			return _mu_ponto(_pos(quem), frente, cam[a]).lerp(_mu_ponto(_pos(quem), frente, cam[a + 1]), f - a)
+		var dura: float = soco[1] / 0.8 * T
+		cauda(e, "force_pillar", 0.5, Color(0.95, 0.72, 0.48), dura + 8 * T, 8, func(t): return ponto.call(minf(t, dura)), {some = 0.4})
+		e.tarefa(T, dura, func(ef, i):
+			ef.sprite("flare01", ponto.call(i * T), 1.5, Color(0.47, 0.36, 0.24), 2 * T))
+		if not await _espera(e, soco[2] / 0.8 * T):
+			return
+		_som_rf("rage_stamp_att")
+		var c := _pos(alvo) if _vivo(alvo) else _pos(quem) + frente * 1.5
+		explosao(e, c + Vector3.UP * 0.5, 1.6 * 0.9)
+		if not await _espera(e, dura - soco[2] / 0.8 * T):
+			return
+
+
+# Chain Drive (262): BITMAP_SWORDEFF, a fita !SwordEff (largura 100, cor 0,6; 0,6; 1) entre os ossos 5 e 4 do RF a
+# cada tique enquanto dura o PLAYER_SKILL_GIANTSWING. No quadro 6 (15 tiques a 0,4): MODEL_SHOCKWAVE01 tipo 0 (luz
+# 0,4; 0,5; 1, desenhado 2 vezes, escala 1 +0,2 por tique, luz x0,65, afasta 30 por tique, 6 tiques, inclinado 60
+# graus), o MODEL_WOLF_HEAD_EFFECT2 tipo 3 (osso 4, 10 tiques, alfa = vida / 20) que a cada tique solta as cabecas
+# tipo 4 e 6 da mao (osso 27) voando a 40 e 50 por tique, e o BITMAP_DAMAGE1 no alvo (rajadas a cada 4 tiques,
+# escala 2,1, luz 0,6; 0,94; 1). No quadro 11 (28 tiques): MODEL_SHOCKWAVE02 deitado (0,5, 2 vezes, +0,1 e luz x0,8
+# por tique, 17 tiques), lobo tipo 5 (escala 1,5 no osso 27), 2 MODEL_SHOCKWAVE_SPIN01 com a textura Damage1 (0,5 e
+# 0,9, giram 10 graus por tique pra lados opostos, luz x0,9) e o BITMAP_SHINY+4 no alvo (Ring, um por tique, 16 tiques).
+# As cabecas da Chain Drive: luz 0,4; 0,4; 0,6 x 0,3 somada (azul apagado). 17/11: as ondas de choque nao carregavam.
+const _LOBO2 := Color(0.4, 0.4, 0.6) * 0.3 * 1.5
+
+static func _lobo2(e: EfeitoMU, osso: Callable, filhos: Callable, frente: Vector3, tam: float) -> void:
+	e.modelo("wolf_head_effect2", osso.call(), tam, _LOBO2 * 0.5, 10 * T, {dir = frente, some = 0.0,
+		anda = func(p, _k):
+			p.no.global_position = osso.call()
+			p.cor = _LOBO2 * clampf((10.0 - p.t / T) / 20.0, 0.0, 1.0)})
+	e.tarefa(T, 8 * T, func(ef, _i):
+		var q: Vector3 = filhos.call()
+		var d4 := _rumo_lobo(frente, _rnd(2, 4))
+		var d6 := _rumo_lobo(frente, _rnd(2, 4))
+		ef.modelo("wolf_head_effect2", q, 0.7 + (randi() % 3) * 0.1, _LOBO2, (5 + randi() % 2) * T, {dir = d4, vel = d4 * v(40), some = 0.5})
+		ef.modelo("wolf_head_effect2", q, 1.2 + (randi() % 5) * 0.1, _LOBO2, (2 + randi() % 2) * T, {dir = d6, vel = d6 * v(50), some = 0.5}))
+
+
+static func _chain_drive(e: EfeitoMU, quem, b: Boneco, frente: Vector3, alvo) -> void:
+	_som_rf("rage_giantswing")
+	var o4 := func() -> Vector3: return _osso(b, 4) if b and is_instance_valid(b) else _peito(quem)
+	var o5 := func() -> Vector3: return _osso(b, 5) if b and is_instance_valid(b) else _peito(quem) + frente * 0.3
+	var o27 := func() -> Vector3: return _osso(b, 27) if b and is_instance_valid(b) else _peito(quem) + frente * 0.3
+	e.tarefa(T, 32 * T, func(ef, _i):
+		ef.fita("swordeff", o5.call(), o4.call(), 1.0, Color(0.6, 0.6, 1.0), 4 * T, {some = 1.0}))
+	if not await _espera(e, 15 * T):
+		return
+	_som_rf("rage_giantswing_att")
+	var de := _pos(quem)
+	var chao := _chao_em(e, de)
+	var cor1 := Color(0.4, 0.5, 1.0) * 2.0
+	var q1 := de + frente * 0.8
+	e.modelo("shockwave01", Vector3(q1.x, chao + 1.0, q1.z), 1.0, cor1, 6 * T, {some = 0.0,
+		base = Basis.looking_at(-frente, Vector3.UP) * Basis(Vector3.RIGHT, deg_to_rad(60)),
+		anda = func(p, _k):
+			var n: float = p.t / T
+			var t := 1.0 + 0.2 * n
+			p.tam0 = t
+			p.tam1 = t
+			p.cor = cor1 * pow(0.65, n)
+			var ida := 0.3 * (1.0 - pow(0.99, n + 1.0)) / 0.01
+			var q := q1 + frente * ida
+			p.no.global_position = Vector3(q.x, maxf(chao + 0.6, chao + 0.2 + 0.8 * t * 0.5), q.z)})
+	_lobo2(e, o4, o27, frente, 1.0)
+	e.tarefa(T, 17 * T, func(ef, i):
+		if i % 4 != 0 or i == 0 or not _vivo(alvo):
+			return
+		var c := _pos(alvo) + Vector3(_rnd(-0.4, 0.5), _rnd(0.5, 1.5), _rnd(-0.4, 0.5))
+		var t0 := (1.5 + (randi() % 5) * 0.01) * 1.4 * 0.5
+		ef.sprite("damage1", c, t0, Color(0.6, 0.94, 1.0), 5 * T, {giro = _rnd(0, TAU), some = 0.6, anda = _mu_tique(t0, 1.2, 9.0, Color(0.6, 0.94, 1.0), 0.8)}))
+	if not await _espera(e, 13 * T):
+		return
+	_som_rf("rage_giantswing_att")
+	var q4: Vector3 = o4.call()
+	var cor2 := Color(0.5, 0.5, 1.0) * 2.0
+	var q2 := q4 + frente * 0.8
+	e.modelo("shockwave02", q2, 0.5, cor2, 17 * T, {some = 0.0,
+		base = Basis.looking_at(-frente, Vector3.UP) * Basis(Vector3.RIGHT, deg_to_rad(90)),
+		anda = func(p, _k):
+			var n: float = p.t / T
+			var t := 0.5 + 0.1 * n
+			p.tam0 = t
+			p.tam1 = t
+			p.cor = cor2 * pow(0.8, n)
+			p.no.global_position = q2 + frente * (0.25 * (1.0 - pow(0.95, n + 1.0)) / 0.05)})
+	_lobo2(e, o27, o27, frente, 1.5)
+	for s in [[0.5, 1.0], [0.9, -1.0]]:
+		e.modelo("shockwave_spin01", q4 + frente * 0.8 - Vector3.UP * 0.2, s[0], BRANCO, 20 * T,
+			{tex = "damage1", base = Basis.looking_at(frente, Vector3.UP) * Basis(Vector3.RIGHT, deg_to_rad(90)),
+			vgiro = deg_to_rad(10.0) / T * s[1], some = 0.0, anda = _mu_tique(s[0], 1.01, 9.0, BRANCO, 0.9)})
+	e.tarefa(T, 16 * T, func(ef, _i):
+		if not _vivo(alvo):
+			return
+		var c := _pos(alvo) + Vector3(_rnd(-0.4, 0.6), _rnd(0.5, 1.5), _rnd(-0.4, 0.6))
+		ef.sprite("ring", c, 1.9 * 0.5, BRANCO, 8 * T, {giro = _rnd(0, TAU), some = 0.6}))
+
+
+# Dragon Roar (264): BITMAP_LAVA (PLAYER_SKILL_DRAGONLORE, 0,3 por tique): do quadro 2 ao 8 (tiques 7 a 27) fitas de
+# lava de largura 20 nos ossos 36 e 28. No quadro 5 (17 tiques): MODEL_SHOCKWAVE01 tipo 1 (luz 1; 0,12; 0 x5 com a
+# textura Damage2, escala x1,24, altura x1,19 e luz x0,45 por tique), o anel no chao (MODEL_SHOCKWAVE_GROUND01 tipo 1,
+# luz 1; 0,1; 0) e fogo FireHik subindo do corpo a 7 por tique. MODEL_BLOW_OF_DESTRUCTION tipo 2: chao tremendo do
+# tique 15 ao 35 e, no tique 20, o dragao rachando o chao (MODEL_DRAGON_LOWER_DUMMY = knight_plancrack_dragon, escala
+# 0,8, a 0,55 tile na direcao do alvo, girado de 45 a 224 graus, cerca de 0,65 quadro por tique, alfa x0,96 por
+# tique) com a luz vermelha. O vulcao e o fogo de cada alvo vem do aviso de cada golpe (dragon_roar_alvo).
+static func _dragon_roar(e: EfeitoMU, quem, b: Boneco, frente: Vector3, alvo) -> void:
+	_som_rf("rage_dragonlower")
+	var o36 := func() -> Vector3: return _osso(b, 36) if b and is_instance_valid(b) else _peito(quem)
+	var o28 := func() -> Vector3: return _osso(b, 28) if b and is_instance_valid(b) else _peito(quem)
+	if not await _espera(e, 7 * T):
+		return
+	cauda(e, "lava", 0.2, BRANCO, 20 * T, 10, func(_t): return o36.call(), {some = 0.5})
+	cauda(e, "lava", 0.2, BRANCO, 20 * T, 10, func(_t): return o28.call(), {some = 0.5})
+	if not await _espera(e, 8 * T):
+		return
+	_tremer(e, 20 * T, 0.06)
+	if not await _espera(e, 2 * T):
+		return
+	var de := _pos(quem)
+	var chao := Vector3(de.x, _chao_em(e, de), de.z)
+	var vermelho := Color(1.0, 0.12, 0.0) * 5.0
+	e.modelo("shockwave01", chao + Vector3.UP * 0.3, 1.0, vermelho, 12 * T, {tex = "damage2", some = 0.0,
+		anda = func(p, _k):
+			var n: float = p.t / T
+			var t := minf(pow(1.24, n), 8.0)
+			p.tam0 = t
+			p.tam1 = t
+			p.cor = vermelho * pow(0.45, n)
+			p.no.global_position = chao + Vector3.UP * minf(0.3 * pow(1.19, n), 3.0)})
+	e.modelo("shockwave_ground01", chao, 1.0, Color(1.0, 0.1, 0.0) * 3.0, 20 * T, {tam1 = 6.0, some = 0.7})
+	e.tarefa(T, 15 * T, func(ef, i):
+		var q := chao + Vector3(_rnd(-0.3, 0.3), 0.2 + i * 0.07, _rnd(-0.3, 0.3))
+		var tex := "firehik01" if randi() % 2 == 0 else "firehik03"
+		ef.sprite(tex, q, _rnd(1.8, 2.2) * 0.5, BRANCO, 12 * T, {vel = Vector3.UP * 1.5, giro = _rnd(0, TAU), tam1 = 0.3, some = 0.6})
+		for k in 4:
+			var r := Vector3(_rnd(-0.5, 0.5), 0, _rnd(-0.5, 0.5))
+			ef.sprite("firehik01", q + r, _rnd(1.8, 2.2) * 0.3, BRANCO * 0.5, 10 * T, {vel = Vector3.UP * 1.0, giro = _rnd(0, TAU), tam1 = 0.2, some = 0.6}))
+	if not await _espera(e, 3 * T):
+		return
+	var para := _pos(alvo) if _vivo(alvo) else de + frente * 2.0
+	var d := Vector3(para.x - de.x, 0, para.z - de.z)
+	d = d.normalized() if d.length() > 0.05 else frente
+	var q := de + d * 0.55
+	q.y = _chao_em(e, q) + 0.1
+	var ouro := Color(1.0, 0.8, 0.2)
+	e.modelo("knight_plancrack_dragon", q, 0.8, ouro, 75 * T,
+		{dir = Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(45.0 + randi() % 180)), ritmo = 0.65, some = 0.2,
+		anda = func(p, _k): p.cor = ouro * pow(0.96, p.t / T)})
+	e.chao("flare01_red", q, 3.0, Color(1, 1, 1, 0.6), 40 * T, {entra = 0.1, some = 0.5})
+
+
+# Dragon Roar em cada alvo (ReceiveMagic, WSclient.cpp): MODEL_TARGETMON_EFFECT (100 tiques de fogo FireHik em ossos
+# sorteados do alvo) e, nos 3 primeiros, MODEL_VOLCANO_OF_MONK: o 1o na hora (escala 0,8), o 2o depois de 18 a 27 tiques
+# e o 3o depois de 28 a 47 (escala 1). O vulcao (100 tiques, 0,6 quadro por tique) solta 4 MODEL_VOLCANO_STONE, a luz
+# vermelha no chao e fogo subindo ate 4 tiles; com 10 tiques de vida, mais 4 pedras e o anel MODEL_SHOCKWAVE_GROUND01.
+static func dragon_roar_alvo(pai: Node3D, alvo, n: int) -> void:
+	if pai == null or not _vivo(alvo):
+		return
+	var e := EfeitoMU.criar(pai)
+	_som_rf("rage_dragonlower_att")
+	e.tarefa(T, 100 * T, func(ef, i):
+		if i % 2 or not _vivo(alvo):
+			return
+		var c := _peito(alvo) + Vector3(_rnd(-0.3, 0.3), _rnd(-0.6, 0.6), _rnd(-0.3, 0.3))
+		ef.sprite("firehik01" if randi() % 2 else "firehik03", c, _rnd(0.5, 0.9) * 0.6, BRANCO, 10 * T,
+			{vel = Vector3.UP * 1.2, giro = _rnd(0, TAU), tam1 = 0.15, some = 0.6}))
+	if n > 3:
+		return
+	var esc := 0.8
+	if n > 1:
+		esc = 1.0
+		if not await _espera(e, (18 + randi() % 10 if n == 2 else 28 + randi() % 20) * T):
+			return
+	var c := _pos(alvo) if _vivo(alvo) else Vector3.ZERO
+	if c == Vector3.ZERO:
+		return
+	c.y = _chao_em(e, c)
+	e.modelo("volcano_of_monk", c, esc, BRANCO, 100 * T, {ritmo = 0.6, entra = 0.03, some = 0.2,
+		anda = func(p, _k):
+			var f: float = 100.0 - p.t / T
+			p.cor = BRANCO * clampf(f * 0.03, 0.0, 1.0)})
+	_pedras_vulcao(e, c, esc)
+	e.chao("flare01_red", c, esc * 3.0, Color(1, 1, 1, 0.6), 100 * T, {entra = 0.05, some = 0.3})
+	e.tarefa(T, 80 * T, func(ef, i):
+		var h := minf(i * 0.011, 4.0)
+		ef.sprite("firehik01" if randi() % 2 else "firehik03", c + Vector3(_rnd(-0.15, 0.15), 0.2 + h, _rnd(-0.15, 0.15)),
+			(randi() % 5 + 8) * 0.19 * esc * 0.3, BRANCO, 12 * T, {vel = Vector3.UP * 1.5, giro = _rnd(0, TAU), tam1 = 0.2, some = 0.6}))
+	if not await _espera(e, 90 * T):
+		return
+	_pedras_vulcao(e, c, esc)
+	e.modelo("shockwave_ground01", c, 1.0, Color(1.0, 0.1, 0.0) * 3.0, 20 * T, {tam1 = 4.0, some = 0.7})
+
+
+# MODEL_VOLCANO_STONE: 4 pedras pulando (25 por tique pra cima, 6 a 19 pro lado, gravidade 2 a 3), 30 a 40 tiques
+static func _pedras_vulcao(e: EfeitoMU, c: Vector3, esc: float) -> void:
+	for k in 4:
+		var lado := Vector3.FORWARD.rotated(Vector3.UP, _rnd(0, TAU)) * v(_rnd(6.4, 19.2))
+		e.modelo("volcano_stone", c + Vector3.UP * 0.2, esc + _rnd(5, 24) * 0.06 * 0.5, BRANCO, _rnd(30, 40) * T,
+			{solido = true, vel = lado + Vector3.UP * v(25), acel = Vector3.DOWN * _rnd(2, 3) / 100.0 / T / T, vgiro = _rnd(-6, 6), some = 0.0})
+
+
+# --- Rage Fighter: o resto do RageCreateEffect (15/11) -----------------------------------------------------------
+# Tamanhos: o RenderTerrainAlphaBitmap de escala S cobre S tiles; particula de escala S ~ S x 0,5 tile; modelo em escala 1
+# = o tamanho do BMD. As contas por tique (x1,08, x0,9...) viram potencia do tempo (cresce/apaga abaixo).
+
+# p.tam e p.cor por tique como no cliente: tam = tam0 x mult^n (ate teto), cor = cor0 x luz^n
+static func _mu_tique(tam0: float, mult: float, teto: float, cor0: Color, luz: float) -> Callable:
+	return func(p, _k):
+		var n: float = p.t / T
+		var t := minf(tam0 * pow(mult, n), teto)
+		p.tam0 = t
+		p.tam1 = t
+		p.cor = Color(cor0.r, cor0.g, cor0.b, cor0.a) * pow(luz, n)
+
+
+# ponto do modelo do MU (x, y, z em unidades do MU) virado pra 'frente': o modelo olha pra -y, a direita e -x
+static func _mu_ponto(de: Vector3, frente: Vector3, q: Array) -> Vector3:
+	var dir := frente.cross(Vector3.UP).normalized()
+	return de + frente * (-q[1] / 100.0) + dir * (-q[0] / 100.0) + Vector3.UP * (q[2] / 100.0)
+
+
+# BITMAP_EVENT_CLOUD (clouds2 no chao): escala x1,08 por tique ate 3 (tipo 0) ou 5 (tipo 1), luz x0,9, 30 tiques
+static func _nuvem_rf(e: EfeitoMU, c: Vector3, cor: Color, teto: float) -> void:
+	e.chao("clouds2", c, 1.0, cor, 30 * T, {some = 0.0, vgiro = -8.7, anda = _mu_tique(1.0, 1.08, teto, cor, 0.9)})
+
+
+# BITMAP_MAGIC tipo 13/14 (Magic_Ground1 desenhado 2 vezes): escala 1 x1,1 por tique, luz x0,95 (metade depois de 4), some em 8
+static func _magic_ground_rf(e: EfeitoMU, c: Vector3, cor: Color) -> void:
+	for k in 2:
+		e.chao("magic_ground1", c, 1.0, cor, 22 * T, {some = 0.3, anda = func(p, _k):
+			var n: float = p.t / T
+			var t := pow(1.1, n)
+			p.tam0 = t
+			p.tam1 = t
+			p.cor = cor * pow(0.95, n) * (0.5 if t > 4.0 else 1.0)})
+
+
+# MODEL_WINDFOCE (wind_foce, luz x6 no cliente): gira em volta de quem (0,3 grau por ms; 0,9 nos tipos 2 e 3),
+# escala +0,1 por tique ate 3, alfa x0,92 e luz x0,9 (x0,85 nos tipos 2 e 3) por tique. 'filhos': tiques em que solta
+# um tipo 3 (o vento rapido) na cor 'cor_filho'.
+static func _vento_rf(e: EfeitoMU, quem, cor: Color, rapido: bool, vida: int, filhos: Array, cor_filho: Color) -> void:
+	var c := _pos(quem)
+	c.y = _chao_em(e, c)
+	var luz := 0.85 if rapido else 0.9
+	e.modelo("wind_foce", c, 1.0, cor * 2.0, vida * T, {some = 0.0, vgiro = deg_to_rad(-900.0 if rapido else -300.0),
+		segue = quem if typeof(quem) == TYPE_OBJECT else null,
+		anda = func(p, _k):
+			var n: float = p.t / T
+			var t := minf(1.0 + 0.1 * n, 3.0)
+			p.tam0 = t
+			p.tam1 = t
+			p.cor = cor * 2.0 * pow(0.92 * luz, n)})
+	for f in filhos:
+		e.tarefa(f * T, f * T + 0.001, func(ef, i):
+			if i == 0:
+				return
+			_vento_rf(ef, quem, cor_filho, true, 70, [], cor_filho))
+
+
+# Dark Side (263), o lancamento: BITMAP_EVENT_CLOUD tipo 1 (1; 0,6; 0,6), BITMAP_MAGIC tipo 14 (1; 0,4; 0) e
+# MODEL_WINDFOCE tipo 2 (1; 0,5; 0,2), que solta o tipo 3 (1; 0,5; 0) nos tiques 10 e 20. O RF fica no
+# PLAYER_SKILL_DARKSIDE_READY ate os alvos chegarem (C1 4B: dark_side_alvos).
+static func _dark_side(e: EfeitoMU, quem) -> void:
+	_som_rf("rage_darkside")
+	var c := _pos(quem)
+	c.y = _chao_em(e, c)
+	_nuvem_rf(e, c, Color(1, 0.6, 0.6), 5.0)
+	_magic_ground_rf(e, c, Color(1, 0.4, 0))
+	# 17/11, pelo FPS: um vento so (o cliente solta mais 2 nos tiques 10 e 20) e vida 40 no lugar de 70
+	_vento_rf(e, quem, Color(1, 0.5, 0.2), true, 40, [], Color(1, 0.5, 0))
+
+
+# Dark Side, os golpes (CMonkSystem::DarksideRendering): o RF se repete em cada alvo, uma copia por alvo na
+# PLAYER_SKILL_DARKSIDE_ATTACK (acao 251), somada e meio apagada. A primeira sai de quem soltou; as outras nascem a
+# 1,5 tile do alvo, girando 60 graus por copia (SetDummy), e correm ate ele (distancia = quadro^2 x 0,05 tile).
+# Passou de 0,3 tile: MODEL_SHOCKWAVE01 em pe atras (tipo 3, 0,8); chegou: BITMAP_DAMAGE2 no alvo (escala x1,2 e
+# luz x0,55 por tique, 15 tiques, 0,8 a 1 tile acima do chao).
+# 17/11 (o Murilo: "a dark side ta diminuindo muito o fps"): uma copia por alvo eram ate 5 bonecos inteiros (asa,
+# brilho, montaria) a cada golpe, +2 mil nos e o script de 80 pra 270 ms com o helper soltando sem parar. Agora e
+# uma copia so, leve (corpo e armas, sem brilho, asa, montaria e pet), que pula de alvo em alvo (6 tiques cada).
+const DS_TIQUES := 6
+
+static func dark_side_alvos(pai: Node3D, quem, alvos: Array) -> void:
+	if pai == null or quem == null or alvos.is_empty():
+		return
+	var e := EfeitoMU.criar(pai)
+	var b: Boneco = (quem as Entidade).boneco if quem is Entidade else null
+	var copia := _ds_copia(pai, b)
+	var uso := Time.get_ticks_usec()
+	if copia:
+		copia.set_meta("ds_uso", uso)
+	var n := 0
+	for k in alvos.size():
+		var alvo = alvos[k]
+		if not _vivo(alvo):
+			continue
+		var fim := _pos(alvo)
+		var ini := _pos(quem)
+		if n > 0:
+			ini = fim + Vector3(1.5, 0, 1.5).rotated(Vector3.UP, deg_to_rad(60.0 * k))
+		_copia_dark_side(e, copia, ini, fim, n * DS_TIQUES * T)
+		n += 1
+	if not await _espera(e, (n * DS_TIQUES + 2) * T):
+		return
+	if copia and is_instance_valid(copia) and copia.get_meta("ds_uso", 0) == uso:
+		copia.visible = false   # so esconde se outro Dark Side nao pegou a copia no meio
+
+
+# a copia de cada RF fica guardada e escondida (carregar o classe_rf a cada golpe dava pico de 200 ms no script)
+static var _ds_copias := {}   # id do boneco -> [boneco, copia]
+
+static func _ds_copia(pai: Node3D, b: Boneco) -> Boneco:
+	for k in _ds_copias.keys():
+		var par: Array = _ds_copias[k]
+		if not is_instance_valid(par[0]) or not is_instance_valid(par[1]):
+			if is_instance_valid(par[1]):
+				par[1].queue_free()
+			_ds_copias.erase(k)
+	if b == null or not is_instance_valid(b) or not b.tem("rf_lado_escuro_ataque"):
+		return null
+	var copia: Boneco = _ds_copias.get(b.get_instance_id(), [null, null])[1]
+	if copia == null:
+		copia = Boneco.novo("classe_rf")
+		if copia == null:
+			return null
+		pai.add_child(copia)
+		_ds_copias[b.get_instance_id()] = [b, copia]
+	elif copia.get_parent() != pai:
+		copia.reparent(pai)
+	copia.visible = false
+	var v := b.vestido()
+	var leve := {}
+	for s in range(7):
+		leve[s] = v.get(s, "")
+	copia.vestir(leve)
+	return copia
+
+
+static func _copia_dark_side(e: EfeitoMU, copia: Boneco, ini: Vector3, fim: Vector3, atraso: float) -> void:
+	if atraso > 0.0 and not await _espera(e, atraso):
+		return
+	var d := Vector3(fim.x - ini.x, 0, fim.z - ini.z)
+	var dist := d.length()
+	d = d.normalized() if dist > 0.01 else Vector3.FORWARD
+	if copia and is_instance_valid(copia):
+		copia.visible = true
+		copia.global_position = ini
+		copia.rotation.y = atan2(-d.x, -d.z)
+		copia.tocar("rf_lado_escuro_ataque")
+		# meio apagada e clara no cliente (RENDER_BRIGHT com o Alpha da copia)
+		copia.tinta_buff(Color(1.5, 1.5, 1.5), 0.5)
+	var st := {anda = 0.0, choque = false}
+	e.tarefa(T, DS_TIQUES * T, func(ef, i):
+		if st.anda >= dist:
+			return
+		# corre como no cliente (quadro^2 x 0,05 tile); no ultimo tique chega de qualquer jeito
+		st.anda = dist if i >= DS_TIQUES - 2 else minf(dist, 0.05 * float(i + 1) * float(i + 1))
+		var q: Vector3 = ini + d * st.anda
+		if copia and is_instance_valid(copia):
+			copia.global_position = q
+			if i == 1:
+				copia.tinta_buff(Color(1.5, 1.5, 1.5), 0.5)   # as pecas que chegaram depois do vestir
+		if st.anda > 0.3 and not st.choque:
+			st.choque = true
+			# tipo 3: textura Damage2 desenhada 2 vezes, escala x1,15 e luz x0,7 por tique
+			ef.modelo("shockwave01", q + Vector3.UP * 0.9, 0.8, Color(2, 2, 2), 10 * T,
+				{tex = "damage2", base = Basis.looking_at(d, Vector3.UP) * Basis(Vector3.RIGHT, deg_to_rad(90)), some = 0.0,
+				anda = _mu_tique(0.8, 1.15, 9.0, Color(2, 2, 2), 0.7)})
+		if st.anda >= dist:
+			_som_rf("rage_darkside_att")
+			ef.sprite("damage2", fim + Vector3.UP * _rnd(0.8, 1.0), 0.5, BRANCO, 12 * T,
+				{giro = _rnd(0, TAU), anda = _mu_tique(0.5 * _rnd(1.1, 1.2), 1.2, 9.0, BRANCO, 0.55)}))
+
+
+# Dragon Slasher (265, AT_SKILL_DRAGON_KICK): MODEL_MULTI_SHOT1/2/3 no pe de quem chuta, virados pro alvo (luz
+# 0,8; 0,9; 1,6), e o MODEL_DRAGON_KICK_DUMMY: um BMD so de ossos (3 ossos, 19 quadros; caminho tirado com
+# 'conversor ossos dragon_kick_dummy.bmd') que entre o osso 1 e o 2 desenha o BITMAP_GROUND_WIND do quadro 4 ao 5 do
+# PLAYER_SKILL_DRAGONKICK (o chute girando a 1,34 de altura). Do quadro 5 ao 8, no alvo (luz 0,7; 0,7; 1): Thunder01
+# (BITMAP_ENERGY), lighting_mega01 e faiscas Spark03 subindo.
+const _DRAGON_KICK := [[[-47, 0, 8], [-130, 0, 8]], [[-47, 2, 12], [-130, 6, 12]], [[-46, 8, 25], [-128, 22, 25]],
+	[[-44, 16, 44], [-122, 45, 44]], [[-39, 25, 67], [-109, 70, 67]], [[-32, 34, 91], [-90, 94, 91]],
+	[[-24, 40, 114], [-67, 112, 114]], [[-15, 44, 134], [-43, 123, 134]], [[-49, -6, 134], [-132, -16, 134]],
+	[[-8, -47, 134], [-15, -130, 134]], [[38, -13, 134], [117, -37, 134]], [[41, 7, 134], [124, 21, 134]],
+	[[35, 27, 134], [103, 76, 134]], [[21, 41, 134], [60, 115, 134]], [[14, 44, 134], [40, 124, 134]],
+	[[7, 46, 134], [20, 129, 134]], [[0, 47, 134], [-1, 130, 134]], [[-22, 41, 134], [-63, 114, 134]],
+	[[-39, 25, 134], [-109, 70, 134]]]
+
+static func _multi_shot_rf(e: EfeitoMU, de: Vector3, frente: Vector3) -> void:
+	var cor := Color(0.8, 0.9, 1.6)
+	var pe := Vector3(de.x, _chao_em(e, de), de.z)
+	# MODEL_MULTI_SHOT3 x2 e 2 x2 a 20 atras, MULTI_SHOT1 x3 no meio; o Create soma (-10, -60, 135) girado: 0,6 tile a
+	# frente e 1,35 de altura (17/11: antes nasciam no chao). Escala 0 +0,25/0,2/0,3 por tique, alfa = vida / 18.
+	# Virados com -frente: com dir = frente o leque abria pra tras (foto de 15/11)
+	var dir := frente.cross(Vector3.UP).normalized()
+	for m in [["multishot03", 2, 12, 0.25, 0.2], ["multishot01", 3, 16, 0.2, 0.0], ["multishot02", 2, 13, 0.3, 0.2]]:
+		var q: Vector3 = pe + frente * (0.6 - m[4]) + dir * 0.1 + Vector3.UP * 1.35
+		for k in m[1]:
+			e.modelo(m[0], q, 0.01, cor * (m[2] / 18.0), m[2] * T, {tam1 = m[3] * m[2], dir = -frente, ritmo = 1.0 / 6.0, some = 1.0})
+
+
+static func _dragon_slasher(e: EfeitoMU, quem, frente: Vector3, alvo) -> void:
+	_som_rf("rage_dragonkick")
+	_multi_shot_rf(e, _pos(quem), frente)
+	var luz := Color(0.7, 0.7, 1.0)
+	# quadro 4 do chute (PlaySpeed 0,4: 10 tiques): o rastro do dummy em 5 tiques
+	if not await _espera(e, 10 * T):
+		return
+	# do quadro 6 do dummy em diante (o giro a 1,34 de altura; antes e so a subida)
+	e.tarefa(T * 0.4, 5 * T, func(ef, i):
+		var q: int = mini(6 + i, _DRAGON_KICK.size() - 1)
+		var de := _pos(quem)
+		var a := _mu_ponto(de, frente, _DRAGON_KICK[q][0])
+		var z := _mu_ponto(de, frente, _DRAGON_KICK[q][1])
+		ef.fita("ground_wind", a, z, 1.5, luz * 1.3, 8 * T, {some = 1.0}))
+	if not await _espera(e, 3 * T):
+		return
+	# quadros 5 a 8 (12 tiques): 2 rodadas por tique de 4 estouros subindo em volta do alvo; no quadro 8, o som do golpe
+	e.tarefa(T, 12 * T, func(ef, n):
+		if n == 7:
+			_som_rf("rage_dragonkick_att")
+		if not _vivo(alvo):
+			return
+		for j in 2:
+			var q: Vector3 = _pos(alvo) + Vector3.UP * 0.3
+			var esc := _rnd(0.5, 0.9) * 1.5 * 1.8
+			for i in 4:
+				ef.sprite("thunder01", q, esc * 0.35, luz * 0.7, 4 * T, {giro = _rnd(0, TAU), tam1 = esc * 0.45, some = 0.8})
+				ef.sprite("lighting_mega01", q, esc * 0.9 * 0.4, luz * 0.8, 4 * T, {giro = _rnd(0, TAU), some = 0.8})
+				if i % 2:
+					ef.sprite("spark03", q, 0.25, luz, 10 * T, {vel = Vector3(_rnd(-1, 1), _rnd(1, 3), _rnd(-1, 1)), acel = Vector3(0, -6, 0)})
+					q += Vector3(_rnd(0.2, 0.6), _rnd(0.25, 0.55), _rnd(0.1, 0.4))
+				else:
+					q += Vector3(_rnd(-0.3, -0.1), _rnd(0.3, 0.6), _rnd(-0.1, 0.2)))
+
+
+# Increase Health / Increase Block / Ignore Defense (266-268, *_UP_OURFORCES): o RF solta no proprio pe, cada um na
+# sua cor (0 azul, 1 roxo, 2 vermelho; tipos 0/1/2 do BITMAP_SWORD_EFFECT_MONO e 0/4/5 do MODEL_WINDFOCE):
+# SwordEff_mono por 15 tiques (2 de cada 3 solta uma particula que cresce x1,2 por tique ate 6 e volta x0,8, luz
+# x0,94); no tique 1 um MODEL_SHOCKWAVE01; 3 MODEL_SHOCKWAVE_GROUND01 (1; 0,85; 0,7) e 3 BITMAP_EVENT_CLOUD; o
+# MODEL_WINDFOCE que solta o vento rapido nos tiques 10 e 20 e o BITMAP_MAGIC tipo 13.
+const _OURFORCES := [
+	[Color(0.2, 0.4, 1.0), Color(0.6, 0.65, 1.0), Color(0.65, 0.8, 1.0), Color(0.5, 0.55, 1.0), Color(0.5, 0.55, 0.9), Color(0.4, 0.4, 1.0)],
+	[Color(0.5, 0.28, 1.0), Color(1.0, 0.35, 1.0), Color(0.8, 0.4, 1.0), Color(0.85, 0.2, 1.0), Color(0.78, 0.2, 1.0), Color(0.7, 0.5, 1.0)],
+	[Color(1.0, 0.15, 0.0), Color(1.0, 0.1, 0.0), Color(1.0, 0.3, 0.2), Color(1.0, 0.2, 0.0), Color(1.0, 0.15, 0.0), Color(1.0, 0.12, 0.0)]]
+
+static func _nossas_forcas(e: EfeitoMU, quem, tipo: int) -> void:
+	var cores: Array = _OURFORCES[clampi(tipo, 0, 2)]
+	var c := _pos(quem)
+	c.y = _chao_em(e, c)
+	var mono: Color = cores[0]
+	_som_rf("rage_buff_1" if randi() % 2 == 0 else "rage_buff_2")
+	# a particula fica onde o RF soltou e sobe 31 x escala (17/11: antes seguia o RF)
+	var base := c + Vector3.UP * 0.6
+	e.tarefa(T, 15 * T, func(ef, i):
+		if i % 3 == 0:
+			return
+		ef.sprite("swordeff_mono", base, 0.5, mono, 20 * T, {some = 0.0, anda = func(p, _k):
+			var n: float = p.t / T
+			var t := 0.5 * pow(1.2, n) if n < 10.0 else 3.1 * pow(0.8, n - 10.0)
+			if t < 0.5 and n > 10.0:
+				p.t = p.vida
+			p.tam0 = t
+			p.tam1 = t
+			p.no.global_position = base + Vector3.UP * 0.31 * t
+			p.cor = mono * pow(0.94, n)}))
+	e.modelo("shockwave01", c + Vector3.UP * 0.1, 1.0, cores[5], 15 * T, {tam1 = 2.5, some = 0.7})
+	for i in 3:
+		e.modelo("shockwave_ground01", c, 1.0 - i * 0.15, cores[1], 20 * T, {tam1 = (1.0 - i * 0.15) * 3.0, some = 0.7})
+		_nuvem_rf(e, c, cores[2], 3.0)
+	_vento_rf(e, quem, cores[3], false, 50, [10, 20], cores[3])
+	_magic_ground_rf(e, c, cores[4])
+
+
+# Charge (269, AT_SKILL_OCCUPY): no cliente e a investida do cavaleiro (AT_SKILL_RUSH, ZzzCharacter.cpp): faiscas e
+# fogo no pe ate o quadro 5 e a MODEL_SWORD_FORCE tipo 2, a azul (knightSt_blue). 17/11: antes soltava os MULTI_SHOT do
+# Dragon Slasher, que o Occupy nao tem.
+static func _charge(e: EfeitoMU, quem, b: Boneco, frente: Vector3) -> void:
+	await _lua(e, quem, b, frente, "knightst_blue")
+
+
+# Phoenix Shot (270): CreateEffect(MODEL_PHOENIX_SHOT) no alvo, virado de quem soltou pro alvo. O MuMain que temos
+# nao traz o Move nem o Render dele; o phoenix_shot_effect.bmd e so ossos (8 ossos, 19 quadros, tirados com
+# 'conversor ossos'): o centro a 1,18 de altura e duas asas (ossos 1-3 e 5-7) que batem em volta do alvo ate 2 tiles.
+# Aqui as asas viram o rastro de lava do RF (BITMAP_LAVA, o do Dragon Roar) nas pontas e chamas nos ossos do meio;
+# no fim, o estouro de fogo no centro. Rastro e chama sao escolha nossa (o caminho e o do BMD).
+const _FENIX := [[[1, 67, 119], [1, 87, 119], [1, -87, 116], [1, -94, 116]], [[-15, 75, 119], [-20, 103, 119], [-17, -86, 116], [-21, -109, 116]],
+	[[-54, 68, 119], [-80, 108, 119], [-56, -70, 116], [-86, -118, 116]], [[-76, 27, 119], [-133, 60, 119], [-71, -24, 116], [-144, -67, 116]],
+	[[-78, -5, 119], [-159, 2, 119], [-74, 5, 116], [-168, -2, 116]], [[-77, -28, 119], [-166, -51, 119], [-74, 27, 116], [-167, 51, 116]],
+	[[-76, -53, 119], [-156, -105, 119], [-73, 51, 116], [-156, 105, 116]], [[-64, -80, 119], [-126, -157, 119], [-62, 78, 116], [-126, 156, 116]],
+	[[-38, -101, 119], [-71, -194, 119], [-37, 98, 116], [-72, 194, 116]], [[0, -103, 119], [0, -202, 119], [0, 100, 116], [0, 204, 116]],
+	[[34, -84, 119], [72, -173, 119], [34, 83, 116], [74, 177, 116]], [[58, -49, 119], [127, -105, 119], [59, 50, 116], [133, 110, 116]],
+	[[62, -7, 119], [140, -15, 119], [65, 8, 116], [152, 17, 116]], [[45, 24, 119], [102, 57, 119], [47, -25, 116], [113, -64, 116]],
+	[[17, 35, 119], [39, 84, 119], [18, -37, 116], [45, -97, 116]], [[-2, 26, 119], [-8, 67, 119], [-2, -27, 116], [-11, -83, 116]],
+	[[-7, 12, 119], [-25, 37, 119], [-7, -12, 116], [-35, -51, 116]], [[-3, 4, 119], [-22, 18, 119], [-3, -4, 116], [-37, -29, 116]],
+	[[-1, 2, 119], [-19, 12, 119], [0, -2, 116], [-35, -21, 116]]]
+
+static func _phoenix_shot(e: EfeitoMU, quem, frente: Vector3, alvo) -> void:
+	# o golpe sai no meio do PLAYER_SKILL_PHOENIX_SHOT (10 quadros a 0,4): quadro 4
+	if not await _espera(e, 10 * T):
+		return
+	var c := _pos(alvo) if _vivo(alvo) else _pos(quem) + frente * 2.0
+	c.y = _chao_em(e, c)
+	var d := Vector3(c.x - _pos(quem).x, 0, c.z - _pos(quem).z)
+	d = d.normalized() if d.length() > 0.05 else frente
+	var dura := 19 * 2 * T   # 19 quadros a 0,5 por tique
+	var quadro := func(t: float, k: int) -> Vector3:
+		var f := clampf(t / dura * 18.0, 0.0, 18.0)
+		var a: int = mini(int(f), 17)
+		return _mu_ponto(c, d, _FENIX[a][k]).lerp(_mu_ponto(c, d, _FENIX[a + 1][k]), f - a)
+	for k in [1, 3]:
+		cauda(e, "lava", 0.5, Color(1, 0.7, 0.4), dura + 6 * T, 12, func(t): return quadro.call(t, k), {some = 0.5})
+	e.tarefa(T, dura, func(ef, i):
+		for k in [0, 2]:
+			ef.sprite("flame01", quadro.call(i * T, k), _rnd(0.5, 0.7), Color(1, 0.6, 0.3), 8 * T, {vel = Vector3.UP * 1.0, giro = _rnd(0, TAU), tam1 = 0.15})
+		ef.sprite("flame01", c + Vector3.UP * 1.18, _rnd(0.8, 1.1), Color(1, 0.6, 0.3), 4 * T, {giro = _rnd(0, TAU)}))
+	luz_chao(e, c, Color(1, 0.4, 0.1), 2.0, dura)
+	if not await _espera(e, dura):
+		return
+	explosao(e, c + Vector3.UP * 1.0, 2.0, Color(1, 0.7, 0.4))
+	_faiscas(e, c + Vector3.UP * 1.0, 10, Color(1, 0.6, 0.3))
+
+
+# Summoner: o bicho so vem no pacote 992 no navegador; sem ele (download falhou), fica o efeito antigo
+static func _invocacao_pronta(e: EfeitoMU) -> bool:
+	if not PacoteMapa.precisa_invocacao():
+		return true
+	var ok: bool = await PacoteMapa.carregar(e.get_tree().root, PacoteMapa.INVOCACAO)
+	return ok and is_instance_valid(e)
+
+
+# Explosion (223, Sahamutt): nasce a 1,5 a 4,5 tiles do Summoner (x e y sorteados), escala 0,35, aparece
+# (alfa +0,05 por tique ate 0,3), corre ate o ponto (quadros 4 a 10 da acao 1, a 0,5 por tique: distancia/13
+# por tique, depois /45) e no quadro 11 explode (CreateBomb3) e some; fogo (BITMAP_FIRE_CURSEDLICH) no corpo.
+# 80 tiques de vida.
+static func _sahamutt(e: EfeitoMU, quem, para: Vector3) -> void:
+	if not await _invocacao_pronta(e):
+		_meteoro(e, para)
+		return
+	var de := _pos(quem)
+	var ini := de + Vector3(_rnd(1.5, 4.5) * (1 if randf() < 0.5 else -1), 0, _rnd(1.5, 4.5) * (1 if randf() < 0.5 else -1))
+	ini.y = _chao_em(e, ini)
+	var d := Vector3(para.x - ini.x, 0, para.z - ini.z)
+	var dist := d.length()
+	d = d.normalized() if dist > 0.05 else Vector3.FORWARD
+	var st := {q = ini}
+	var m := e.modelo("summon_sahamutt", ini, 0.35, BRANCO, 60 * T, {dir = d, entra = 0.1, some = 0.15, ritmo = 0.5, anda = func(p, _k):
+		var tk: float = p.t / T
+		# 6 tiques aparecendo, depois a acao 1: quadro = (tk - 6) * 0,5
+		var quadro := (tk - 6.0) * 0.5
+		if quadro > 4.0 and quadro < 12.0:
+			var passo := dist / (13.0 if quadro < 10.0 else 45.0)
+			st.q += d * passo * minf(p.t - p.get("ult", p.t), 0.1) / T
+		p.ult = p.t
+		var q: Vector3 = st.q
+		q.y = _chao_em(e, q)
+		p.no.global_position = q})
+	e.tarefa(2 * T, 28 * T, func(ef, _i):
+		ef.sprite("fire01", (st.q as Vector3) + Vector3(_rnd(-0.3, 0.3), _rnd(0.3, 1.0), _rnd(-0.3, 0.3)), 0.6, Color(1, 0.6, 0.4), 10 * T,
+			{vel = Vector3.UP, giro = _rnd(0, TAU), tam1 = 0.2}))
+	if not await _espera(e, 28 * T):
+		return
+	for i in 4:
+		var c: Vector3 = st.q
+		c.y = _chao_em(e, c)
+		explosao(e, c + Vector3(_rnd(-0.4, 0.4), 0.6, _rnd(-0.4, 0.4)), 2.0)
+		if i == 0:
+			pedras(e, c, 4)
+			luz_chao(e, c, Color(1, 0.5, 0.2), 2.0, 30 * T)
+		if not await _espera(e, 3 * T):
+			return
+
+
+# Requiem (224, Neil): nasce 1 tile na frente do Summoner virado como ele, escala 1, alfa ate 0,7. No quadro
+# 8 da animacao (0,35 por tique: 23 tiques) caem as facas no alvo (MODEL_SUMMONER_SUMMON_NEIL_NIFE1 =
+# nelleff_nife01, 50 tiques); no quadro 10 (29 tiques) a marca no chao na frente da Neil e no alvo
+# (NEIL_GROUND1 = nell_nifegrund01). 80 tiques de vida.
+static func _neil(e: EfeitoMU, quem, frente: Vector3, para: Vector3) -> void:
+	if not await _invocacao_pronta(e):
+		_decadencia(e, para)
+		return
+	var q := _pos(quem) + frente * 1.0
+	q.y = _chao_em(e, q) + 0.1
+	e.modelo("summon_neil", q, 1.0, BRANCO * 0.7, 80 * T, {dir = frente, entra = 0.2, some = 0.25, ritmo = 0.35})
+	if not await _espera(e, 23 * T):
+		return
+	var c := Vector3(para.x, _chao_em(e, para), para.z)
+	e.modelo("nelleff_nife01", c, 1.0, BRANCO, 50 * T, {dir = frente, entra = 0.1, some = 0.4, ritmo = 0.35})
+	if not await _espera(e, 6 * T):
+		return
+	var g := q + frente * 0.6
+	g.y = _chao_em(e, g) + 0.05
+	e.modelo("nell_nifegrund01", g, 1.0, BRANCO, 50 * T, {dir = frente, entra = 0.05, some = 0.4})
+	e.modelo("nell_nifegrund01", c + Vector3.UP * 0.05, 1.0, BRANCO, 50 * T, {dir = frente, entra = 0.05, some = 0.4})
+	_faiscas(e, c + Vector3.UP * 0.5, 10, Color(0.8, 0.6, 1.0))
+
+
+# Pollution (225, Lagle): no ponto, 160 tiques (6,4 s) de fumaca e nuvem roxa (BITMAP_SMOKE, BITMAP_CLOUD em
+# +-2 a 2,5 tiles, 1 vez em 5 tiques; a nuvem aqui e outra fumaca: a Clouds tem borda) e o Lagle (escala 100/70 = 1,43) a +-1,5 tile, aparecendo em 16 tiques
+# e sumindo nos ultimos 30, andando com o espirito (BITMAP_JOINT_SPIRIT 24) que o leva.
+static func _lagle(e: EfeitoMU, para: Vector3) -> void:
+	if not await _invocacao_pronta(e):
+		_veneno(e, para)
+		return
+	var c := Vector3(para.x, _chao_em(e, para), para.z)
+	var ini := c + Vector3(_rnd(-1.5, 1.5), 0, _rnd(-1.5, 1.5))
+	var a0 := _rnd(0, TAU)
+	e.modelo("summon_lagul", ini, 1.43, BRANCO, 160 * T, {entra = 0.1, some = 0.19, ritmo = 0.25, anda = func(p, _k):
+		var a: float = a0 + p.t * 0.6
+		var q := c + (ini - c) * 0.5 + Vector3(cos(a), 0, sin(a)) * 0.8
+		q.y = _chao_em(e, q) + 0.3
+		p.no.global_position = q
+		p.base = Basis.looking_at(Vector3(-sin(a), 0, cos(a)), Vector3.UP)})
+	e.tarefa(5 * T, 160 * T, func(ef, _i):
+		fumaca(ef, c + Vector3(_rnd(-2.5, 2.5), 0.3, _rnd(-2.5, 2.5)), Color(0.6, 0.1, 1.0, 0.8), 1.4, 1.6)
+		fumaca(ef, c + Vector3(_rnd(-2, 2), 0.5, _rnd(-2, 2)), Color(0.6, 0.1, 1.0, 0.6), 2.0, 1.2))
+
+
+# Drain Life (214): MODEL_ALICE_DRAIN_LIFE (MoveHandlers.cpp). Por 80 tiques: luzes vermelhas (BITMAP_LIGHT+2)
+# no corpo de quem soltou e, nos ultimos 60, no alvo; dos tiques 10 a 14, ate 4 fantasmas
+# (BITMAP_DRAIN_LIFE_GHOST, gostmark01) saem do osso 18 1 tile na frente e voam zigue-zagueando pro alvo
+# (a 1 de altura) acelerando 2 por tique; no tique 16 o alvo pisca em todos os ossos.
+static func _drain_life(e: EfeitoMU, quem, b: Boneco, frente: Vector3, alvo) -> void:
+	var verm := Color(1.0, 0.2, 0.2)
+	e.tarefa(T, 80 * T, func(ef, i):
+		var n := 0 if randf() < 0.1 else (1 if randf() < 0.78 else 2)
+		for k in n:
+			if _vivo(quem):
+				ef.sprite("flare01", _pos(quem) + Vector3(_rnd(-0.4, 0.4), 0.8 + _rnd(-1.0, 0.8), _rnd(-0.3, 0.3)), 0.5, verm, 10 * T, {pulso = true, some = 0.0})
+			if i >= 20 and _vivo(alvo):
+				ef.sprite("flare01", _pos(alvo) + Vector3(_rnd(-0.4, 0.4), 0.8 + _rnd(-1.0, 0.8), _rnd(-0.3, 0.3)), 0.5, verm, 10 * T, {pulso = true, some = 0.0}))
+	if not await _espera(e, 10 * T):
+		return
+	var o18 := func() -> Vector3: return _osso(b, 18) if b and is_instance_valid(b) else _peito(quem)
+	for tk in 5:
+		for k in randi() % 5:
+			var ini: Vector3 = o18.call() + frente * 1.0 + Vector3(_rnd(0, 0.5), _rnd(0, 0.5), _rnd(0, 0.5))
+			var zig := frente.cross(Vector3.UP).normalized() * _rnd(-1.4, 1.4) + Vector3.UP * _rnd(-0.5, 0.5)
+			cauda(e, "gostmark01", 0.4, Color(0.8, 0.1, 0.2) * 1.5, 20 * T, 10, func(t):
+				var fim := _pos(alvo) + Vector3.UP * 1.0 if _vivo(alvo) else ini + frente * 3.0
+				var kk := clampf(t / (14 * T), 0, 1)
+				kk = kk * kk
+				return ini.lerp(fim, kk) + zig * sin(kk * PI), {some = 0.4})
+		if not await _espera(e, T):
+			return
+	if not await _espera(e, 2 * T):
+		return
+	if _vivo(alvo):
+		var bo: Boneco = (alvo as Entidade).boneco if typeof(alvo) == TYPE_OBJECT and alvo is Entidade else null
+		var ossos := _ossos(bo, 0, 999, 2)
+		for o in ossos:
+			e.sprite("flare01", _pos_osso(bo, o), 0.6, verm, 12 * T, {some = 0.8})
+		if ossos.is_empty():
+			e.sprite("flare01", _peito(alvo), 1.5, verm, 12 * T, {some = 0.8})
+
+
+# Fire Breath (49, AT_SKILL_RIDER, so montado no Dinorant): BITMAP_SHOTGUN (ZzzEffect.cpp, Move_BITMAP_SHOTGUN),
+# criado no quadro 5 do PLAYER_SKILL_RIDER. Nasce 0,2 tile a frente e 0,5 acima e anda 0,3 tile por tique por
+# 10 tiques no rumo do golpe; a cada tique 2 BITMAP_FIRE+2 (0,2 de cada lado) que crescem (15 - vida) / 20 x 2
+# a 4; ao nascer, 2 leques de 20 faiscas (BITMAP_JOINT_SPARK) nas ventas (0,6 de altura); no ultimo tique o
+# CreateBomb2: 20 faiscas e a explosao (BITMAP_EXPLOTION+1).
+static func _fire_breath(e: EfeitoMU, quem, frente: Vector3) -> void:
+	if not await _espera(e, 0.3):
+		return
+	var lado := frente.cross(Vector3.UP).normalized()
+	var ini: Vector3 = _pos(quem) + frente * 0.2 + Vector3.UP * 0.5
+	for s in [-0.2, 0.3]:
+		var q: Vector3 = _pos(quem) + frente * 0.2 + lado * s + Vector3.UP * 0.6
+		for i in 20:
+			var d := frente.rotated(lado, deg_to_rad(_rnd(5, 25))).rotated(frente, deg_to_rad(i * 18))
+			e.sprite("spark03", q, _rnd(0.15, 0.3), Color(1, 0.8, 0.5), _rnd(0.3, 0.5), {vel = d * _rnd(2, 4), acel = Vector3(0, -6, 0)})
+	luz_chao(e, ini + frente * 1.5, Color(0.5, 0.5, 0.8), 2.0, 12 * T)
+	e.tarefa(T, 10 * T, func(ef, i):
+		var p: Vector3 = ini + frente * 0.3 * (i + 1)
+		var esc: float = (5.0 + i) / 20.0 * _rnd(2, 4)
+		for k in [1.0, -1.0]:
+			fogo(ef, p + lado * 0.2 * k, BRANCO, esc * 0.6)
+		if i == 9:
+			explosao(ef, p + Vector3.UP * 0.3, 1.6)
+			_faiscas(ef, p + Vector3.UP * 0.3, 20, Color(1, 0.8, 0.5)))
+
+
+# --- Summoner no jeito do cliente (16/11) -----------------------------------------------
+# ZzzCharacter.cpp (o bloco do AttackTime e o das acoes PLAYER_SKILL_SLEEP e CHAIN_LIGHTNING), MoveHandlers.cpp
+# (Move_MODEL_ALICE_BUFFSKILL_EFFECT, Move_BITMAP_MAGIC_ZIN, Move_MODEL_SUMMONER_CASTING_EFFECT1,
+# Move_MODEL_LIGHTNING_SHOCK) e ZzzEffect.cpp (o CreateEffect de cada um).
+
+# enquanto a Summoner toca a acao (a pe ou a montada, que comeca igual; ate 'max' s), f(ef) a cada tique
+static func _durante(e: EfeitoMU, b: Boneco, acao: String, maxs: float, f: Callable) -> void:
+	e.tarefa(T, maxs, func(ef, i):
+		if not is_instance_valid(b) or (i > 2 and not b.acao.begins_with(acao)):
+			return
+		f.call(ef))
+
+
+# PLAYER_SKILL_CHAIN_LIGHTNING: nas duas maos (ossos 37 e 28), a cada tique 2 MODEL_FENRIR_THUNDER subtipo 2
+# (lightning_type01 girado ao acaso, escala 0,1 a 0,3, +-0,2 de cada lado, 4 tiques, com BITMAP_LIGHT 2 em
+# luz - 0,3) e o BITMAP_LIGHT 1,5 azul (0,4 0,4 0,8) parado na mao
+static func _mao_corrente(e: EfeitoMU, b: Boneco) -> void:
+	var cor := Color(0.4, 0.4, 0.8)
+	_durante(e, b, "sum_corrente", 1.2, func(ef):
+		for osso in [37, 28]:
+			var m := _osso(b, osso)
+			ef.sprite("flare01", m, 0.64 * 1.5, cor, T * 1.5, {some = 0.0})
+			for k in 2:
+				var q := m + Vector3(_rnd(-0.2, 0.2), _rnd(-0.2, 0.2), _rnd(-0.2, 0.2))
+				var giro := Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, randf() * TAU))
+				ef.modelo("lightning_type01", q, _rnd(0.1, 0.3), BRANCO, 4 * T, {base = giro, some = 0.75})
+				ef.sprite("flare01", q, 0.64 * 2.0, Color(0.1, 0.1, 0.5), 2 * T, {some = 0.5}))
+
+
+# cor da mao (PLAYER_SKILL_SLEEP ... SLEEP_FENRIR): shiny e pin_light por skill
+const COR_MAO := {217: [Color(0.8, 0.5, 0.2), Color(0.8, 0.5, 0.2)], 218: [Color(1.0, 0.1, 0.2), Color(1.0, 0.1, 0.2)],
+	219: [Color(0.5, 0.2, 0.8), Color(0.7, 0.0, 0.8)], 220: [BRANCO, BRANCO], 221: [Color(0.8, 0.1, 0.1), Color(0.8, 0.1, 0.1)],
+	222: [Color(0.25, 1.0, 0.7), Color(0.25, 1.0, 0.7)]}
+
+# Sleep, Blind, Damage Reflection, Berserker, Weakness e Innovation tocam PLAYER_SKILL_SLEEP; na mao esquerda
+# (osso 37) 2 BITMAP_SHINY+5 (shiny05, 1 e 0,7, girando pros 2 lados) e 2 BITMAP_PIN_LIGHT (1,7 e 1,5) a cada tique
+static func _mao_summoner(e: EfeitoMU, b: Boneco, n: int) -> void:
+	var c: Array = COR_MAO.get(n, [BRANCO, BRANCO])
+	_durante(e, b, "sum_sono", 1.2, func(ef):
+		var m := _osso(b, 37)
+		var g := Time.get_ticks_msec() * 0.0006 * TAU
+		ef.sprite("shiny05", m, 0.64 * 1.0, c[0], T * 1.5, {giro = g, some = 0.0})
+		ef.sprite("shiny05", m, 0.64 * 0.7, c[0], T * 1.5, {giro = -g, some = 0.0})
+		ef.sprite("pin_lights", m, 0.64 * 1.7, c[1], T * 1.5, {giro = _rnd(0, TAU), some = 0.0})
+		ef.sprite("pin_lights", m, 0.64 * 1.5, c[1], T * 1.5, {giro = _rnd(0, TAU), some = 0.0}))
+
+
+# BITMAP_MAGIC+1 subtipo 11 (12 no Blind): o Magic_Ground2 abrindo de 0 a 3 em 20 tiques em quem soltou, e
+# MODEL_ALICE_BUFFSKILL_EFFECT (elshildring, 34 tiques, escala 0,1 + 0,035 por tique, gira 8 graus por tique) e
+# EFFECT2 (elshildring2, 35 tiques, 0,15, gira pro outro lado) 1 m acima do alvo, acendendo 0,05 por tique ate
+# faltar 20 e apagando depois; no meio, 2 BITMAP_LIGHT 5 e 2 shiny 2 e 1 girando, na cor do subtipo
+# (Sleep 0: roxo, Blind 1: branco, Damage Reflection 2: laranja; o Berserker usa o 0 em si, com a luz vermelha)
+static func _alice_alvo(e: EfeitoMU, quem, alvo, n: int) -> void:
+	var circulo: Color = {217: Color(0.8, 0.5, 0.2), 218: Color(1.0, 0.1, 0.2), 219: Color(0.7, 0.3, 0.8), 220: BRANCO}[n]
+	var anel: Color = {217: Color(0.8, 0.5, 0.2), 218: Color(1.0, 0.1, 0.2), 219: Color(0.8, 0.3, 0.9), 220: BRANCO}[n]
+	var sub := 1 if n == 220 else (2 if n == 217 else 0)
+	var luz: Color = [Color(0.8, 0.1, 0.9), BRANCO, Color(0.8, 0.5, 0.2)][sub]
+	var brilho: Color = [Color(0.7, 0.6, 0.9), BRANCO, Color(0.8, 0.5, 0.2)][sub]
+	var sq = quem if typeof(quem) == TYPE_OBJECT else null
+	e.chao("magic_ground2", _pos(quem), 0.0, circulo, 20 * T, {tam1 = 3.0, some = 0.25, segue = sq})
+	if not _vivo(alvo):
+		return
+	var sa = alvo if typeof(alvo) == TYPE_OBJECT else null
+	var cima := _pos(alvo) + Vector3.UP * 1.0
+	# alfa sobe 0,05 por tique (14 tiques ate 0,7) e cai do mesmo jeito nos ultimos 20
+	for m in [["elshildring", 0.1, 34, 1.0], ["elshildring2", 0.15, 35, -1.0]]:
+		var vida: float = m[2] * T
+		var sobe: float = (float(m[2]) - 20.0) / float(m[2])
+		e.modelo(m[0], cima, m[1], anel * 0.7, vida, {tam1 = m[1] + 0.035 * m[2], vgiro = deg_to_rad(8.0) / T * m[3],
+			entra = sobe, some = 1.0 - sobe, segue = sa})
+	e.tarefa(T, 34 * T, func(ef, i):
+		if not _vivo(alvo):
+			return
+		var k := minf(i * 0.05, 0.7) if i < 14 else maxf(0.7 - (i - 14) * 0.05, 0.0)
+		var p := _pos(alvo) + Vector3.UP * 1.0
+		var g := Time.get_ticks_msec() * 0.0006 * TAU
+		if sub != 1:
+			ef.sprite("flare01", p, 0.64 * 5.0, luz * k, T * 1.5, {some = 0.0})
+		else:
+			ef.sprite("flare01", p, 0.64 * 5.0, luz * k * 0.6, T * 1.5, {some = 0.0})
+		ef.sprite("shiny05", p, 0.64 * 2.0, brilho * k, T * 1.5, {giro = g, some = 0.0})
+		ef.sprite("shiny05", p, 0.64 * 1.0, brilho * k, T * 1.5, {giro = -g, some = 0.0}))
+
+
+# Weakness (221) e Innovation (222, AT_SKILL_ALICE_ENERVATION) em quem soltou: BITMAP_MAGIC_ZIN (mzine_typer2 no
+# chao) subtipo 1 escala 7 (40 tiques, alfa ate 0,7, luz / 2,5), subtipo 0 escala 2 (50 tiques, luz x 2) e 3 do
+# subtipo 2 (30 tiques, crescendo 0,1 por tique ate 3,5); os 3 circulos de invocacao (Suhwanzin2, 22 e 222,
+# escala 0,6, 40 tiques, girando 3 graus por tique, BlendMeshLight ate 0,5); o BITMAP_SHINY+6 e os pinos de luz
+static func _alice_zin(e: EfeitoMU, quem, n: int) -> void:
+	var fraco := n == 221
+	var luz := Color(2.0, 0.1, 0.1) if fraco else Color(0.25, 1.0, 0.7)
+	var luz2 := Color(2.0, 0.4, 0.3) if fraco else luz
+	var p := _pos(quem)
+	var sq = quem if typeof(quem) == TYPE_OBJECT else null
+	e.chao("mzine_typer2", p, 7.0, luz * 0.7 / 2.5, 40 * T, {entra = 0.3, some = 0.5, segue = sq})
+	e.chao("mzine_typer2", p, 2.0, luz2 * 2.0, 50 * T, {entra = 0.4, some = 0.4, segue = sq})
+	for s in [1.0, 0.2, 0.1]:
+		e.chao("mzine_typer2", p, s, luz2, 30 * T, {tam1 = minf(s + 0.1 * 30, 3.5), entra = 0.33, some = 0.66, segue = sq})
+	for m in [["suhwanzin2", 1.0], ["suhwanzin22", -1.0], ["suhwanzin222", 1.0]]:
+		e.modelo(m[0], p + Vector3.UP * 0.05, 0.6, luz2 * 0.5, 40 * T, {vgiro = deg_to_rad(3.0) / T * m[1], entra = 0.25, some = 0.5, segue = sq})
+	var brilho := Color(1.4, 0.2, 0.2) if fraco else luz
+	e.sprite("shiny05", p + Vector3.UP * 0.6, 0.64 * 4.0, brilho, 30 * T, {vgiro = 2.0, entra = 0.2, some = 0.6, segue = sq})
+	e.tarefa(2 * T, 30 * T, func(ef, _i):
+		var q := p + Vector3(_rnd(-2.5, 2.5), _rnd(0.5, 1.5), _rnd(-2.5, 2.5))
+		ef.sprite("pin_lights", q, 0.64 * 1.0, brilho, 20 * T, {vel = Vector3(0, 1.5, 0), giro = _rnd(0, TAU), some = 0.6}))
+
+
+# Lightning Shock (230): MODEL_LIGHTNING_SHOCK subtipo 0 nasce 2,8 m acima de quem soltou e, depois de 5 tiques,
+# cai (0,75 m por tique mais a gravidade, 0,2 pra frente) com shiny vermelho girando, Magic_Ground, pinos de luz,
+# 11 brilhos e os raios BITMAP_LIGHTNING_MEGA; no chao vira o subtipo 1: 5 BITMAP_MAGIC 12 em roda (1,5 m),
+# 3 rachaduras (MODEL_KNIGHT_PLANCRACK_A), 12 tiques de raios vermelhos no chao ate 4 m e fumaca vermelha.
+# No alvo (eDeBuff_LightningShockDamage) o subtipo 2: 3 rachaduras menores.
+static func _lightning_shock(e: EfeitoMU, quem, frente: Vector3, alvo) -> void:
+	var st := {p = _pos(quem) + Vector3.UP * 2.8, v = 0.0, g = 1.0, i = 0, chao = false}
+	var chao_y := _chao_em(e, _pos(quem))
+	e.tarefa(T, 20 * T, func(ef, _i):
+		if st.chao:
+			return
+		st.i += 1
+		if st.i > 5:
+			st.g += 0.1
+			st.v += st.g
+			st.p += frente * 0.2 - Vector3.UP * (0.75 + st.v * 0.01)
+		var p: Vector3 = st.p
+		var g := Time.get_ticks_msec() * 0.0006 * TAU
+		var f := 0.8
+		ef.sprite("shiny02", p, 0.64 * 4.0 * f, Color(1, 0.4, 0.4), T * 1.5, {giro = g, some = 0.0})
+		ef.sprite("shiny02", p, 0.64 * 3.0 * f, Color(1, 0.4, 0.4), T * 1.5, {giro = -g, some = 0.0})
+		ef.sprite("magic_ground1", p, 0.64 * 1.0 * f, Color(1, 0.2, 0.2), T * 1.5, {giro = g, some = 0.0})
+		ef.sprite("magic_ground1", p, 0.64 * 0.5 * f, Color(1, 0.2, 0.2), T * 1.5, {giro = -g, some = 0.0})
+		for k in 2:
+			ef.sprite("pin_lights", p, 0.64 * 2.0 * f, Color(1, 0.4, 0.4), T * 1.5, {giro = _rnd(0, TAU), some = 0.0})
+		for k in 11:
+			var q := p + Vector3(_rnd(-0.35, 0.35), _rnd(-0.35, 0.35), _rnd(-0.35, 0.35))
+			ef.sprite("flare01", q, 0.64 * 2.2, Color(1, 0.2, 0.1), T * 1.5, {some = 0.0})
+			if randi() % 3 == 0:
+				ef.sprite("lighting_mega01", q, _rnd(0.32, 1.12), Color(1, 0.7, 0.4), 4 * T, {giro = _rnd(0, TAU), some = 0.5})
+		if p.y <= chao_y:
+			st.chao = true
+			_lightning_shock_chao(ef, Vector3(p.x, chao_y, p.z), frente))
+	if typeof(alvo) == TYPE_OBJECT and is_instance_valid(alvo) and alvo != quem:
+		if not await _espera(e, 9 * T):
+			return
+		if _vivo(alvo):
+			for k in 3:
+				e.modelo("knight_plancrack_a", _pos(alvo) + Vector3.UP * 0.1, _rnd(0.5, 0.8), Color(1, 0.4, 0.2), 15 * T, {giro = _rnd(0, TAU), some = 0.5})
+
+
+static func _lightning_shock_chao(e: EfeitoMU, c: Vector3, frente: Vector3) -> void:
+	e.sprite("damage1", c + Vector3.UP * 0.5, 2.5, Color(1, 0.8, 0.5), 12 * T, {tam1 = 4.0, some = 0.6})
+	e.sprite("damage1", c + Vector3.UP * 0.5, 2.0, Color(1, 0, 0), 12 * T, {tam1 = 3.5, some = 0.6})
+	for i in 5:
+		var q := c + frente.rotated(Vector3.UP, deg_to_rad(i * 72.0)) * 1.5
+		e.chao("magic_ground1", q, 0.0, Color(1, 0.2, 0.05), 20 * T, {tam1 = 3.0, some = 0.25})
+	for k in 3:
+		e.modelo("knight_plancrack_a", c + Vector3.UP * 0.1, 1.0 + (randi() % 4) * 0.1, Color(1, 0.4, 0.2), 25 * T, {giro = _rnd(0, TAU), some = 0.4})
+	e.tarefa(T, 12 * T, func(ef, _i):
+		for k in 4:
+			var q := c + Vector3(_rnd(-0.35, 0.35), _rnd(0.0, 0.7), _rnd(-0.35, 0.35))
+			ef.sprite("lighting_mega01", q, _rnd(0.32, 1.12), Color(1, 0.7, 0.4), 4 * T, {giro = _rnd(0, TAU), some = 0.5})
+		for k in 6:
+			var d := Vector3(_rnd(-1, 1), 0, _rnd(-1, 1)).normalized() * _rnd(0, 4.0)
+			ef.sprite("lighting_mega01", c + d + Vector3.UP * 0.2, _rnd(0.22, 0.82), Color(1, 0, 0), 4 * T, {giro = _rnd(0, TAU), some = 0.5})
+		fumaca(ef, c + Vector3.UP * 0.1, Color(1, 0, 0, 0.6), 1.2, 0.8))

@@ -44,13 +44,13 @@ func casa_rena() -> int:
 
 
 func _conteudo() -> void:
-	texto(Vector2(0, 15 + 9), nome, L)
+	titulo(nome, 15)
 	for i in 3:
 		texto(Vector2(0, 100 + i * 15 + 9), DicaItem.t(700 + i), L)
-	var ouro := Color8(0xFA, 0xDF, 0x47)   # 0xFF47DFFA em ABGR
-	texto(Vector2(20, 180 + 9), DicaItem.t(245), 0, ouro)
+	var ouro := TemaJoia.TITULO
+	texto(Vector2(0, 180 + 9), DicaItem.t(245), L, ouro)
 	texto(Vector2(5, 202 + 9), "    X    %d" % quantas(), L)
-	texto(Vector2(20, 225 + 9), DicaItem.t(246), 0, ouro)
+	texto(Vector2(0, 225 + 9), DicaItem.t(246), L, ouro)
 	texto(Vector2(5, 245 + 9), "    X    %d" % registradas, L)
 	ItensMU.desenhar(self, RENA, Rect2(58, 196, 24, 24))
 	ItensMU.desenhar(self, RENA, Rect2(58, 238, 24, 24))

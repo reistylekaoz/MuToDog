@@ -1,0 +1,16 @@
+{
+ "id": "01a1d246-e8c8-70a3-9b44-f218777a24f3",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface skill emblem: a round medallion with a thick ornate antique gold rim and a glossy deep crimson red enamel center, bearing a horned demon skull pierced by an arrow in raised polished gold, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529225102,
+ "started_at": 1794529225142,
+ "finished_at": 1794529232550,
+ "expires_at": 1794788432550,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d246-e8c8-70a3-9b44-f218777a24f3_0.png?Expires=1794788432&Signature=hjGabmMnduMjKZisrJXRhqIza0anZ6T2R3eCtpRQcLmfRLyhwzQxvItyPkbCWcQ9JOVLc7Lnbo1wZTYl7pSuAZgOlHADuE-~FCSJzA-HcQe67TbzqidMR6SUKYN6TB~Id-qQI6Vks47kEq8UldlYaSu3P7X-cW-0Wcft8kx2r8oZuLrhRBBAL9T4VoWDdrE70ZD8L79rvz7WIWXagQLtx6EtmCpv~gHYfwccBraP19SawEBsHDmh0vEUb8TpTPqcGwyZJ9iNOZ9Dr0URyInFoBmsDxgniyZdfSfsWBMwQ4jEegRcoMvcbm0BkSCRD-WH75Np9TqlMIy9-kacLVhpgA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

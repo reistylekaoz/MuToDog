@@ -65,8 +65,8 @@ func _ready() -> void:
 	for n in ["in_main", "in_main2", "icon_bal", "icon_dl1", "icon_dl2", "num0", "num1", "num2", "num1_1", "num2_1",
 			"bar2", "t_main", "sucesso", "falha", "rank_tabela", "rank_exp", "rank_rank",
 			"r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "rd", "rc", "rb", "ra", "rs"]:
-		_tex[n] = load(PASTA + n + ".png")
-	_numeros = load(Inventario.PASTA + "numeros.png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
+	_numeros = HudMu.peca(Inventario.PASTA + "numeros.png")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()

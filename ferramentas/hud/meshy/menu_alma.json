@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-411f-7566-bbd4-4172f6fb6632",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a bright blue soul flame floating inside a crystal orb held by golden claws, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529247535,
+ "started_at": 1794529247545,
+ "finished_at": 1794529255377,
+ "expires_at": 1794788455377,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-411f-7566-bbd4-4172f6fb6632_0.png?Expires=1794788455&Signature=BGWF3P-7g09M8F0vE7aOs~ggQ3tHJkC~PSQJgKfz3dZGvSh1PpHTnWWi~SThgEO2YX2LVANOTKgbILiePQqNdhLK2L8cPJ2QE4NPbOp84P27lZeSn~-q4cm1o3oySMwqqsnPpT4m6GtVFZubwWYsvpNTmU43Ua-tZVn3Blnc41536CWWH~0D3Az4q7aZGEFrzuUCN7JqQzinqUpXAoJ5zGJuleSFDReCpdxr~E~IREPYHJHu~SlLuffQU-lD78DFZns6GYExZ~gpxftltOe1~qhyZjgx9ZHVcaPVIs3M70a5Qj6b2gWDoj~xVoqI1G6sVwi7gaJiTE1bOpzlqTud~Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

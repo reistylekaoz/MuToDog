@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-64a8-7557-87db-433dd786caff",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a closed wooden treasure chest with gold bands and a lock, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529256627,
+ "started_at": 1794529256635,
+ "finished_at": 1794529263617,
+ "expires_at": 1794788463617,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-64a8-7557-87db-433dd786caff_0.png?Expires=1794788463&Signature=NAgfGJJRwqKXZhKBEqkK3ke1Mp1GEmaPaz5-lrH4tiCcSauxQWfxy~A1rY63sS0XH88YXEK7R4tphq8HAy5XFSj5t5cdYsM5kjAJWtc1tB07Peom2OS8k9t21z3EWh7Q7mGxWDutlhFFVK~tWRU9~ek8wL7OL2BEq83ggtXQleGGcDdM8JyTJ0XQ~vCYlwXv8B6MtbUF8tOpAl~9ouJhSCIvaQYfF08EVnTmBn-xtTT5hZn538EqwnRH7L6FFGshTeaUGlCKuuBlFndkA2o7DfVfODhGpE7HMv-LOUdfXLpYrAheE3iuDyAdPv5Susl2KpBhqwJbxLSrmhyY-Cbvmw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

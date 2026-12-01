@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-716b-7075-8e84-1656d9d9cbf2",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a golden royal scepter thrusting forward and releasing a wide crescent shockwave of white and gold energy, warm orange background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573169030,
+ "started_at": 1794573169040,
+ "finished_at": 1794573176979,
+ "expires_at": 1794832376979,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-716b-7075-8e84-1656d9d9cbf2_0.png?Expires=1794832376&Signature=FUAyDGJ56Nqg1OWCxzyZtPiY~Iou4c-xWYyO7Pr49eWp4fjYyD3bl23juxiZW09W2B9MZmryxKJOZgDAZj4KAHtXv61EBIybcBiSK8HGW0nd~Ip7oRhRg-48BO0F3TgOg2sn6K~T~xIu~B1Yi-oLAEBKRRD7bzYrYknNgc4IFduV72M5M5xDuRO8rdYrrrB1C5vp6U9WdTjXFrTNFv88VYaxRyvvpyIepYHxWRqelyj5ecFapNgvSWwUwIMi9W2zJkxgfZdCgKsvpkNBs67uUJuflJUlQc~YqUFp4ccAymcD2Z015czqvFfmILYN6b9u7vVBprpgsuUx0Zt7qin44A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

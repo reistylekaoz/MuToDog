@@ -1,0 +1,16 @@
+{
+ "id": "01a1da63-59f5-739c-ab9d-3b5c76f0eabd",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of dark brushed blackened steel plate for a fantasy game interface, charcoal gunmetal, fine horizontal brushing lines, faint scratches and edge wear, flat orthographic top-down view, even neutral soft lighting, matte, high detail, no text, no logo, no border, no frame, no objects",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794665306640,
+ "started_at": 1794665306654,
+ "finished_at": 1794665313632,
+ "expires_at": 1794924513632,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1da63-59f5-739c-ab9d-3b5c76f0eabd_0.png?Expires=1794924513&Signature=T3KjlP8-Hk12xfO0FMlPdEeZXHWZkfvh6pjELdPj6iPl05Y54VkJ-~NeCvUsKFOvbPb298dnfupfMB4nwZw8hnBhUEc~r17yydNduKOqAt7Umx9VB9pB5pHMEXleejiJvYuQoYsr8zFIIUeigKGsCffFYlwPgTHngPwmglBazLwVHyqcJtIA37Ue6~p-1znhItvfwvGP97wPWIleWA-paSzRp7j2X-XxdcZJfjkuP1taDqsNElj4FN582oxA~qTXilJriYQu3RVgzArK4k10rsyuA0p5Ap8te1ixtgZk6GJ4HfHV-G4T9tYqWbz2VRhTBYF-QNTecNDKe~9q8RBcZQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

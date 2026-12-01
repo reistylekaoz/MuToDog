@@ -42,6 +42,117 @@ contra o OpenMU daqui. Marque `[x]` com a data e o commit ao fechar.
 25. [x] 28/10/2026 · c918b16 · Os 14 pacotes que faltavam (273 de 273, 100%). Comandos de chat (tecla J, C2 F5 01 pedido com o F5 00 ao entrar): lista com favoritos em cima, parâmetros com o campo, valores do servidor e a linha no jeito do BuildCommandLine (curto=valor), modelos guardados; os textos da janela ficaram em inglês (o I18N do fork não está na referência). Teclas (C1 F3 30, ReceiveOption): os atalhos de skill e as poções Q W E R vão pro servidor a cada mudança e voltam no login. Foco na seleção (C1 F3 15): o clique manda e o servidor confirma; o --auto manda antes de entrar. Gatekeeper do Valley of Loren (NPC 220, CNewUIGatemanWindow + CUIGateKeeper, C1 B9 03): visitante paga e entra (B9 05), membro só entra, mestre abre pra quem não é da guilda (C1 B2 1F, SendCastleSiegeHuntingZoneEntranceSetting), escolhe o preço no passo do servidor (B2 09 tipo 3) e entra; o 220 virou NPC de clicar como no DetermineMonsterObjectKind (201 a 259 são KIND_NPC). Golden Archer (NPC 236, CNewUIGoldBowmanLena, C1 94): Renas na mochila e registradas, Registering Rena (C1 95), fechar (C1 97). Marca da guilda dona na bandeira do castelo (C1 B9 02, CreateCastleMark: 64x64, borda e cinza do original, 13 bandeiras). Life Stone (B9 01: malhas por estágio, barra de obra, luz no 5), Nova (BA), Chain Lightning (BF 0A: fitas jointthunder01 de alvo em alvo e o clarão, som), skill de monstro (69: a posição no MonsterSkill.bmd escolhe ATTACK1 a 5, ferramentas/dados_monstro_skill.py -> dados/monstro_skills.json; Selupan e outros reconvertidos com ATTACK3 e 4), invasão do dragão (0B: dragões voando, meteoros, chão escuro e grama ventando), relógio do Battle Soccer (F3 22, textos 1390/1391), quests de evento (F6 03). As janelas novas fecham na troca de mapa (o HideAll do ReceiveTeleport). OpenMU daqui: ferramentas/openmu-rodada25.patch (comandos de chat pro cliente 6.0, B9 02 com a marca, conversa do Gatekeeper, preço e entrada pelo Gatekeeper). Testado: testes/rodada25.gd (falhas 0; rodadas 6 a 24 seguem com 0), testes/rodada25_vivo.sh no OpenMU daqui com test400Dl (mestre de Lobos, dona só no teste): foco confirmado, 48 comandos, /help pelo Execute, Rena criada e registrada (+5.000.000 Zen), marca de Lobos em 13 bandeiras, Gatekeeper tipo 3, entrada aberta (B2 1F 01 01, gravada no banco), preço 40000 -> 50000 -> 60000, Enter leva pra Land of Trials (B9 05 resultado 1); as teclas guardadas voltaram no login seguinte (F3 30). Fotos de testes/tela_r25.mjs (gravação r25). Injetado pelo P: (o OpenMU não manda): F3 22, 0B, B9 01, 69, BF 0A, BA e F6 03. Não testado: a Chain Lightning vista no navegador (a injeção usou eu mesmo como quem lança e como alvo, a fita fica dentro do corpo; sem servidor o efeito nasce, testes/rodada25.gd), a bandeira de perto na foto (a câmera não chega nela no roteiro), a Life Stone e a Nova com o modelo de verdade, o visitante sem zen e o membro contra o servidor, o tipo 3 do F3 22. Anotado: o OpenMU devolve 0 Renas registradas mesmo depois de registrar (lê um atributo que não sobe); o OpenMU só responde o F3 15 ainda na seleção; o F3 22 do OpenMU tem os segundos no 4, sem o byte de tipo do original.
 26. [x] 31/10/2026 · 7debc3b · Castle Siege 3: o que faltava da batalha. Placa do lado em cima de cada jogador (CSParts2D com a FormationMark, artes por ferramentas/dados_castelo.py): espada, arco e cajado pros ataques 1 a 3, escudo pra defesa, com coroa no mestre da guilda; vem dos buffs 14 a 17 (e do B2 19 pro herói), só com a batalha rodando, some na morte e na invisibilidade; desenhada em 2D por cima do 3D, acima da pilha do nome (o Sprite3D não aparecia no navegador). Skill da batalha (InitBattleSkill, UseBattleMasterSkill): moldura em cima do minimapa pro mestre (Invisibility, Cancel Invisibility e, Dark Lord, Abolish Magic), assistente (as duas de invisibilidade) e battle master (Stun, Cancel Stun, Swell Mana), mortes pedidas (KillCount) e as da guilda (C1 B8 01), ícone vermelho até chegar, setas e roda do mouse trocam, Shift + botão direito solta; efeitos e sons das skills 67 a 71 (Stun em volta de quem solta). Interruptor fora da vista agora sai com o número certo (o oposto do que está à vista). Caixa da coroa que já tinha fechado não dá mais erro no relógio de 3 s. Testado no OpenMU daqui com 4 clientes juntos (testes/rodada26_vivo.sh; Lobos dona, Ursos atacante, só no teste): quest3Dk (battle master) no interruptor 1, ancientDk (assistente) no 2, quest1Dk (mestre de Ursos) na coroa; o servidor contou 1 a 30 s e deu "Official seal registration is successful", trocou os lados (B2 19: Ursos defesa, Lobos ataque) e o aviso B2 18 da Ursos; placas certas nos 4 antes e depois da troca (7 e 3 no mestre de Lobos, 3 e 7 no de Ursos, 0 e 6 nos outros); catapulta de ataque (221 em 63,19) aberta pelo test400Dl depois da troca, Front yard, tiro (B7 01) e a pedra caindo. Stun e Cancel Stun saíram com Shift (mortes pelo P:). testes/rodada26.gd (falhas 0; rodadas 6 a 25 seguem com 0) e fotos de testes/tela_r26.mjs (fitas r26a, b e c). Injetado pelo P: (o OpenMU não manda): B2 17 (início e fim da batalha) e B8 01 (mortes da guilda). Não testado: a resposta do servidor às skills 67 a 72 (o OpenMU tem as skills, mas o personagem não as aprende, e ele ignora o pedido sem resposta), o impacto da pedra de perto (cai fora do quadro) e as skills de invisibilidade com outro jogador olhando. Anotado: o OpenMU daqui roda 3 servidores de jogo, cada um com o seu castelo; no fim da batalha os outros 2 gravam a dona antiga por cima da nova (o banco ficou com a Lobos); perto do interruptor 1 a parede preta (o "material is null" das rodadas 19 e 21) cobre o herói na foto. Banco voltou igual ao backup (backup/openmu-antes-r26-20261031-1832.dump).
 
+## Sistemas do MuDream (plano de 12/11/2026)
+Base: o Local.dpk aberto do MuDream (mu-ref/dpk, resumo em mu-ref/ANALISE_DPK.md). Deles vem o desenho do
+sistema e a ordem de grandeza dos números; arquivo, arte e texto são nossos. Pacote novo é C1 FB com subcódigo
+livre (hoje usados 00 a 04, 10 a 14, 20, 30 a 33): coleções 40 a 4F, alma 50 a 5F, spirit 60 a 6F, skin 70 a 7F.
+Janela nova nasce no azul (ESTILO_HUD.md). Cada rodada fecha como as outras: OpenMU daqui, testes/rodadaN.gd com
+falhas 0, fotos, publicada no navegador e no launcher do PC.
+
+27. [x] Coleções (Collections.xml + CollectionsRequirements.xml deles). Servidor: tabela estudo.colecao (id, set,
+    peças, preço em zen, bônus, requisito mínimo da peça: nível, excelente, luck, skill, adicional) começando pelos
+    sets de armadura (Bronze a Sunlight, 5 peças: elmo, armadura, calça, luva e bota); entregar a peça consome o item e
+    cobra o zen (preço x 1 + nível 0,20 + excelente 0,35 + ancient 0,5 + life 0,20); set completo liga o bônus pra
+    sempre, no personagem, somado no Stats (vel. de ataque, HP, dano %, defesa %, SD %, exc. dmg, ignore def,
+    reflect, redução, dano duplo). FB 40 lista, 41 entrega, 42 resultado. Cliente: janela das coleções (tecla ou
+    botão no menu) com a grade de sets, peça entregue acesa e faltando apagada, requisito na dica, bônus somado no
+    rodapé e na janela C. Teste: entregar Bronze 7:0 a 11:0, bônus +15 de vel. de ataque aparece no C e sobrevive
+    ao relogar; peça fora do requisito recusada; zen faltando recusado.
+28. [x] Soul System (SoulSystem.xml deles). Servidor: pontos de alma por reset e por grand reset (decidido 12/11:
+    reset ligado, ver o ajuste de 12/11 no fim; 10 por reset como o deles dá 500 até o grand reset 1 e 2.500 nos 5); 3 árvores, Ataque, Defesa e Suporte, com os
+    16 elementos (dano, exc. dmg, crítico, PvM; HP, defesa, SD, redução, resist exc. e crítico, reflect; exp normal,
+    exp master, zen, recuperação de HP, todos os status) e o valor por ponto; sub-bônus em 40, 70 e 100 pontos no
+    elemento; refazer a árvore custa zen ou item. FB 50 estado, 51 pôr ponto, 52 refazer. Cliente: janela da alma
+    com as 3 abas, cada elemento com os 3 marcos, ponto livre em cima, confirmação ao refazer. Teste: 40 pontos em
+    Dano liga o sub-bônus e o dano sobe no C; refazer devolve tudo; relogar mantém.
+    Feita 12/11/2026 (servidor e cliente; commit no fim): 4 abas (Ataque, Defesa, Suporte, Diversos), 4 elementos
+    cada, como o xml deles; números nossos em ferramentas/alma.py (gera o alma.json do servidor e do cliente).
+    Pontos = 10 x (resets + grand resets x ResetsForGrandReset); até 100 por elemento; vale o maior marco (40, 70,
+    100). Refazer: 100 mi de zen ou 10 Jewel of Bless da mochila (pilha somada). GameLogic/Alma.cs (estudo.alma,
+    AlmaEntradaPlugIn, FB 50/51/52; dano excelente, crítico, PvM e absorção no AttackableExtensions pelo
+    Alma.AjustarDano), ferramentas/openmu-alma.patch. Cliente: janela_alma.gd (F10 > Alma), linha Alma na janela C
+    (dano, defesa e status somados), ícones em ferramentas/icones/icones_alma.py. Testes: testes/rodada28.gd e
+    rodada28_vivo.sh (falhas 0): 40 no Dano dá dano base +580 (480 + marco 100), 10 no Vigor vida x1,02, sexto +10
+    sem ponto recusado, relogar mantém 100, refazer com zen tira 100 mi, com joias só com 10 na mochila. Sem teste
+    ao vivo: o dano excelente, crítico e PvM a mais e a absorção (só a conta, o golpe é sorteado).
+    12/11 (pedido do Murilo: ícone sempre no Meshy, janela no nível da MuDream): janela refeita no layout da Soul
+    System deles (4 cartas altas por aba, ícone no aro, barra vertical com os marcos e cadeado), arte do Meshy (fundo,
+    cartas por árvore, aro, cadeado) e todos os ícones de hoje refeitos no Meshy (alma, menu Alma, NPCs, GS, coleção,
+    agenda, reset, grand reset): ferramentas/icones/meshy_lote.py pede, meshy_aplicar.py recorta e grava; os
+    desenhos em PIL (icones_hud, icones_npc, icones_alma) só rodam com --pil.
+29. [-] CANCELADA 13/11 (Murilo não gostou; o começo ficou no git stash "rodada29 wip", não aplicar). Dragon Spirit (SpiritItem.xml deles, itens 13:450 a 454 Red, Blue, Gold, Green e Violet). Servidor: item
+    novo no slot do pet, níveis 0 a 27, bônus por nível (HP 500 no 0 subindo, defesa, dano, todos os status, SD %,
+    dano PvM %), durabilidade 255 corta o bônus em faixas de 10 % até 0, conserto por zen; subir de nível no Chaos
+    Machine (receita nossa com as joias da casa). Cliente: modelo de dragãozinho voando do lado (Meshy, 5 cores pelo
+    recolorir.py), dica com nível, bônus e durabilidade, ícone na mochila. Teste: vestir dá o bônus do nível 0, subir
+    pro 1 troca os números, durabilidade 128 dá metade, conserto volta a 255.
+29. [x] Slot de pet separado da montaria. Feita 13/11/2026: casa 239 só pro pet (Guardian Angel 13,0, Imp 13,1 e os
+    pets de cash) e a casa 8 só pra montaria (Uniria, Dinorant, Dark Horse, Fenrir), os dois vestidos juntos.
+    Servidor (d57fde2): ferramentas/openmu-pet-slot.patch (239 veste e soma o bônus, durabilidade do pet cai com o
+    dano, aparência leva pet e montaria juntos, Uniria com pet no bit 1 do byte 17) e ferramentas/pet_slot_openmu.py
+    (tipo de slot Companion Pet 239 pros 8 pets, migra o que estava no 8 pro 239, backup pg_dump antes); montaria no
+    239 e pet no 8 são recusados (C1 24 FF). Cliente (b1bca84): casa 28x28 entre a montaria e o elmo
+    (inventario.gd), C1 25 com slot 15 = 239 (rede/cliente.gd), boneco com anjo/imp do 239 e a montaria do 8 ao
+    mesmo tempo (boneco.gd); roteiro V:abre abre o inventário pra foto e o V lista as casas em ordem numérica.
+    Testes: testes/rodada29.gd (falhas 0) e testes/rodada29_vivo.sh (falhas 0, test400Dw e test300Dk em Lorencia):
+    Imp na 8 e Fenrir na 239 recusados pelo servidor, Fenrir no 8 e anjo no 239 juntos no banco e no cliente,
+    relogar mantém, o outro vê o anjo sair e voltar com o Fenrir parado, mochila volta como antes; fotos do
+    inventário e do boneco em entregas/mu-slot-pet. Anotado 13/11: a primeira rodada do vivo deu 5 falhas porque
+    uma rodada interrompida deixou um anjo no 239 do test400Dw (o anjo novo era recusado e ficava no 49) e o teste
+    contava "movido para 255", mas a recusa chega como C1 24 FF ("nao moveu"); o vivo agora limpa anjo e imp
+    sobrando antes de começar.
+30. [x] Brilho e barra. Feita 13/11/2026. Cliente: a cor do brilho do +7 ao +15 agora vem do EnchantEffect S21
+    (dados/brilho/enchant.json, gerado por ferramentas/enchant_cores.py), uma cor por item ou uma por malha quando
+    o item tem mais de uma (null na tabela = malha sem brilho); fora da tabela cai no cores.json como antes. A
+    Lightning Sword (0,14) é o azul 0 127 255 do S21. De onde saiu a tabela: o EnchantEffect.txt do RealMU_S21 mora
+    dentro do Lang.mpr, que é XOR por fora e ZipCrypto (com senha) por dentro, não abre daqui sem quebrar senha, e
+    não se quebra; a mesma tabela Webzen S21 está transcrita 1:1 em mu-ref .../Renewal/EnchantEffect.xml (o cabeçalho
+    declara ser o txt S21, e os valores batem com o azul da espada), então a tabela sai dela (não é o arquivo
+    customizado do MuDream: são os valores originais da Webzen). brilho_mu.gd aplica a cor por malha; o realce do
+    +11+ (cor2) puxa a cor pro branco. Barra de boss no topo pra todo boss grande, em BarraBoss.BARRAS com 10 barras:
+    Séphora, os 7 reflexos do Kundun (Illusion of Kundun 1 a 7, mostrados como "Kundun"), Selupan, Balgass, Erohim,
+    Red Dragon e White Wizard (Medusa e Death King ainda não têm monstro no servidor, ficam anotados); os dourados
+    das invasões seguem pelo bosses.json. Servidor (DisputaDano.cs): esses bosses entram na disputa de dano e mandam
+    a barra (C1 FA 01), como a Séphora. Testes: testes/rodada30.gd (falhas 0: espada azul +7 ao +15, cor por malha,
+    null sem brilho, item fora da tabela no fallback, BARRAS e nomes dos bosses) e testes/rodada30_vivo.sh (falhas 0:
+    o GM cria Red Dragon, Selupan e Illusion of Kundun em Lorencia e a barra aparece pra cada um). Fotos em
+    entregas/mu-rodada30: lightning-sword.png (+7 a +15 azul), item-varias-malhas.png (4 malhas, 4 cores) e
+    barra-reddragon/selupan/kundun.png. Não deu pra fotografar um item nosso de várias malhas: todos os 306 modelos
+    que temos são de 1 malha só (as entradas por malha do S21 são de armaduras de índice alto que ainda não temos
+    modelo), então a foto da cor por malha é uma montagem de 4 espadas num só objeto com a entrada 0,94 do S21.
+Standby (Murilo, 13/11): da 31 em diante e a aura por força ficam anotadas e paradas; ele avisa quando fazer.
+31. [ ] Socket completo (MixExtension.xml deles: Seed Extraction, Seed Sphere, aplicar, tirar, melhorar). O
+    OpenMU já tem as receitas (SeedSphereCrafting, MountSeedSphereCrafting, RemoveSeedSphereCrafting). Cliente:
+    janela do NPC de socket com as 5 abas e as taxas (80, 80, 80, 90, 90 %), dica do item com as esferas e o bônus
+    de cada elemento; conferir o que o cliente já mostra antes. Teste: extrair semente, montar esfera, pôr num
+    item socket, tirar e ver a dica mudar a cada passo.
+32. [ ] Combo por classe (ComboSkill.xml deles). Servidor: o OpenMU só cadastra o combo do Blade Knight
+    (SkillsInitializer), mas o motor já aceita um por classe (ComboDefinition): falta o dado das outras classes, com
+    duas listas (primeira e segunda skill), liberado pela quest da classe. Cliente: o texto e o efeito de combo pra todas. Teste: combo do DW e do Elf no OpenMU daqui, dano extra
+    no número.
+33. [ ] Comandos de chat que faltam (ChatCommandHint.xml deles): /str /agi /vit /ene /cmd autoadd (põe os pontos
+    sozinho a cada nível), /re on, off e auto (pedidos de troca, grupo e guilda), /post com preço em zen,
+    /treereset (refaz a árvore master), /limit, /ignore, /unignore, /dcfriend. Cliente: a janela J mostra o preço de
+    cada comando ao lado. Teste: autoadd 5 em força sobe 5 por nível; /re off recusa a troca sozinho.
+34. [ ] Opções de item no jeito deles (GuardianItem*.xml, ExcellentItemBonusOption.xml e EnchantItemOption.xml).
+    Comparar com o que já está no ar (ExcellentBonus.cs, ItemLevelBonus.cs) e alinhar: opção Guardian por tipo e
+    tier com 10 níveis (dano extra, dano PvP, taxa de acerto), faixa do Excellent Bonus por tier 1 a 8, opção que
+    só liga no +13, +14 e +15. Mostrar a tabela de antes e depois pro Murilo aprovar antes de mudar o banco (mexe em
+    item que já existe). Teste: gear score e dica batendo com o servidor nos 3 casos.
+35. [ ] Asas e capas custom (CustomWingData.xml deles: um arquivo lido pelo cliente e pelo servidor, dano e
+    absorção por nível, índice do modelo mandado pros outros). Servidor: tabela de asa custom (dano +X + nível x Y %,
+    absorção, velocidade); cliente: a mesma tabela, modelo e dica. Arte nossa (Meshy), 3 asas pra começar. Teste:
+    vestir a asa nova, o outro cliente vê o modelo, dica e dano conferem.
+36. [ ] Skins, transmog (seções 25 a 28 e ItemCloth.xml deles). Item de skin de arma, armadura, asa e pet que troca
+    só o visual, sem status; janela Skin System pra aplicar e tirar. Servidor guarda o visual no item; pacote que
+    descreve o boneco pros outros leva o visual. Arte nossa. Teste: aplicar skin, o outro cliente vê, tirar volta o
+    original.
+
+Fora do plano por enquanto: os grupos de servidor deles (Rampage, Guild War, Classic, Legend, cada um com o seu
+ServerFeatures) só fazem sentido com mais de um servidor público; os efeitos do MU Legend (LegendFx, cripta da
+Deep Dungeon, monstros 860 a 925) pedem as malhas do MU2, que não vieram. Os ids 910 a 912 deles batem com os
+nossos goblins.
+
 ## Ajuste 28/10: escolha do servidor no jeito do CServerSelWin
 
 Pedido do Murilo (print do PC): a escolha era uma lista de botões do Godot embaixo do login. Agora vem antes do
@@ -131,3 +242,272 @@ no rodapé). Teste: testes/servidor_selecao.gd; fotos: testes/tela_servidor.mjs 
   CNewUIHeroPositionInfo (Minimap_positionA, B esticada em 96 e C do MacroUI; "Mapa (x , y)"; Setup e Start do
   MU Helper em 137 e 155). A linha de instruções saiu: botão "?" depois da placa e F1 abrem janela_ajuda.gd
   (JanelaMU com todos os atalhos). Foto: testes/tela_avisos.mjs (?avisos_teste=1).
+- Efeito do set completo e do ancient (03/11, pergunta do Murilo: "tem um efeito que fica em volta do personagem,
+  quando ele tá com set ancient ou sets acima do +11, o por que não está aparecendo?"). Nunca tinha sido feito.
+  aura_set.gd (AuraSet, filho do Boneco) copia o RenderCharacter depois do CheckFullSet: Boneco.nivel_do_set
+  (5 peças do mesmo número, todas +9; DL e MG sem elmo, RF sem luva; vale o menor nível), luz Flare01 nas mãos
+  (+9), faísca Flare girando dos pés e fitas Flare 0/18 e Flare+1 7 (+10 a +15), "água" cra_04 na cor do set
+  (Dragon Knight, Venom Mist, Sylphid Ray, Volcano, Sunlight, Aura), luzes azuis no osso 20 (+15) e o Ancient
+  blur (fita roxa que fecha girando, parado, a cada 4 s) do set ancient inteiro. Brilho por peça: excelente
+  (brilho_exc.gdshader, cópia da malha com a textura somada, roxo e azul) e ancient (brilho_ancient.gdshader,
+  Chrome02 em CHROME3 na cor ancient, next_pass do brilho do nível); cores.json ganhou a cor ancient e a marca
+  do excelente (ferramentas/brilho_itens.py). Outros jogadores: bytes 10 (excelente) e 11 (ancient, bit 0 = set
+  inteiro) da aparência e o C1 25. Vitrine: ?vestir=classe_dk:6=11,29+13e;anc=1. Teste: testes/aura_set.gd.
+- Brinco do S21 (03/11, pedido do Murilo: "As seasons mais altas tem brincos no jogo [...] tem como fazermos?",
+  depois "apenas um brinco, que se chama Earring of Wrath ou Rage, que é o primeiro brinco da Season 21", sem
+  aparecer no personagem e sem drop por enquanto). Rage Earring (Left) 12,449 e (Right) 12,457, números do
+  item.bmd e do itemtooltiptext.bmd do RealMU: Attack/Wizardry/Curse 17~20 e 37~40, defesa elemental 15 e 25 (no
+  S6 vira defesa base), durabilidade 130. Slots 237 (direito) e 238 (esquerdo), os mesmos do S21, depois da loja
+  pessoal: a mochila do S6 não muda. OpenMU (ferramentas/openmu-brinco.patch): InventoryConstants.IsEquippedSlot,
+  InventoryStorage com um anexo de 2 casas sem grade (Storage 2, 2, 237), EquippedItems e o power up contam os
+  brincos, MoveItemAction veste no 237/238, os outros jogadores não recebem troca de aparência; testes
+  EarringSlotTests (o dotnet test não roda na caixa, testhost por 127.0.0.1: executor no mesmo processo, 35 de
+  35 com MoveItemActionTests e PowerUpFactoryTest). Banco: ferramentas/brincos_openmu.py (ItemSlotType,
+  ItemDefinition, 18 classes do anel, 7 bônus; --voltar). Cliente: inventario.gd com os 2 quadros embaixo do colar
+  (54,119 e 114,119; fundo desenhado, o S6 não tem arte de brinco) e Inventario.vestido(); a dica (DicaItem.BRINCOS)
+  e a janela C somam o par. Ícone: conversor item <bmd> <glb> (so_neck e so_neck02 do RealMU, textura em
+  Item/texture), ligado à mão em dados/itens/modelos.json ("12,449": so_neck, "12,457": so_neck02; o conversor
+  itens apaga, ligue de novo) e testes/icones.sh. Testes: testes/brinco.gd (28, falhas 0), testes/brinco_vivo.sh
+  no OpenMU daqui com test1Dk (veste o par, sai, entra e os dois seguem no 237/238, tira o esquerdo; banco
+  conferido) e fotos de testes/tela_brinco.mjs (gravação brinco). Pra dar o brinco: ferramentas/dar_item.sh ...
+  12 449 0 1 (ou /item 12 449 do GM). Anotado: a mochila do testgmDk está cheia (o /item cai no chão e não entra).
+- Jewel of Shimmer, a Joia Cintilante (05/11, pedido do Murilo: "Vamos inventar uma joia propria agora [...] Essa Joia
+  Cintilante será utilizada para upar os brincos, aneis e pendants, de +1 até +15, os bonus de upgrade iremos tratar
+  depois", forma, cor rosa e nome aprovados com "Pode fazer"). 14,151, modelo do Meshy (ferramentas/joias/meshy_texto.py,
+  30 créditos; 3d/cintilante-256.glb no git), pedra rosa em garras de prata: joia nova no mesmo formato só troca a cor.
+  Servidor (ferramentas/openmu-joia-shimmer.patch): ShimmerJewelConsumeHandlerPlugIn sobe 1 nível por joia em brinco,
+  anel e pendente até +15 (100 %, falha não gasta nível; configurável no plug-in), fora anéis de transformação, Wizard's
+  Ring e Moonstone; ignora o MaximumItemLevel 4 do S6. Banco (ferramentas/joia_shimmer_openmu.py, --voltar): item copiado
+  da Bless e grupo de drop próprio de 0,01 % nos 73 mapas do grupo das joias. Cliente: caixa amarela com "Upgrades
+  earrings, rings and pendants from +0 to +15", arrasta em cima do item (JOIAS_ALVO); dados/ é gerado, a joia volta por
+  ferramentas/joias/instalar_cliente.py e testes/icones.sh. Testes: testes/shimmer_vivo.sh (anel +0 a +15 e a 16a
+  recusada, pendente +1, transformação e espada recusadas, 1 joia sobrando, conferido no banco) e testes/tela_joia.mjs.
+- Bônus de +13, +14 e +15 (05/11, pedido do Murilo: "Vamos criar adicionais de +13, +14 e +15 [...] Esses adds terão a
+  cor vermelha e na frente do add terá a descrição de +13+14+15 respectivamente"). Cada nível soma 1 bônus, acumulando
+  (+15 tem os 3). Servidor (ferramentas/openmu-nivel-bonus.patch): ItemLevelBonus.cs com a tabela por tipo (luva, bota,
+  calça, armadura, elmo, escudo, arma/livro/aljava, brinco, anel, pendente, asa), chamado no ItemPowerUpFactory, então
+  vale por item vestido (arma de 1 mão nas 2 mãos dá 2x). Stats novos CriticalDamageResistanceChance e
+  ExcellentDamageResistanceChance (escudo +13/+14: chance do golpe crítico ou excelente recebido virar normal, em
+  AttackableExtensions). Leituras: "increase def skill +300" do brinco = Defesa +300; dano % vale pra físico, magia e
+  maldição; "all status" inclui Comando; SD +8 % multiplica o SD máximo. Cliente: dica_item.gd (BONUS_NIVEL) põe as
+  linhas em vermelho no fim da caixa, também nos brincos. Testes: ferramentas/nivel_bonus_teste (39 casos, falhas 0,
+  dotnet run -c Release), testes/dica.gd (falhas 0), testes/nivel_bonus_vivo.sh (vida máxima do test1Dk 132 -> 1032 com
+  anel +15 e luva +13, os 900 da tabela) e fotos em testes/tela_joia.mjs (anel +15, espada +15, asa +13). Janela C:
+  a defesa soma os +13/+14 das peças vestidas (DicaItem.defesa_nivel, testes/brinco.gd e dica.gd).
+- Jewel of Luck e Jewel of Skill (05/11, pedido do Murilo: "Faça agora a Jewel of Luck, que tem chance de adicionar
+  Luck no Item, ela será azul, e também a Jewel of Skill que é amarela e terá chance de adicionar skill em uma arma que
+  não tem a mesma. As joias de luck, skill e cintilante não dropam de monstros"). 14,152 (azul) e 14,153 (amarela), a
+  forma da Cintilante com a pedra recolorida (ferramentas/joias/recolorir.py, sem crédito do Meshy). Servidor
+  (ferramentas/openmu-joias-sorte-habilidade.patch): LuckJewelConsumeHandlerPlugIn põe Luck em item que pode ter e não
+  tem; SkillJewelConsumeHandlerPlugIn põe a skill em arma (grupos 0 a 5) que tem skill na definição e não tem no item;
+  50 % cada (ChanceJewelConfiguration, no plug-in), falha gasta a joia, item que não serve recusa sem gastar. Banco
+  (ferramentas/joias_casa_openmu.py, --voltar): as 2 joias copiadas da Bless e nenhuma das 3 joias da casa cai de
+  monstro (sai o grupo de drop da Shimmer; joia_shimmer_openmu.py não cria mais). Cliente: nome amarelo, linha do que
+  faz, JOIAS_ALVO, mochila de teste nas casas 41 e 42. Testes: testes/dica.gd (falhas 0) e
+  testes/joias_sorte_habilidade_vivo.sh (anel e pendente recusam sem gastar; Katache ganhou Luck na 4a joia e skill na
+  1a, as outras recusadas; banco conferido, falhas 0). A Short Sword do slot 50 do test1Dk virou Katache (mesmo tamanho).
+- Gear score nos itens (05/11, pedido do Murilo com print de outro servidor: "um sistema de gear score, que levará em
+  consideração, o status do item como defesa, attack, level +0 até o +15, adicional e seus tiers [...] além de luck ou
+  add de life"). Só no cliente (dica_item.gd, gear_score e linhas_score), embaixo do nome, como no print: "Base Score"
+  (laranja) e "Grade Score" (roxo). Base = o item +0 sem opção: arma dano médio (cajado: o maior entre dano médio e
+  magia), elmo a bota defesa x 2,5, escudo defesa x 6, asa defesa x 2 + 60 por geração, anel e pendente nível x 2,
+  brinco dano médio + defesa x 2. Grade = Base + nível (SCORE_NIVEL, +9 = 27, +15 = 100) + cada adicional pelo tier
+  (Comum 6, Incomum 12, Raro 20, Épico 30, Lendário 45; sem tier vindo do servidor conta Raro) + Luck 15 + skill 10 +
+  opção 5 por degrau (+4 a +28, ou vida 1 % a 7 % no anel e pendente) + ancient 25. Joia, poção e pet não têm score.
+  Testes: testes/dica.gd (9 casos com a conta feita à mão, falhas 0) e os 16 testes que leem a caixa (falhas 0); fotos
+  em testes/tela_joia.mjs (pendente excelente com 6 tiers: 42 e 175).
+- Buff do gear score (05/11, pedido do Murilo com print: "No final, o gear score total do char gera um buff que fica
+  em tempo integral no char"). Servidor (ferramentas/openmu-gear-score.patch, aplicar depois do openmu-nivel-bonus):
+  GearScore.cs soma o Grade Score de cada item vestido (casas 0 a 11 e brincos, item quebrado não conta) em
+  Stats.GearScore e dá, com o coeficiente c = 0,10 (GearScore.Coefficient): defesa e dano (físico, mágico e maldição)
+  x (1 + GS x c / 1000), dano excelente + GS x c x 15 e vida + GS x c x 40. Leitura do print: 1760 de GS deu +17,60 %,
+  +2640 e +7040. O servidor é quem manda: a base de cada item sai do banco dele (ferramentas/gear_score_tabela.py ->
+  godot/dados/gear_score_base.json, 472 itens; rodar de novo depois do conversor) e o cliente usa a tabela (sem ela,
+  volta pra conta antiga). Cliente: ícone "GS" fixo na frente da fila de buffs (JanelaBuffs.GS) com a caixa no jeito
+  do print (DicaItem.linhas_bonus_gs, GS_COEF). Testes: ferramentas/gear_score_teste (10 itens + bônus de 1760,
+  falhas 0), testes/dica.gd e buffs.gd (falhas 0), testes/gear_score_vivo.sh (test1Dk: GS 410 -> 329 com elmo,
+  armadura e calça de +9 pra +0, vida 1772 -> 1448, os 324 = 4 x 81; devolvido pra +9) e foto em
+  testes/tela_gear_score.mjs.
+- Excellent Bonus Options (05/11, pedido do Murilo com print: "todo item excelent terá uma linha com dois adicionais
+  de status [...] os status funcionará por tier e só funcionará em armadura, arma e escudo"). Servidor
+  (ferramentas/openmu-bonus-excelente.patch, ExcellentBonus.cs): arma, escudo e elmo a bota excelentes ganham 2 status
+  diferentes entre Força, Agilidade, Vitalidade, Energia, Comando (só item que o Dark Lord equipa) e Todos os status
+  (os 5, igual ao "All stats" da bota +14). Cada linha sorteia o seu tier com as chances dos excelentes
+  (50/28/15/6/1 %) e o valor na faixa do tier: T1 25-50 (todos 5-15), T2 50-100 (15-30), T3 75-150 (25-50),
+  T4 125-250 (35-75), T5 150-300 (50-100); arma e escudo com a faixa x2. O item guarda só uma semente (0..2047) no
+  PetExperience (bits 4 em diante; bits 0..3 seguem o tier da Box of Kundun) e as 2 linhas saem dela por um hash igual
+  no C# e no GDScript; ela vai pro cliente nos 6 bits livres dos bytes 8..10 + último byte do item. Nasce no drop,
+  na Box of Kundun, na Chaos Machine e no /item do GM; os 124 excelentes que já existiam ganharam semente
+  (ferramentas/bonus_excelente_openmu.py, com o servidor desligado). Cliente: "Excellent Bonus Options" em verde e as
+  2 linhas na cor do tier (dica_item.gd, tabela dados/itens_bonus.json tirada do banco pelo gear_score_tabela.py) e a
+  janela C soma os status dos itens vestidos em azul (também o +200 da bota +14, que não aparecia). Testes:
+  ferramentas/bonus_excelente_teste (regras nas 4 x 2048 sementes, status no personagem, pacote; falhas 0),
+  testes/bonus_excelente.gd (256 sementes iguais ao servidor, bytes, caixa, janela C; falhas 0), os outros testes do
+  cliente (falhas 0) e testes/bonus_excelente_vivo.sh (test1Dk: luva e bota da migração deram vitalidade 151, vida
+  1772 -> 2249 = 3 x 151 + 4 x 6 do gear score; armadura com semente 4 = +138 e 6 = +159, os 3 x vitalidade;
+  armadura devolvida). Fotos em testes/tela_joia.mjs (bonus-armadura, bonus-escudo, bonus-janela-c).
+- HUD no jeito do MuDream (06/11, pedido do Murilo: "o que quero deixar igual é a hud, o mais próxima"; base nas 7
+  prints dele, sem abrir arquivo protegido do MuDream; medidas em ~/casa/trabalho/mu-ref/HUD_MUDREAM.md). Virou o
+  padrão (HudMu.estilo "dream"); ?hud=remaster e ?hud=classico seguem. Pé da tela: gemas em losango (vida e mana com
+  número no meio e dica), barras de SD e AG em 4 segmentos com número, exp de ponta a ponta, 5 skills por página (aba
+  1-5 / 6-0 no meio troca, as teclas 1 a 0 seguem valendo), casa da skill atual com moldura dourada, poções Q W E R,
+  placas MU HELPER e LOJA, engrenagem (configura o helper), + que só aparece com ponto pra distribuir (abre o C) e
+  agenda (em breve). Buffs saem da gema de vida, acima das barras (13 por linha). Topo: faixa "Menu (F10)", canal,
+  e no canto direito o mapa com coordenadas e a hora do servidor (UTC-3). Números em sans negrito. Arte nossa:
+  ferramentas/hud/moldura_dream.mjs -> dados/hud/dream/fundo.png e frente.png. Testes: testes/hud_dream.gd (35
+  conferências, falhas 0), hud_remaster, buffs, chat_remaster e atalhos (falhas 0). Fotos em testes/tela_dream.mjs.
+- Visual dos mapas no jeito do MuDream, rodada 1 (06/11, pedido do Murilo: "o mapa e gráficos deles estão bem melhores
+  que os nossos"). Sem trocar textura nem modelo (VisualDream, scripts/visual_dream.gd), nos mapas a céu aberto
+  (Polido.ABERTOS), no navegador e no PC: o preto da luz pintada do MU (TerrainLight) sobe pra um piso azulado
+  (uniform piso nos shaders terreno, objeto, os 2 polidos e grama; Lorencia 0,46/0,50/0,60, Devias 0,30/0,34/0,46),
+  a face de objeto de costas pra luz não passa do piso (telhado e parede sem breu), neblina clara e mais rala, e a
+  câmera do jogo começa em 26 m e 54 graus (era 20 e 50; o perto segue 5 m e 12 graus). ?visual=classico volta o de
+  antes. Todo efeito somado ignora a neblina (fog_disabled / disable_fog): com a neblina clara ele virava quadrado no
+  chão (flores de Noria). Lorencia S21 tem as mesmas texturas de chão do S6; o chão branco do MuDream é mapa próprio
+  deles. Testes: testes/visual_dream.gd (falhas 0), camera.gd (falhas 0, com a câmera nova) e os outros sem tela
+  (falhas 0; rede_teste precisa do servidor local). Fotos: testes/foto_polido_jogo.sh (INCL e DIST).
+- Chão claro da Lorencia (06/11, pedido do Murilo: "faz a troca de textura do chão"). ferramentas/chao_dream.py
+  gera godot/dados/mundo1/dream/tiles/{2,3,4}.png (512, sem emenda): a laje da praça (tile 3) desenhada do zero em
+  mármore creme, uma laje por 2x2 tiles, rejunte e veios; trilha (2) e entalhe (4) recoloridos do MU em pedra clara.
+  Albedo médio 0,44 a 0,48 porque o chão multiplica pela luz pintada x 2. mundo.gd pega a textura pelo
+  VisualDream.tile() e deixa toda a pilha no tamanho da maior (512; no navegador as do MU são 256). ?visual=classico
+  volta o chão original. Rodar o chao_dream.py antes do export (dados/ não vai pro git). Testes: visual_dream.gd e
+  camera.gd (falhas 0), carregar_tudo (scripts ruins: 0), fotos nativas da praça, Devias e Atlans.
+- Mapas fechados de caça até o level 100 no visual dream (06/11, pedido do Murilo: "faça nos mapas até o level 100").
+  Nível dos monstros tirado do banco do OpenMU: Dungeon (mundo 2, 19 a 55), Lost Tower (5, 47 a 66) e Atlans (8, 43 a
+  74). VisualDream.FECHADOS dá um piso escuro por mapa (sombra sem breu, segue cara de masmorra), neblina mais rala e
+  na cor escura de antes, e a câmera mais longe. Kalima e eventos ficam como eram (mapa dividido entre versões e nível
+  acima de 100). Testes visual_dream.gd e camera.gd (falhas 0) com o Devil Square como mapa "como antes".
+- Visual dream em todos os outros mapas (06/11, pedido do Murilo: "fazer todos os outros mapas"). VisualDream.vale
+  agora pega todo mundo > 0: aberto com PISO e neblina clara, fechado com piso escuro (PISO_FECHADO 0,26/0,27/0,34) e
+  a neblina escura de antes, só mais rala. Os que nasciam quase pretos ganharam piso próprio em FECHADOS: Devil Square,
+  Land of Trials e Refinery (0,50) e Balgass Refuge e Duel Arena (0,38). Câmera 26 m em todo mapa. Testes visual_dream.gd
+  e camera.gd (falhas 0); fotos nativas antes e depois de 13 mapas (Devil Square, Blood Castle, Chaos Castle, Kalima,
+  Land of Trials, Refinery, Barracks, Refuge, Illusion Temple, La Cleon Boss, Duel Arena, Doppelganger, Imperial).
+- Velocidade da montaria (06/11, Murilo: "com uma montaria eu não ganho velocidade de movimento, o fenrir não deveria
+  dar 10% a mais?"). O servidor já andava mais rápido (MovementSpeed do banco: Fenrir e Dark Horse 17, Uniria e
+  Dinorant 15, Fenrir com opção 19 por bônus), mas o cliente desenhava todo passo em 0,28 s. Boneco.ritmo_andar() segue
+  o CharacterMoveSpeed do MuMain: fora da zona segura Fenrir 17/15 (13% mais rápido), com opção (black, blue, gold)
+  19/15 (27%), Dark Horse 17/15; Entidade._duracao_passo() divide o passo por ele (vale pra mim e pros outros
+  jogadores). Teste velocidade_montaria.gd (falhas 0).
+- Séphora em Devias 3 com a disputa de dano (06/11, Murilo: "coloque ela em Devias 3 pra testarmos, precisa ter uma
+  barra no topo da tela [...] logo abaixo da barra, esteja o nick de quem está vencendo a disputa de dano"). Servidor:
+  ferramentas/sephora_openmu.py grava o monstro 900 no banco (level 100, 3.000.000 de vida, volta em 2 min, um só em
+  222,216 perto do portão de Devias 3, até 5 drops das joias e ancient do Chaos Castle 6) e ferramentas/
+  openmu-sephora.patch traz o DisputaDano.cs: soma o dano de cada um, quem tem mais leva o drop (só ele, sem party);
+  morreu ou ficou mais de 5 s a mais de 15 tiles (ou fora do mapa), perde o dano e o segundo assume; quem saiu do jogo
+  sai na hora. Manda C1 FA 01 (barra, a cada 0,5 s, pra quem está a até 20 tiles) e C1 FA 02 (fim). Cliente:
+  BarraBoss (barra_boss.gd) no topo com nome, vida com rastro, a coroa com "Direito ao drop: <nick>" (verde quando sou
+  eu, pisca quando troca) e "Seu dano: X · Nº de M"; a placa do alvo some enquanto a barra está na tela. Modelo da
+  Tripo em dados/boss/sephora.glb (4,5 m). Roteiro: X:900 bate só no 900, q mostra a barra e onde está o boss,
+  q:/caminho.png tira foto. Teste ao vivo testes/sephora_vivo.sh (3 contas; FOTOS=<pasta> põe o C na tela) e foto do
+  modelo em testes/foto_sephora.gd. O vídeo do MuDream não chegou aqui: a barra saiu da descrição.
+- Séphora volta pro portão (06/11, Murilo: "faz ela voltar pro portão"). No servidor (openmu-sephora.patch,
+  BasicMonsterIntelligence e Monster): sem alvo ela volta andando pro ponto dela (o meio da área de spawn,
+  DisputaDano.Casa) em vez de passear; puxada pra mais de 12 tiles do ponto (DisputaDano.Coleira) larga o alvo e volta
+  até ficar a 2 tiles; sem ninguém olhando e longe do ponto, aparece direto nele (parado o monstro não anda). Teste ao
+  vivo testes/sephora_volta.sh: puxada até 219,202 (14 tiles), sumiu da vista de quem puxou, e depois do GM levar o
+  jogador pra cidade e trazer de volta ela estava em 222,215.
+- Séphora maior e com 10 barras de vida (06/11, Murilo: "queria ver o dobro do tamanho", "aumente a vida dela em 50
+  vezes", "essa em questão seria 10 barras, e tivesse um marcador na barra, 10X, 9X [...] até a ultima barra onde fica
+  igual"). Boneco.SEPHORA_ALTURA 9 m; banco com 150.000.000 de vida (sephora_openmu.py). BarraBoss.BARRAS {900: 10}:
+  cada barra é 15 milhões, a de baixo aparece na cor da seguinte, o marcador 10X..2X fica à esquerda e a última é a
+  vermelha de antes, sem marcador; o rastro anda no ritmo de uma barra. Com a barra na tela o nome sobre a cabeça do
+  boss some (a cabeça de 9 m batia na barra). Testes testes/barra_boss.gd (falhas 0), foto testes/foto_barra_boss.gd
+  e ao vivo sephora_vivo.sh com FOTOS.
+- Reset e grand reset (12/11, Murilo: "Liga o reset, vamos fazer um servidor com experiência x5, teremos 50 resets e 5
+  grand resets"). ferramentas/reset_openmu.py (banco, servidor desligado): experiência x5 normal e master, reset
+  ligado no nível 400, volta pro 10, zen 1.000.000 x número do reset, 500 pontos x número do reset no lugar dos pontos,
+  status pra base, /reset ou o Leo, até 50. Grand reset (ferramentas/openmu-grandreset.patch, GrandResetAction.cs,
+  /grandreset): pede 50 resets e o nível 400, zen 100 mi x número do grand reset, resets voltam pra 0, cada grand reset
+  guarda 3.000 pontos pra sempre (somados a todo reset depois), até 5; atributo Grand Resets em toda classe e em todo
+  personagem; /resetinfo mostra os dois. Teto: pontos e status vão em 2 bytes no S6, no máximo dá uns 42.000. Testado ao
+  vivo com test400Dw (depois voltou como estava): /grandreset com 49 recusado; /reset 50 (25.000 pontos, nível 10,
+  -50 mi); /reset 51 recusado; /grandreset (GR 1, resets 0, 3.000 pontos, -100 mi); /reset depois (3.500 pontos, -1 mi).
+- Reset System no cliente (12/11, Murilo: "verifique a hud do f10 deles, la tem o menu de reset e grand reset, e quando
+  chega no momento de dar um reset ou grand reset, aparece em baixo no canto direito um botao"). Item Reset no F10 e
+  janela Reset System (janela_reset.gd, abas Reset e Grand Reset, no jeito do CNewUIResetSystem da MuDream: o que falta
+  em verde ou vermelho, premio, Fazer reset). Botao do canto (botao_reset.gd) acima da barra, a direita: RESET no nivel
+  400, GRAND RESET (com estrela) com 50 resets; clicar abre a janela na aba certa. Servidor: C1 FB 34 estado, 35 faz o
+  reset, 36 o grand reset (GrandResetAction.EnviarEstadoAsync, no patch). Testes: godot/testes/reset_janela.gd (24 ok,
+  falhas 0) e testes/reset_vivo.sh (reset e grand reset pela janela, confere no banco e volta o test400Dw; falhas 0).
+  Roteiro: s:botao, s:f10, s:menu, s:fazer. No ar 12/11 12:18 (web e launcher do PC).
+  12/11 tarde (Murilo: "Esse botao de reset na tela ficou ruim, queria ele proximo a barra da hud do lado do
+  calendario, e tambem ja faca um icone pra ele e pro calendario"): o botao flutuante saiu (botao_reset.gd apagado);
+  o reset virou icone da barra entre o + e o calendario (hud_mu.gd, BOTOES_D "reset"), apagado quando nao da e
+  piscando quando libera (grand reset com estrela roxa). Icones novos em godot/icones/hud (agenda, reset,
+  grand_reset), feitos por ferramentas/icones/icones_hud.py no jeito dos icones do menu. A agenda agora abre o
+  horario dos eventos (H), antes nao fazia nada.
+- Rodada 27, coleções (12/11). ferramentas/colecoes.py gera colecoes.json (servidor em bin/Release e godot/dados):
+  34 sets de armadura do S6 (Bronze a Sunlight, os do MG com 4 peças), bônus dos deles, zen deles dividido por 50
+  (5, 10, 15, 20 e 30 mi por peça) e requisito de nível nosso (+0, +4, +7, +9, +11). Servidor (openmu-colecoes.patch,
+  GameLogic/Colecoes.cs): estudo.colecao (personagem, colecao, pecas = máscara), FB 40 lista (C2 FB 40), 41 [slot]
+  entrega a peça da mochila (recusa fora do requisito, sem zen, repetida), C1 FB 42 resultado; preço x (1 + nível 0,20
+  + excelente 0,35 + ancient 0,5 + adicional 0,20); set completo soma nos atributos na hora e a cada entrada no mundo
+  (ColecoesEntradaPlugIn; o estado é relido do banco ao entrar). Bônus: vel (AttackSpeedAny), hp (MaximumHealth),
+  def % (DefenseFinal), dano % (os 3 AttackDamageIncrease), sd % (MaximumShield), redução % (DamageReceiveDecrement),
+  exc, ignora, reflete, duplo (chances). Cliente: item Colecoes no F10, janela_colecoes.gd (8 sets por vez, roda,
+  peça entregue acesa com visto, faltando apagada, na mochila com borda piscando; clique + Entregar com o preço;
+  dica com requisito e bônus; rodapé com a soma) e a linha Colecoes na janela C (velocidade somada). Testes:
+  testes/rodada27.gd (23 ok, falhas 0) e testes/rodada27_vivo.sh (Bronze 5 peças pela janela, 25 mi, +15 de
+  velocidade 89,5 pra 104,5 no log na hora e ao relogar; Sphinx +0 e Pad sem zen recusados; falhas 0).
+  Roteiro: s:col, s:colpeca,<colecao>,<peca>, s:colitem,<g>,<n>, s:colmouse,<linha>,<peca>, s:c.
+  Site: ficha com experiência, resets e grand resets (mu-estudo, dados_site.py). Backup do banco antes em
+  backup/openmu-antes-grandreset-20261112.dump. Falta no cliente: resets e grand resets na janela C.
+- Coleções no jeito da MuDream (12/11 15:10, prints do Murilo das Collections deles). janela_colecoes.gd refeita:
+  abas Todos os itens (peça escolhida com setas, grade de 5 com o nome em cima de cada peça), Sets (lista dos sets
+  na esquerda; 5 peças com rótulo, "Se completar o set inteiro, voce ganha pra sempre: ◆ bônus" e o personagem
+  vestindo o set num SubViewport, girando) e + Adicionar item (caixinha "Adicionar item a colecao" com 1 casa: item
+  na mão, clique direito no inventário com a janela aberta ou clique na peça; preço e motivo da recusa; Entregar e
+  Fechar); filtro Todas as classes (DicaItem classes da armadura; vitrine na classe do filtro). Roteiro novo:
+  s:colaba,<aba>[,<parte ou set>[,<classe>]], s:coldireito,<g>,<n>, s:colentregar. rodada27.gd 32 ok e
+  rodada27_vivo.sh (a bota entra pelo clique direito) com falhas 0.
+- MU Helper insiste no item (12/11 15:10, Murilo: "pegar item no helper é prioridade... ele tá ignorando itens no
+  chão"). Antes mandava pegar uma vez e, se o item ficava no chão (o servidor anda o personagem com atraso e recusa
+  a mais de 3 tiles; item de outro dono tem prioridade alguns segundos), desistia dele pra sempre. Agora espera
+  0,6 s o item sumir, pede de novo até 6 vezes e só então deixa de lado por 20 s (depois volta a tentar); o aviso
+  "Nao deu pra pegar" não repete enquanto o helper tenta; item num tile sem caminho: para do lado. Testes:
+  testes/helper_pegar.gd (recusa simulada, falhas 0) e testes/helper_pegar_vivo.sh (6 Bless espalhadas, helper
+  pegou as 6, pilha 4 pra 10; com SPOTS="7,0 ..." a 7-8 tiles também 6 de 6). Roteiro: w:o / w:@x,y anda,
+  s:helper, s:helperfim.
+- Coleções: carrinho e preço da MuDream (12/11, prints do Murilo do Leather/Vine Set deles). Os textos deles (Text_Eng
+  9386-9389: "Purchasing %s Price", "Do you want to purchase the selected item", "You have successfully purchased the
+  collection item") mostram que o carrinho compra a peça com zen, sem o item. Servidor: C1 FB 43 [set, peça]
+  (Colecoes.ComprarAsync, PrecoCompra = peça mínima x fator compra 5), entrega e compra marcam pelo mesmo MarcarAsync.
+  Preço de entregar agora é o deles, multiplicado: base x (1 + 0,2 por nível) x (1 + 0,35 por opção excelente) x
+  (1 + 0,2 por nível do adicional) x 1,5 ancient (Leather Helm +9, 1 exc, adicional 3 = base x 6,048, igual à print).
+  Cliente: carrinho vermelho no canto de cada peça que falta, confirmação "Comprar peca da colecao" (Comprar apagado
+  sem zen), dica da peça pela DicaItem com "Preco de compra" em ouro, "Zen insuficiente" em vermelho e quem veste;
+  personagem de frente, parado, peças +15 com brilho, arrastar gira. Testes: rodada27.gd (falhas 0) e rodada27_vivo.sh
+  (armadura do Pad comprada por 25 mi, compra sem zen recusada; falhas 0). Roteiro: s:colcompra,<set>,<peça>,
+  s:colcarrinho,<set>,<peça>.
+- 12/11 (Murilo: "tem adds e particularidades em cada item, e isso varia de personagem para personagem"): pedido por
+  personagem, no jeito do CollectionsRequirements deles. colecoes.py sorteia 64 pedidos [nível, excelentes, luck,
+  adicional] (semente fixa, de +0 sem nada a +11 com 3 opções, luck e adicional) no "pedidos" do colecoes.json;
+  Colecoes.PedidoDe escolhe um por peça pelo id do personagem (FNV-1a, sempre o mesmo pra ele;
+  ferramentas/colecoes_pedido.py faz a mesma conta). A entrega só aceita peça com tudo do pedido (nível igual ou
+  maior, as excelentes pedidas, luck, adicional) e não cobra zen; o carrinho cobra o preço do item pedido (a conta
+  deles, luck não conta). C2 FB 40 virou [n] + n x [set, máscara, pedido das 5 peças]. A dica mostra o item pedido
+  ("Excellent Bronze Armor +10" com luck e adicional). Testes: rodada27.gd e rodada27_vivo.sh (Bronze igual ao pedido
+  entregue com 0 zen, peça +0 recusada onde o pedido é +2, Pad comprado por 30.240.000, Pad Helm entregue com 1.000
+  de zen; falhas 0).
+- 12/11 (Murilo: "do lado do gear score tem um icone com o buff de collection"): ícones novos do GS e da coleção
+  (ferramentas/icones/icones_hud.py, buff_gs.png e buff_colecao.png). O buff da coleção (JanelaBuffs.COL) entra do
+  lado do GS quando há 1 set completo; a dica mostra sets completos, a soma dos bônus e o bônus de cada set. Roteiro:
+  s:buffmouse,<posição>. Teste no rodada27.gd (falhas 0). No ar 16:38 (df6a1e0).
+- 12/11 (Murilo, 3 prints da MuDream: "em cima de cada NPC tem o nome dele e um icone sempre aparecendo"): NPC com
+  nome em azul claro sem caixa e ícone do que faz em cima, sempre à mostra (IconesNpc: tipo pelo nome; objetos do
+  mapa de fora). Zoak: "!" com missão pra pegar, V apagado em andamento, V aceso pra entregar
+  (JanelaQuestsMain.marca_mapa). Minimapa com os mesmos ícones (24 px), mais os NPCs nossos que o bmd não tem.
+  Ícones: ferramentas/icones/icones_npc.py (15 tipos). Teste: testes/npc_icones.gd (falhas 0). Roteiro: s:mm.
+  No ar 17:28 (bfdc161).
+- 14/11 (Murilo: "mais duas joias, com o mesmo modelo da shimmer só que verde, joia excelent que adiciona um novo add
+  no item até no maximo 4 adds, uma joia corrompida, que randomiza todos os adds do item novamente, essa será roxo
+  escuro"): Jewel of Excellent 14,156 (verde) põe mais um adicional excelente, sem repetir e com tier sorteado, até 4
+  (100 %, ChanceJewelConfiguration). Jewel of Corruption 14,157 (roxo escuro) sorteia de novo todos os adicionais,
+  os tiers e os 2 Excellent Bonus Options; a quantidade fica. As duas só em item que já é excelente (recusa não gasta
+  joia), não caem de monstro, empilham até 255 e entram no baú de joias. Servidor:
+  ferramentas/openmu-joias-excelente-corrompida.patch (ExcellentTiers.MaximumLines = 4); banco por
+  joias_casa_openmu.py; cor por recolorir.py (brilho x novo pro roxo escuro). Ícones: as joias da casa e os Dragon
+  Spirit saíam pretos no atlas (PBR metálico sem luz); icones.gd ganhou luz e tira parte do metal
+  (testes/icones_casa.gd fotografa só eles). Teste: testes/joias_excelente_corrompida_vivo.sh (falhas 0).

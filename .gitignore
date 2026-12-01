@@ -10,6 +10,7 @@ pg/
 sock/
 pg.log
 s6/
+s20/
 conversor/bin/
 conversor/obj/
 ferramentas/mega/node_modules/
@@ -24,3 +25,14 @@ sockmu/
 igcn/
 ferramentas/rar/node_modules/
 logs/
+ferramentas/joias/3d/*
+!ferramentas/joias/3d/*-256.glb
+openmu-original/
+openmu-original.log
+pg-original/
+sock-original/
+pg-original.log
+mumain-dist/
+pc/launcher-mumain/bin/
+pc/launcher-mumain/obj/
+pc/launcher-mumain/publicado/

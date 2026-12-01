@@ -1,0 +1,1675 @@
+diff --git a/docs/Packets/C3-30-NpcWindowResponse_by-server.md b/docs/Packets/C3-30-NpcWindowResponse_by-server.md
+index d29d5ad..149a6a5 100644
+--- a/docs/Packets/C3-30-NpcWindowResponse_by-server.md
++++ b/docs/Packets/C3-30-NpcWindowResponse_by-server.md
+@@ -32,6 +32,7 @@ Defines the kind of npc window which should be shown on the client.
+ | 7 | PetTrainer | The pet trainer window. |
+ | 9 | Lahap | The lahap window. |
+ | 12 | CastleSeniorNPC | The castle senior window. |
++| 13 | CastleGuardsmanNPC | The castle siege guardsman window, the client asks the status (C1 B2 00). |
+ | 17 | ElphisRefinery | The elphis refinery window. |
+ | 18 | RefineStoneMaking | The refine stone making window. |
+ | 19 | RemoveJohOption | The jewel of harmony option removal window. |
+diff --git a/src/ConnectServer/PacketHandler/ServerInfoRequestHandler.cs b/src/ConnectServer/PacketHandler/ServerInfoRequestHandler.cs
+index c142945..bd2f58c 100644
+--- a/src/ConnectServer/PacketHandler/ServerInfoRequestHandler.cs
++++ b/src/ConnectServer/PacketHandler/ServerInfoRequestHandler.cs
+@@ -49,7 +49,7 @@ internal class ServerInfoRequestHandler : IPacketHandler<Client>
+         bool.TryParse(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), out var isRunningOnDocker);
+ 
+         // Only if we can't use the cached data.
+-        if (isGameServerOnSameMachineAsConnectServer
++        if (localIpEndPoint is not null && isGameServerOnSameMachineAsConnectServer
+             && !isRunningOnDocker
+             && isClientConnectedOnNonRegisteredAddress)
+         {
+diff --git a/src/DataModel/Configuration/MonsterDefinition.cs b/src/DataModel/Configuration/MonsterDefinition.cs
+index 6263e55..be02e55 100644
+--- a/src/DataModel/Configuration/MonsterDefinition.cs
++++ b/src/DataModel/Configuration/MonsterDefinition.cs
+@@ -175,6 +175,11 @@ public enum NpcWindow
+     /// The castle siege lever NPC interaction window.
+     /// </summary>
+     CastleSiegeLeverNpc,
++
++    /// <summary>
++    /// The castle siege guardsman window (registration of the siege and of the signs).
++    /// </summary>
++    CastleGuardsmanNPC,
+ }
+ 
+ /// <summary>
+diff --git a/src/DataModel/InventoryConstants.cs b/src/DataModel/InventoryConstants.cs
+index 7964268..815da9d 100644
+--- a/src/DataModel/InventoryConstants.cs
++++ b/src/DataModel/InventoryConstants.cs
+@@ -74,6 +74,28 @@ public static class InventoryConstants
+     /// </summary>
+     public static readonly byte PendantSlot = 9;
+ 
++    /// <summary>
++    /// The right earring slot (same index as the season 21 client). It lives after the personal store, so the bag indexes of S6 stay the same.
++    /// </summary>
++    public static readonly byte EarringRightSlot = 237;
++
++    /// <summary>
++    /// The left earring slot (same index as the season 21 client).
++    /// </summary>
++    public static readonly byte EarringLeftSlot = 238;
++
++    /// <summary>
++    /// Determines whether the inventory slot holds an equipped item (slots 0 to 11 and the two earrings).
++    /// </summary>
++    /// <param name="slot">The inventory slot.</param>
++    /// <returns><c>true</c>, if an item in this slot is worn.</returns>
++    public static bool IsEquippedSlot(int slot)
++    {
++        return (slot >= FirstEquippableItemSlotIndex && slot <= LastEquippableItemSlotIndex)
++               || slot == EarringRightSlot
++               || slot == EarringLeftSlot;
++    }
++
+     /// <summary>
+     /// The first ring inventory slot index.
+     /// </summary>
+diff --git a/src/GameLogic/AttackableExtensions.cs b/src/GameLogic/AttackableExtensions.cs
+index a68c723..0e32c7b 100644
+--- a/src/GameLogic/AttackableExtensions.cs
++++ b/src/GameLogic/AttackableExtensions.cs
+@@ -79,8 +79,10 @@ public static class AttackableExtensions
+         var duelDmgDec = isClassicPvpDuel ? 0.6 : 1;
+ 
+         DamageAttributes attributes = DamageAttributes.Undefined;
+-        bool isCriticalHit = Rand.NextRandomBool(attacker.Attributes[Stats.CriticalDamageChance]);
+-        bool isExcellentHit = Rand.NextRandomBool(attacker.Attributes[Stats.ExcellentDamageChance]);
++        bool isCriticalHit = Rand.NextRandomBool(attacker.Attributes[Stats.CriticalDamageChance])
++                             && !Rand.NextRandomBool(defender.Attributes[Stats.CriticalDamageResistanceChance]);
++        bool isExcellentHit = Rand.NextRandomBool(attacker.Attributes[Stats.ExcellentDamageChance])
++                              && !Rand.NextRandomBool(defender.Attributes[Stats.ExcellentDamageResistanceChance]);
+         bool isIgnoringDefense = Rand.NextRandomBool(attacker.Attributes[Stats.DefenseIgnoreChance]);
+ 
+         var defense = 0;
+diff --git a/src/GameLogic/Attributes/ItemAwareAttributeSystem.cs b/src/GameLogic/Attributes/ItemAwareAttributeSystem.cs
+index 2e25d12..f68d3a6 100644
+--- a/src/GameLogic/Attributes/ItemAwareAttributeSystem.cs
++++ b/src/GameLogic/Attributes/ItemAwareAttributeSystem.cs
+@@ -25,6 +25,7 @@ public sealed class ItemAwareAttributeSystem : AttributeSystem, IDisposable
+             character.CharacterClass.AttributeCombinations.Concat(gameConfiguration.GlobalAttributeCombinations))
+     {
+         this.ItemPowerUps = new Dictionary<Item, IReadOnlyList<PowerUpWrapper>>();
++        GearScore.AddBonus(this);
+         foreach (var attribute in this)
+         {
+             this.OnAttributeAdded(attribute);
+diff --git a/src/GameLogic/Attributes/Stats.cs b/src/GameLogic/Attributes/Stats.cs
+index f575c14..981d10b 100644
+--- a/src/GameLogic/Attributes/Stats.cs
++++ b/src/GameLogic/Attributes/Stats.cs
+@@ -127,6 +127,12 @@ public class Stats
+     /// <remarks>So far includes skeleton xfm ring, pet panda, pet skeleton bonus.</remarks>
+     public static AttributeDefinition BonusExperienceRate { get; } = new(new Guid("D48A9D05-533A-4556-9FC3-F71C8BEC4B8E"), "Bonus Experience Rate", "The bonus experience rate which is added to the base experience rate multiplier.");
+ 
++    /// <summary>
++    /// Gets the item drop rate attribute definition, which is added to the base drop chance of 1.0 (0.5 = +50 %).
++    /// </summary>
++    /// <remarks>So far includes the seals of wealth and divinity and the gold channel ticket (VIP).</remarks>
++    public static AttributeDefinition ItemDropRate { get; } = new(new Guid("6E3B1F0A-4C2D-4E8B-9A51-2F7C8D9E0B13"), "Item Drop Rate", "The bonus item drop rate which is added to the base drop chance multiplier of 1.0.");
++
+     /// <summary>
+     /// Gets the master level definition.
+     /// </summary>
+@@ -398,7 +404,7 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition AttackSpeed { get; } = new(new Guid("BACC1115-1E8B-4E62-B952-8F8DDB58A949"), "Attack Speed", string.Empty)
+     {
+-        MaximumValue = 200,
++        // sem teto (estudo mu-online, 04/11/2026: attack speed "meio que ilimitado", o Murilo ajusta depois)
+     };
+ 
+     /// <summary>
+@@ -437,7 +443,7 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition MagicSpeed { get; } = new(new Guid("AE32AA45-9C18-43B3-9F7B-648FD7F4B0AD"), "Magic Speed", string.Empty)
+     {
+-        MaximumValue = 200,
++        // sem teto (estudo mu-online, 04/11/2026)
+     };
+ 
+     /// <summary>
+@@ -1430,6 +1436,26 @@ public class Stats
+     /// </summary>
+     public static AttributeDefinition FullyReflectDamageAfterHitChance { get; } = new(new Guid("1F7C1E04-4FBD-4FCB-A6C2-EB51A91D8C3E"), "Chance to fully reflect damage when getting hit", "3rd Wing Option");
+ 
++    /// <summary>
++    /// Gets the chance that a critical hit against the owner counts as a normal hit (shield +13, ItemLevelBonus).
++    /// </summary>
++    public static AttributeDefinition CriticalDamageResistanceChance { get; } = new(new Guid("CD5B4151-6AD9-4226-9071-A7F6482708CB"), "Critical damage resistance chance", "Chance that a critical hit received counts as a normal hit");
++
++    /// <summary>
++    /// Gets the chance that an excellent hit against the owner counts as a normal hit (shield +14, ItemLevelBonus).
++    /// </summary>
++    public static AttributeDefinition ExcellentDamageResistanceChance { get; } = new(new Guid("6021CCE0-4C42-4A50-A109-5F6DE924A04C"), "Excellent damage resistance chance", "Chance that an excellent hit received counts as a normal hit");
++
++    /// <summary>
++    /// Gets the gear score of the equipped items (sum of the grade score of each item, see <see cref="GearScore"/>).
++    /// </summary>
++    public static AttributeDefinition GearScore { get; } = new(new Guid("DFA7DC72-3C93-4461-B596-05A0F0793876"), "Gear Score", "Sum of the grade score of the equipped items");
++
++    /// <summary>
++    /// Gets the increase of defense and damage given by the gear score, as a fraction (0.176 = +17.6 %).
++    /// </summary>
++    public static AttributeDefinition GearScoreIncrease { get; } = new(new Guid("4B1E6F0C-8A2D-4C3B-9E57-1D6A0F2B8C34"), "Gear Score Increase", "Defense and damage increase of the gear score bonus");
++
+     /// <summary>
+     /// Gets the health loss after hit definition.
+     /// </summary>
+diff --git a/src/GameLogic/CashShop/CashShopProductExtensions.cs b/src/GameLogic/CashShop/CashShopProductExtensions.cs
+index fb2b264..75dbabb 100644
+--- a/src/GameLogic/CashShop/CashShopProductExtensions.cs
++++ b/src/GameLogic/CashShop/CashShopProductExtensions.cs
+@@ -23,6 +23,7 @@ public static class CashShopProductExtensions
+     /// <returns><c>true</c>, if the product can be delivered; otherwise, <c>false</c>.</returns>
+     public static bool CanBeDelivered(this CashShopProduct product)
+     {
+-        return product.ItemDefinition is not null && product.Duration == TimeSpan.Zero;
++        return product.ItemDefinition is { } definition
++            && (product.Duration == TimeSpan.Zero || definition.ConsumeEffect is { } effect && TimedEffectStore.IsTimed(effect));
+     }
+ }
+diff --git a/src/GameLogic/CashShop/InventoryProductDelivery.cs b/src/GameLogic/CashShop/InventoryProductDelivery.cs
+index bcb45d7..f87e2f5 100644
+--- a/src/GameLogic/CashShop/InventoryProductDelivery.cs
++++ b/src/GameLogic/CashShop/InventoryProductDelivery.cs
+@@ -34,7 +34,7 @@ internal sealed class InventoryProductDelivery : ICashShopProductDeliveryPlugIn
+             return CashShopUseResult.CannotUse;
+         }
+ 
+-        foreach (var item in CreateItems(player, definition, product.ItemLevel, product.Quantity))
++        foreach (var item in CreateItems(player, definition, product.ItemLevel, product.Quantity, product.Duration))
+         {
+             if (!await inventory.AddItemAsync(item).ConfigureAwait(false))
+             {
+@@ -68,7 +68,7 @@ internal sealed class InventoryProductDelivery : ICashShopProductDeliveryPlugIn
+     /// Creates the items of a product. The quantity of a stackable item is its durability,
+     /// so it's split into stacks of the maximum durability.
+     /// </summary>
+-    private static IEnumerable<Item> CreateItems(Player player, ItemDefinition definition, byte level, int quantity)
++    private static IEnumerable<Item> CreateItems(Player player, ItemDefinition definition, byte level, int quantity, TimeSpan duration)
+     {
+         var remaining = Math.Max(quantity, 1);
+         while (remaining > 0)
+@@ -78,6 +78,12 @@ internal sealed class InventoryProductDelivery : ICashShopProductDeliveryPlugIn
+             item.Level = level;
+             var count = item.IsStackable() ? Math.Min(remaining, (int)definition.Durability) : 1;
+             item.Durability = item.IsStackable() ? count : definition.Durability;
++            if (duration > TimeSpan.Zero)
++            {
++                // Seals and scrolls: the durability holds the bought days (see TimedEffectStore).
++                item.Durability = Math.Max(1, (int)duration.TotalDays);
++            }
++
+             remaining -= count;
+             yield return item;
+         }
+diff --git a/src/GameLogic/CastleSiege/Actions/CastleSiegeHuntZoneEnterAction.cs b/src/GameLogic/CastleSiege/Actions/CastleSiegeHuntZoneEnterAction.cs
+index 62f250d..0364aea 100644
+--- a/src/GameLogic/CastleSiege/Actions/CastleSiegeHuntZoneEnterAction.cs
++++ b/src/GameLogic/CastleSiege/Actions/CastleSiegeHuntZoneEnterAction.cs
+@@ -23,7 +23,7 @@ public sealed class CastleSiegeHuntZoneEnterAction
+     public async ValueTask<bool> EnterAsync(Player player, CastleSiegeContext? context)
+     {
+         if (context is not { Configuration.Enabled: true }
+-            || !player.OpenedNpc.IsNpcOf<CastleSiegeGuardsmanTalkPlugIn>(player.GameContext)
++            || player.OpenedNpc?.Definition.Number != CastleSiegeGatekeeperTalkPlugIn.GatekeeperNumber
+             || player.CurrentMap?.Definition.Number != context.Configuration.CastleSiegeMapDefinition?.Number
+             || context.Configuration.LandOfTrialsMapDefinition is not { } targetMap
+             || targetMap.ExitGates.FirstOrDefault() is not { } targetGate)
+diff --git a/src/GameLogic/CastleSiege/CastleSiegeContext.cs b/src/GameLogic/CastleSiege/CastleSiegeContext.cs
+index 941ae7b..d54bd82 100644
+--- a/src/GameLogic/CastleSiege/CastleSiegeContext.cs
++++ b/src/GameLogic/CastleSiege/CastleSiegeContext.cs
+@@ -170,7 +170,7 @@ public class CastleSiegeContext : IEventStateProvider
+     /// <summary>
+     /// Gets the configured weekly schedule.
+     /// </summary>
+-    internal CastleSiegeSchedule Schedule { get; }
++    public CastleSiegeSchedule Schedule { get; }
+ 
+     /// <summary>
+     /// Gets the lock which prevents overlapping timer executions for this context.
+diff --git a/src/GameLogic/CastleSiege/CastleSiegeGuardsmanTalkPlugIn.cs b/src/GameLogic/CastleSiege/CastleSiegeGuardsmanTalkPlugIn.cs
+index 2234d2a..4ed78a5 100644
+--- a/src/GameLogic/CastleSiege/CastleSiegeGuardsmanTalkPlugIn.cs
++++ b/src/GameLogic/CastleSiege/CastleSiegeGuardsmanTalkPlugIn.cs
+@@ -8,6 +8,8 @@ using System.Runtime.InteropServices;
+ using MUnique.OpenMU.GameLogic.NPC;
+ using MUnique.OpenMU.GameLogic.PlugIns;
+ using MUnique.OpenMU.GameLogic.Views.CastleSiege;
++using MUnique.OpenMU.GameLogic.Views.NPC;
++using MUnique.OpenMU.DataModel.Configuration;
+ using MUnique.OpenMU.PlugIns;
+ 
+ /// <summary>
+@@ -40,6 +42,11 @@ public sealed class CastleSiegeGuardsmanTalkPlugIn : NpcTalkPlugInBase
+ 
+         eventArgs.HasBeenHandled = true;
+         eventArgs.LeavesDialogOpen = true;
++
++        // estudo (rodada 21): o Guardsman do S6 abre a janela 0x0D; o cliente pede o estado (C1 B2 00)
++        await player.InvokeViewPlugInAsync<IOpenNpcWindowPlugIn>(view => view.OpenNpcWindowAsync(NpcWindow.CastleGuardsmanNPC)).ConfigureAwait(false);
++        return;
++#pragma warning disable CS0162
+         var isOwnerMaster = await this._taxProvider.IsOwnerGuildMasterAsync(player, context).ConfigureAwait(false);
+         var isExempt = isOwnerMaster
+                        || await this._taxProvider.IsExemptAsync(player, context).ConfigureAwait(false);
+@@ -63,5 +70,6 @@ public sealed class CastleSiegeGuardsmanTalkPlugIn : NpcTalkPlugInBase
+                     CastleSiegeTaxProvider.MaximumHuntTax,
+                     CastleSiegeTaxProvider.HuntTaxStep))
+             .ConfigureAwait(false);
++#pragma warning restore CS0162
+     }
+ }
+diff --git a/src/GameLogic/CastleSiege/CastleSiegeSchedule.cs b/src/GameLogic/CastleSiege/CastleSiegeSchedule.cs
+index b8b1c4a..e34a63e 100644
+--- a/src/GameLogic/CastleSiege/CastleSiegeSchedule.cs
++++ b/src/GameLogic/CastleSiege/CastleSiegeSchedule.cs
+@@ -9,7 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
+ /// <summary>
+ /// Provides calculations for the weekly Castle Siege state schedule.
+ /// </summary>
+-internal sealed class CastleSiegeSchedule
++public sealed class CastleSiegeSchedule
+ {
+     private static readonly TimeSpan WeekDuration = TimeSpan.FromDays(7);
+ 
+diff --git a/src/GameLogic/CastleSiege/CastleSiegeStatePeriod.cs b/src/GameLogic/CastleSiege/CastleSiegeStatePeriod.cs
+index ed50329..1b01197 100644
+--- a/src/GameLogic/CastleSiege/CastleSiegeStatePeriod.cs
++++ b/src/GameLogic/CastleSiege/CastleSiegeStatePeriod.cs
+@@ -12,4 +12,4 @@ using MUnique.OpenMU.DataModel.Configuration;
+ /// <param name="State">The state.</param>
+ /// <param name="StartUtc">The UTC start time.</param>
+ /// <param name="EndUtc">The UTC end time.</param>
+-internal readonly record struct CastleSiegeStatePeriod(CastleSiegeState State, DateTime StartUtc, DateTime EndUtc);
++public readonly record struct CastleSiegeStatePeriod(CastleSiegeState State, DateTime StartUtc, DateTime EndUtc);
+diff --git a/src/GameLogic/DefaultDropGenerator.cs b/src/GameLogic/DefaultDropGenerator.cs
+index 13ee594..8091a15 100644
+--- a/src/GameLogic/DefaultDropGenerator.cs
++++ b/src/GameLogic/DefaultDropGenerator.cs
+@@ -20,6 +20,13 @@ public class DefaultDropGenerator : IDropGenerator
+     private const int DropLevelMaxGap = 12;
+     private const int SkillDropChancePercent = 50;
+ 
++    /// <summary>
++    /// Comeco da descricao dos grupos de caixa dos dourados (ferramentas/painel_dourados.py): o monstro solta so um deles.
++    /// </summary>
++    public const string PrefixoCaixaDourado = "Caixa do dourado: ";
++
++    private double _dropRate = 1.0;
++
+     private const byte DefaultMaxItemOptionLevelDrop = 3;
+     private const byte MinItemOptionLevelDrop = 1;
+     private const byte MaxItemOptionLevelDrop = 4;
+@@ -87,7 +94,9 @@ public class DefaultDropGenerator : IDropGenerator
+         }
+ 
+         uint money = 0;
++        this._dropRate = 1.0 + Math.Max(0, player.Attributes?[Stats.ItemDropRate] ?? 0);
+         var (droppedItems, moneyResult) = this.GenerateDrops(monster, gainedExperience);
++        this._dropRate = 1.0;
+         if (moneyResult > 0)
+         {
+             money = moneyResult;
+@@ -276,6 +285,14 @@ public class DefaultDropGenerator : IDropGenerator
+         List<Item>? droppedItems = null;
+         var remainingDrops = monster.NumberOfMaximumItemDrops;
+ 
++        // dourados (08/11, painel dos dourados): as caixas marcadas pro monstro sao "uma delas", sorteada por igual
++        var caixas = this._guaranteedDropGroups.Where(g => (g.Description.ToString() ?? string.Empty).StartsWith(PrefixoCaixaDourado, StringComparison.Ordinal)).ToList();
++        if (caixas.Count > 1)
++        {
++            var fica = caixas[this._randomizer.NextInt(0, caixas.Count)];
++            this._guaranteedDropGroups.RemoveAll(g => g != fica && caixas.Contains(g));
++        }
++
+         // Guaranteed groups.
+         foreach (var group in this._guaranteedDropGroups)
+         {
+@@ -310,7 +327,7 @@ public class DefaultDropGenerator : IDropGenerator
+ 
+             for (int i = 0; i < remainingDrops; i++)
+             {
+-                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance);
++                var group = this.SelectRandomGroup(this._chanceDropGroups, totalChance, this._dropRate);
+                 if (group is null)
+                 {
+                     continue;
+@@ -414,6 +431,12 @@ public class DefaultDropGenerator : IDropGenerator
+                         .DefaultIfEmpty(0)
+                         .SelectRandom(),
+                 };
++                if (ExcellentTiers.HasTier(newOption))
++                {
++                    // opcao de asa: o Level e o tier (ExcellentTiers)
++                    itemOptionLink.Level = ExcellentTiers.RollTier(this._randomizer);
++                }
++
+                 item.ItemOptions.Add(itemOptionLink);
+             }
+         }
+@@ -469,37 +492,22 @@ public class DefaultDropGenerator : IDropGenerator
+             return;
+         }
+ 
+-        var existingOptionCount = item.ItemOptions.Count(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Excellent));
+-
+-        for (int i = existingOptionCount; i < excellentOptions.MaximumOptionsPerItem; i++)
++        // Tiers (ExcellentTiers): 1, 2 ou 3 linhas sem repetir, cada uma com o seu tier sorteado
++        var lines = Math.Min(ExcellentTiers.RollLineCount(this._randomizer), excellentOptions.PossibleOptions.Count);
++        while (item.ItemOptions.Count(o => object.Equals(o.ItemOption?.OptionType, ItemOptionTypes.Excellent)) < lines)
+         {
+-            if (i == 0)
++            var newOption = excellentOptions.PossibleOptions
++                .Where(p => item.ItemOptions.All(o => !object.Equals(o.ItemOption, p)))
++                .SelectRandom(this._randomizer);
++            if (newOption is null)
+             {
+-                // The first option is always added without a chance
+-                var newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
+-                if (newOption is not null)
+-                {
+-                    item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption });
+-                    existingOptionCount++;
+-                }
+-
+-                continue;
++                break;
+             }
+ 
+-            if (this._randomizer.NextRandomBool(excellentOptions.AddChance))
+-            {
+-                var newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
+-                while (item.ItemOptions.Any(o => object.Equals(o.ItemOption, newOption)))
+-                {
+-                    newOption = excellentOptions.PossibleOptions.SelectRandom(this._randomizer);
+-                }
+-
+-                if (newOption is not null)
+-                {
+-                    item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption });
+-                }
+-            }
++            item.ItemOptions.Add(new ItemOptionLink { ItemOption = newOption, Level = ExcellentTiers.RollTier(this._randomizer) });
+         }
++
++        ExcellentBonus.Roll(item, this._randomizer);
+     }
+ 
+     private Item? GenerateItemDropOrMoney(MonsterDefinition monster, DropItemGroup selectedGroup, int gainedExperience, out uint? droppedMoney)
+@@ -552,9 +560,9 @@ public class DefaultDropGenerator : IDropGenerator
+         };
+     }
+ 
+-    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance)
++    private DropItemGroup? SelectRandomGroup(IEnumerable<DropItemGroup> groups, double totalChance, double dropRate = 1.0)
+     {
+-        var remainingThreshold = this._randomizer.NextDouble();
++        var remainingThreshold = this._randomizer.NextDouble() / dropRate;
+         if (totalChance > 1.0)
+         {
+             remainingThreshold *= totalChance;
+diff --git a/src/GameLogic/EventoXp.cs b/src/GameLogic/EventoXp.cs
+new file mode 100644
+index 0000000..1f3dd4c
+--- /dev/null
++++ b/src/GameLogic/EventoXp.cs
+@@ -0,0 +1,60 @@
++// <copyright file="EventoXp.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic;
++
++using System.IO;
++using System.Text.Json;
++
++/// <summary>
++/// Evento de XP com hora pra acabar, sem religar o servidor: lê taxa_xp.json
++/// (ao lado do executável) no formato {"taxa": 100, "ate": "2026-10-30T15:40:00-03:00"}.
++/// Multiplica a taxa do banco até "ate"; depois disso, ou sem arquivo, vale 1.
++/// </summary>
++public static class EventoXp
++{
++    private static readonly string Arquivo = Environment.GetEnvironmentVariable("OPENMU_TAXA_XP")
++        ?? Path.Combine(AppContext.BaseDirectory, "taxa_xp.json");
++
++    private static DateTime _lidoEm = DateTime.MinValue;
++    private static float _taxa = 1;
++    private static DateTimeOffset _ate = DateTimeOffset.MinValue;
++
++    /// <summary>
++    /// Gets o fator do evento agora (1 sem evento).
++    /// </summary>
++    public static float Fator
++    {
++        get
++        {
++            if (DateTime.UtcNow - _lidoEm > TimeSpan.FromSeconds(5))
++            {
++                Ler();
++            }
++
++            return DateTimeOffset.Now < _ate ? _taxa : 1;
++        }
++    }
++
++    private static void Ler()
++    {
++        _lidoEm = DateTime.UtcNow;
++        try
++        {
++            if (!File.Exists(Arquivo))
++            {
++                _ate = DateTimeOffset.MinValue;
++                return;
++            }
++
++            using var doc = JsonDocument.Parse(File.ReadAllText(Arquivo));
++            _taxa = doc.RootElement.GetProperty("taxa").GetSingle();
++            _ate = DateTimeOffset.Parse(doc.RootElement.GetProperty("ate").GetString()!);
++        }
++        catch
++        {
++            _ate = DateTimeOffset.MinValue;
++        }
++    }
++}
+diff --git a/src/GameLogic/GameContext.cs b/src/GameLogic/GameContext.cs
+index d3e7b6f..bcaff56 100644
+--- a/src/GameLogic/GameContext.cs
++++ b/src/GameLogic/GameContext.cs
+@@ -113,10 +113,10 @@ public class GameContext : AsyncDisposable, IGameContext
+     public event EventHandler<GameMap>? GameMapRemoved;
+ 
+     /// <inheritdoc />
+-    public virtual float ExperienceRate => this.Configuration.ExperienceRate;
++    public virtual float ExperienceRate => this.Configuration.ExperienceRate * EventoXp.Fator;
+ 
+     /// <inheritdoc />
+-    public virtual float MasterExperienceRate => this.Configuration.MasterExperienceRate;
++    public virtual float MasterExperienceRate => this.Configuration.MasterExperienceRate * EventoXp.Fator;
+ 
+     /// <inheritdoc />
+     public virtual bool PvpEnabled { get; }
+diff --git a/src/GameLogic/Gens/GensBattleZonePlugIn.cs b/src/GameLogic/Gens/GensBattleZonePlugIn.cs
+index c4e77ad..d1cf8e3 100644
+--- a/src/GameLogic/Gens/GensBattleZonePlugIn.cs
++++ b/src/GameLogic/Gens/GensBattleZonePlugIn.cs
+@@ -23,8 +23,9 @@ public class GensBattleZonePlugIn : IPlayerKillPenaltyExemptionPlugIn, IWarpGate
+     /// <inheritdoc />
+     public void CheckExemption(Player attacker, Player defender, PlayerKillPenaltyExemptionArgs eventArgs)
+     {
+-        if (GensFeaturePlugIn.GetConfiguration(attacker.GameContext) is { } configuration
+-            && AreEnemiesInBattleZone(attacker, defender, configuration))
++        if (PvpLivre.Vale(attacker, defender)
++            || (GensFeaturePlugIn.GetConfiguration(attacker.GameContext) is { } configuration
++                && AreEnemiesInBattleZone(attacker, defender, configuration)))
+         {
+             eventArgs.IsExempted = true;
+         }
+@@ -36,6 +37,7 @@ public class GensBattleZonePlugIn : IPlayerKillPenaltyExemptionPlugIn, IWarpGate
+         if (GensFeaturePlugIn.GetConfiguration(player.GameContext) is not { } configuration
+             || targetGate.Map is not { } map
+             || !configuration.IsBattleZone(map.Number)
++            || PvpLivre.Mapas.Contains(map.Number)
+             || (await player.GetGensMemberAsync().ConfigureAwait(false))?.Gens is GensType.Duprian or GensType.Vanert)
+         {
+             return;
+diff --git a/src/GameLogic/InventoryStorage.cs b/src/GameLogic/InventoryStorage.cs
+index 6d60461..f62234a 100644
+--- a/src/GameLogic/InventoryStorage.cs
++++ b/src/GameLogic/InventoryStorage.cs
+@@ -19,6 +19,8 @@ public class InventoryStorage : Storage, IInventoryStorage
+ 
+     private readonly Player _player;
+ 
++    private readonly Storage _earrings;
++
+     /// <summary>
+     /// Initializes a new instance of the <see cref="InventoryStorage" /> class.
+     /// </summary>
+@@ -35,9 +37,12 @@ public class InventoryStorage : Storage, IInventoryStorage
+         this.EquippedItemsChanged += async eventArgs => await this.UpdateItemsOnChangeAsync(eventArgs.Item, eventArgs.IsEquipped).ConfigureAwait(false);
+         this._gameContext = context;
+ 
++        // the two earring slots (237 and 238) are a small storage after the personal store, without a grid.
++        this._earrings = new Storage(2, 2, EarringRightSlot, new ItemStorageAdapter(player.SelectedCharacter.Inventory, EarringRightSlot, 2));
++        this.Extensions = [this._earrings];
+         if (player.SelectedCharacter.InventoryExtensions > 0)
+         {
+-            var extensions = new List<Storage>(player.SelectedCharacter.InventoryExtensions);
++            var extensions = new List<Storage>(player.SelectedCharacter.InventoryExtensions + 1);
+ 
+             var sizePerExtension = RowsOfOneExtension * RowSize;
+             for (int i = 0; i < player.SelectedCharacter.InventoryExtensions; i++)
+@@ -47,6 +52,7 @@ public class InventoryStorage : Storage, IInventoryStorage
+                 extensions.Add(extension);
+             }
+ 
++            extensions.Add(this._earrings);
+             this.Extensions = extensions;
+         }
+ 
+@@ -68,6 +74,11 @@ public class InventoryStorage : Storage, IInventoryStorage
+                     yield return this.ItemArray[i]!;
+                 }
+             }
++
++            foreach (var earring in this._earrings.Items)
++            {
++                yield return earring;
++            }
+         }
+     }
+ 
+@@ -143,16 +154,20 @@ public class InventoryStorage : Storage, IInventoryStorage
+ 
+     private bool IsWearingSlot(int slot)
+     {
+-        return slot >= FirstEquippableItemSlotIndex && slot <= LastEquippableItemSlotIndex;
++        return IsEquippedSlot(slot);
+     }
+ 
+     private async ValueTask UpdateItemsOnChangeAsync(Item item, bool isEquipped)
+     {
+-        this._player.OnAppearanceChanged();
++        // earrings are not visible on the character, so the other players don't get an appearance change.
++        if (item.ItemSlot != EarringRightSlot && item.ItemSlot != EarringLeftSlot)
++        {
++            this._player.OnAppearanceChanged();
+ 
+-        await this._player.ForEachWorldObserverAsync<IAppearanceChangedPlugIn>(
+-            p => p.AppearanceChangedAsync(this._player, item, isEquipped),
+-            false).ConfigureAwait(false); // in my tests it was not needed to send the appearance to the own players client.
++            await this._player.ForEachWorldObserverAsync<IAppearanceChangedPlugIn>(
++                p => p.AppearanceChangedAsync(this._player, item, isEquipped),
++                false).ConfigureAwait(false); // in my tests it was not needed to send the appearance to the own players client.
++        }
+ 
+         if (this._player.Attributes is null)
+         {
+diff --git a/src/GameLogic/ItemPowerUpFactory.cs b/src/GameLogic/ItemPowerUpFactory.cs
+index 8ce6164..e374a2b 100644
+--- a/src/GameLogic/ItemPowerUpFactory.cs
++++ b/src/GameLogic/ItemPowerUpFactory.cs
+@@ -52,7 +52,7 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
+             yield break;
+         }
+ 
+-        if (item.ItemSlot < InventoryConstants.FirstEquippableItemSlotIndex || item.ItemSlot > InventoryConstants.LastEquippableItemSlotIndex)
++        if (!InventoryConstants.IsEquippedSlot(item.ItemSlot))
+         {
+             yield break;
+         }
+@@ -94,6 +94,21 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
+             yield return powerUp;
+         }
+ 
++        foreach (var powerUp in ItemLevelBonus.GetPowerUps(item, attributeHolder))
++        {
++            yield return powerUp;
++        }
++
++        foreach (var powerUp in GearScore.GetPowerUps(item, attributeHolder))
++        {
++            yield return powerUp;
++        }
++
++        foreach (var powerUp in ExcellentBonus.GetPowerUps(item, attributeHolder))
++        {
++            yield return powerUp;
++        }
++
+         if (this.GetPetLevel(item, attributeHolder) is { } petLevel)
+         {
+             yield return petLevel;
+@@ -263,6 +278,17 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
+                 continue;
+             }
+ 
++            // excelentes e opcoes de asa: o valor sai do tier da linha (ExcellentTiers)
++            if (ExcellentTiers.CreatePowerUps(optionLink, item, attributeHolder) is { } tiered)
++            {
++                foreach (var wrapper in tiered)
++                {
++                    yield return wrapper;
++                }
++
++                continue;
++            }
++
+             var level = option.LevelType == LevelType.ItemLevel ? item.Level : optionLink.Level;
+ 
+             var optionOfLevel = option.LevelDependentOptions?.FirstOrDefault(l => l.Level == level);
+diff --git a/src/GameLogic/ItemPriceCalculator.cs b/src/GameLogic/ItemPriceCalculator.cs
+index 5b9b589..2042149 100644
+--- a/src/GameLogic/ItemPriceCalculator.cs
++++ b/src/GameLogic/ItemPriceCalculator.cs
+@@ -437,6 +437,14 @@ public class ItemPriceCalculator
+     {
+         item.ThrowNotInitializedProperty(item.Definition is null, nameof(item.Definition));
+ 
++        // estudo (bau de joias, 10/11): joia empilhada vale o preco de uma vezes a quantidade
++        return BancoJoias.EJoia(item.Definition) ? CalculateBuyingPriceOfOne(item) * Math.Max(1, (long)item.Durability) : CalculateBuyingPriceOfOne(item);
++    }
++
++    private static long CalculateBuyingPriceOfOne(Item item)
++    {
++        item.ThrowNotInitializedProperty(item.Definition is null, nameof(item.Definition));
++
+         var definition = item.Definition!;
+         if (definition.Value > 0 && (definition.Group == 15 || definition.Group == 12))
+         {
+diff --git a/src/GameLogic/NPC/AttackableNpcBase.cs b/src/GameLogic/NPC/AttackableNpcBase.cs
+index 6ca9621..3c6d0cf 100644
+--- a/src/GameLogic/NPC/AttackableNpcBase.cs
++++ b/src/GameLogic/NPC/AttackableNpcBase.cs
+@@ -46,8 +46,17 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+         this._plugInManager = plugInManager;
+         this.MagicEffectList = new MagicEffectsList(this);
+         this.Attributes = new MonsterAttributeHolder(this);
++        if (DisputaDano.Bosses.Contains(stats.Number))
++        {
++            this.Disputa = new DisputaDano(this);
++        }
+     }
+ 
++    /// <summary>
++    /// Gets a disputa de dano (estudo, 06/11/2026): so nos bosses da casa, o resto e null.
++    /// </summary>
++    public DisputaDano? Disputa { get; }
++
+     /// <summary>
+     /// Occurs when this instance died.
+     /// </summary>
+@@ -202,6 +211,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+             }
+ 
+             this._registrations.Clear();
++            this.Disputa?.Dispose();
+         }
+ 
+         base.Dispose(managed);
+@@ -236,6 +246,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+         var killed = this.TryHit(hitInfo.TotalDamage, attacker);
+ 
+         var player = this.GetHitNotificationTarget(attacker);
++        if (player is not null && this.Disputa is { } disputa)
++        {
++            disputa.Registrar(player, hitInfo.TotalDamage);
++        }
++
+         if (player is not null)
+         {
+             if (isFinalStreakHit.HasValue)
+@@ -371,9 +386,16 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+                     selectedCharacter.StateRemainingSeconds -= (int)this.Attributes[Stats.Level];
+                 }
+ 
+-                _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
++                // disputa de dano: o drop e de quem tem mais dano acumulado, nao de quem deu o ultimo golpe
++                var dono = this.Disputa?.Lider is { SelectedCharacter: not null } lider ? lider : player;
++                _ = this.DropItemDelayedAsync(dono, experienceShares); // don't wait for completion.
+             }
+         }
++
++        if (this.Disputa is { } disputa)
++        {
++            await disputa.EncerrarAsync(this.Disputa.Lider ?? player).ConfigureAwait(false);
++        }
+     }
+ 
+     private async ValueTask RemoveFromMapAndDisposeAsync()
+@@ -496,7 +518,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
+                 dropCoordinates = this.CurrentMap.Terrain.GetRandomCoordinate(this.Position, MaximumDropDistance);
+             }
+ 
+-            var owners = killer.Party?.PartyList.AsEnumerable() ?? killer.GetAsEnumerable();
++            var owners = this.Disputa is null ? killer.Party?.PartyList.AsEnumerable() ?? killer.GetAsEnumerable() : killer.GetAsEnumerable();
+             var droppedItem = new DroppedItem(item, dropCoordinates, this.CurrentMap, null, owners);
+             await this.CurrentMap.AddAsync(droppedItem).ConfigureAwait(false);
+             await killer.GameContext.PlugInManager.NotifyPlugInsAsync<IMonsterItemDroppedPlugIn>(
+diff --git a/src/GameLogic/NPC/BasicMonsterIntelligence.cs b/src/GameLogic/NPC/BasicMonsterIntelligence.cs
+index 190f6f3..46ed703 100644
+--- a/src/GameLogic/NPC/BasicMonsterIntelligence.cs
++++ b/src/GameLogic/NPC/BasicMonsterIntelligence.cs
+@@ -16,6 +16,7 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
+ {
+     private Timer? _aiTimer;
+     private Monster? _monster;
++    private bool _voltando;
+ 
+     /// <summary>
+     /// Finalizes an instance of the <see cref="BasicMonsterIntelligence"/> class.
+@@ -166,12 +167,55 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
+             return;
+         }
+ 
++        // boss com disputa de dano (a Sephora): sem alvo, volta pro ponto dela em vez de passear
++        if (this.Monster.Disputa is not null
++            && this.Monster.Position.EuclideanDistanceTo(DisputaDano.Casa(this.Monster)) > DisputaDano.PertoDeCasa)
++        {
++            await this.Monster.WalkToAsync(DisputaDano.Casa(this.Monster)).ConfigureAwait(false);
++            return;
++        }
++
+         if (await this.IsObservedByAttackerAsync().ConfigureAwait(false))
+         {
+             await this.Monster.RandomMoveAsync().ConfigureAwait(false);
+         }
+     }
+ 
++    /// <summary>
++    /// Estudo (06/11/2026, pedido do Murilo: "faz ela voltar pro portao"): o boss com disputa de dano puxado pra mais
++    /// de <see cref="DisputaDano.Coleira"/> tiles do ponto dele larga o alvo e volta andando ate chegar perto do ponto,
++    /// sem atacar no caminho.
++    /// </summary>
++    /// <returns>true enquanto esta voltando (o tick acaba aqui).</returns>
++    private async ValueTask<bool> VoltarProPontoAsync()
++    {
++        var casa = DisputaDano.Casa(this.Monster);
++        var distancia = this.Monster.Position.EuclideanDistanceTo(casa);
++        if (distancia > DisputaDano.Coleira)
++        {
++            this._voltando = true;
++        }
++        else if (distancia <= DisputaDano.PertoDeCasa)
++        {
++            this._voltando = false;
++        }
++
++        if (!this._voltando)
++        {
++            return false;
++        }
++
++        this.CurrentTarget = null;
++        if (!await this.Monster.WalkToAsync(casa).ConfigureAwait(false))
++        {
++            // sem caminho (preso atras de alguma coisa): aparece no ponto
++            await this.Monster.MoveAsync(casa).ConfigureAwait(false);
++            this._voltando = false;
++        }
++
++        return true;
++    }
++
+     /// <summary>
+     /// Determines whether the handled monster is observed by any attacker.
+     /// </summary>
+@@ -229,6 +273,11 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
+             return;
+         }
+ 
++        if (this.Monster.Disputa is not null && await this.VoltarProPontoAsync().ConfigureAwait(false))
++        {
++            return;
++        }
++
+         this.CurrentTarget = await this.ResolveTargetAsync().ConfigureAwait(false);
+ 
+         if (this.CurrentTarget is null)
+diff --git a/src/GameLogic/NPC/Monster.cs b/src/GameLogic/NPC/Monster.cs
+index 4628f56..f7b5486 100644
+--- a/src/GameLogic/NPC/Monster.cs
++++ b/src/GameLogic/NPC/Monster.cs
+@@ -295,6 +295,23 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
+     {
+         base.OnLastObserverRemoved();
+         this._intelligence.Pause();
++
++        // boss com disputa de dano longe do ponto e ninguem olhando: aparece no ponto (parado ele nao anda)
++        if (this.Disputa is not null && this.IsAlive
++            && this.Position.EuclideanDistanceTo(DisputaDano.Casa(this)) > DisputaDano.PertoDeCasa)
++        {
++            _ = Task.Run(async () =>
++            {
++                try
++                {
++                    await this.MoveAsync(DisputaDano.Casa(this)).ConfigureAwait(false);
++                }
++                catch
++                {
++                    // mapa fechando: nasce no ponto de qualquer jeito
++                }
++            });
++        }
+     }
+ 
+     /// <inheritdoc/>
+diff --git a/src/GameLogic/Player.cs b/src/GameLogic/Player.cs
+index d0f1b6e..97657f8 100644
+--- a/src/GameLogic/Player.cs
++++ b/src/GameLogic/Player.cs
+@@ -738,6 +738,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
+             this._selectedCharacter = character;
+             await this.OnPlayerEnteredWorldAsync().ConfigureAwait(false);
+             await this.PlayerEnteredWorld.SafeInvokeAsync(this).ConfigureAwait(false);
++            await TimedEffectStore.RestoreAsync(this).ConfigureAwait(false);
+ 
+             this._appearanceData.RaiseAppearanceChanged();
+         }
+diff --git a/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs b/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs
+index b6615f4..af12b72 100644
+--- a/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs
++++ b/src/GameLogic/PlayerActions/Craftings/ThirdWingsCrafting.cs
+@@ -76,6 +76,7 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
+             {
+                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
+                 link.ItemOption = wingOption.PossibleOptions.ElementAt(type);
++                link.Level = ExcellentTiers.RollTier(Rand.GetRandomizer()); // tier da linha (ExcellentTiers)
+                 resultItem.ItemOptions.Add(link);
+             }
+         }
+diff --git a/src/GameLogic/PlayerActions/ItemConsumeActions/ApplyMagicEffectConsumeHandlerPlugIn.cs b/src/GameLogic/PlayerActions/ItemConsumeActions/ApplyMagicEffectConsumeHandlerPlugIn.cs
+index c5650c3..b569457 100644
+--- a/src/GameLogic/PlayerActions/ItemConsumeActions/ApplyMagicEffectConsumeHandlerPlugIn.cs
++++ b/src/GameLogic/PlayerActions/ItemConsumeActions/ApplyMagicEffectConsumeHandlerPlugIn.cs
+@@ -47,6 +47,20 @@ public class ApplyMagicEffectConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
+             return false;
+         }
+ 
++        if (TimedEffectStore.IsTimed(effectDefinition))
++        {
++            // Seals and scrolls of the cash shop: the durability holds the bought days, the whole item is used up.
++            var units = Math.Max(1, (int)item.Durability);
++            item.Durability = 1;
++            if (!await base.ConsumeItemAsync(player, item, targetItem, fruitUsage).ConfigureAwait(false))
++            {
++                item.Durability = units;
++                return false;
++            }
++
++            return await TimedEffectStore.ApplyAsync(player, effectDefinition, TimeSpan.FromSeconds(durationInSeconds * units)).ConfigureAwait(false);
++        }
++
+         if (player.MagicEffectList.TryGetActiveEffectOfSubType(effectDefinition.SubType) is { } existingEffect)
+         {
+             await existingEffect.DisposeAsync().ConfigureAwait(false);
+diff --git a/src/GameLogic/PlayerActions/Items/ItemBoxDroppedPlugIn.cs b/src/GameLogic/PlayerActions/Items/ItemBoxDroppedPlugIn.cs
+index b79d3b4..9565a65 100644
+--- a/src/GameLogic/PlayerActions/Items/ItemBoxDroppedPlugIn.cs
++++ b/src/GameLogic/PlayerActions/Items/ItemBoxDroppedPlugIn.cs
+@@ -5,6 +5,7 @@
+ namespace MUnique.OpenMU.GameLogic.PlayerActions.Items;
+ 
+ using System.Runtime.InteropServices;
++using MUnique.OpenMU.DataModel.Configuration.Items;
+ using MUnique.OpenMU.GameLogic.PlugIns;
+ using MUnique.OpenMU.GameLogic.Views.Character;
+ using MUnique.OpenMU.Pathfinding;
+@@ -45,6 +46,14 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
+ 
+         if (item is not null)
+         {
++            // o item excelente guarda o tier no PetExperience, que fica sem uso em item que nao e pet
++            if (TierDaCaixa(sourceItem) is { } tier
++                && item.Definition?.PetExperienceFormula is null
++                && item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.Excellent))
++            {
++                item.PetExperience = (item.PetExperience & ~0xF) | tier; // os bits de cima sao a semente do ExcellentBonus
++            }
++
+             var droppedItem = new DroppedItem(item, player.Position, player.CurrentMap!, player);
+             await player.CurrentMap!.AddAsync(droppedItem).ConfigureAwait(false);
+         }
+@@ -55,6 +64,32 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
+         }
+     }
+ 
++    /// <summary>
++    /// Tier do excelente que sai da caixa: Box of Kundun +1..+5 (14,11 nivel 8 a 12) e Box of Weapon +1..+5 (14,154 nivel 8 a 12)
++    /// valem o +N; a Box of Necklace (14,155) e unica e sorteia 1 a 5 (35, 30, 20, 10 e 5 %).
++    /// </summary>
++    internal static int? TierDaCaixa(Item caixa)
++    {
++        var d = caixa.Definition!;
++        if (d.Group != 14)
++        {
++            return null;
++        }
++
++        if (d.Number is 11 or 154 && caixa.Level is >= 8 and <= 12)
++        {
++            return caixa.Level - 7;
++        }
++
++        if (d.Number == 155)
++        {
++            var r = Random.Shared.Next(100);
++            return r < 35 ? 1 : r < 65 ? 2 : r < 85 ? 3 : r < 95 ? 4 : 5;
++        }
++
++        return null;
++    }
++
+     private async ValueTask ShowDropEffectAsync(Player player, ItemDropEffect dropEffect)
+     {
+         if (dropEffect == ItemDropEffect.Swirl)
+diff --git a/src/GameLogic/PlayerActions/Items/MoveItemAction.cs b/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
+index bd974dc..a3c9774 100644
+--- a/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
++++ b/src/GameLogic/PlayerActions/Items/MoveItemAction.cs
+@@ -154,7 +154,7 @@ public class MoveItemAction
+ 
+     private async ValueTask MoveNormalAsync(Player player, Storages fromStorage, byte fromSlot, Storages toStorage, byte toSlot, IStorage fromItemStorage, Item item, IStorage toItemStorage)
+     {
+-        var wasEquipped = fromItemStorage == player.Inventory && fromSlot <= LastEquippableItemSlotIndex;
++        var wasEquipped = fromItemStorage == player.Inventory && IsEquippedSlot(fromSlot);
+         await fromItemStorage.RemoveItemAsync(item).ConfigureAwait(false);
+         var wasAdded = await toItemStorage.AddItemAsync(toSlot, item).ConfigureAwait(false);
+         if (!wasAdded || (wasEquipped && !this.CompliesWithMapRequirements(player)))
+@@ -295,7 +295,7 @@ public class MoveItemAction
+         }
+ 
+         var storage = toStorage.Storage;
+-        if (toStorage.Storage == player.Inventory && toSlot <= LastEquippableItemSlotIndex)
++        if (toStorage.Storage == player.Inventory && IsEquippedSlot(toSlot))
+         {
+             var itemDefinition = item.Definition;
+             if (storage.GetItem(toSlot) != null || itemDefinition?.ItemSlot is null)
+diff --git a/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs b/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs
+index 6929f98..56a2564 100644
+--- a/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs
++++ b/src/GameLogic/PlayerActions/Items/SimpleItemCraftingHandler.cs
+@@ -199,6 +199,11 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
+                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
+                 link.ItemOption = optionDefinition.PossibleOptions
+                     .Except(resultItem.ItemOptions.Select(io => io.ItemOption)).SelectRandom();
++                if (ExcellentTiers.HasTier(link.ItemOption))
++                {
++                    link.Level = ExcellentTiers.RollTier(Rand.GetRandomizer());
++                }
++
+                 resultItem.ItemOptions.Add(link);
+                 if (resultItem.Definition.Skill != null)
+                 {
+@@ -206,6 +211,8 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
+                     resultItem.HasSkill = true;
+                 }
+             }
++
++            ExcellentBonus.Roll(resultItem, Rand.GetRandomizer());
+         }
+     }
+ 
+diff --git a/src/GameLogic/PlugIns/ChatCommands/CastleSiegeStateChatCommandPlugIn.cs b/src/GameLogic/PlugIns/ChatCommands/CastleSiegeStateChatCommandPlugIn.cs
+new file mode 100644
+index 0000000..c857c48
+--- /dev/null
++++ b/src/GameLogic/PlugIns/ChatCommands/CastleSiegeStateChatCommandPlugIn.cs
+@@ -0,0 +1,44 @@
++// <copyright file="CastleSiegeStateChatCommandPlugIn.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameLogic.PlugIns.ChatCommands;
++
++using System.Runtime.InteropServices;
++using MUnique.OpenMU.DataModel.Configuration;
++using MUnique.OpenMU.GameLogic.CastleSiege;
++using MUnique.OpenMU.PlugIns;
++
++/// <summary>
++/// A chat command for game masters of the local test server: "/csestado N" forces the castle siege
++/// into the state N (0 Idle1, 1 RegisterGuild, 2 Idle2, 3 RegisterMark, 4 Idle3, 5 Notify, 6 Ready, 7 Start, 8 End, 9 EndCycle).
++/// </summary>
++[Guid("6C0E2B71-94D3-4A8F-B5E2-1D7A3C9F8E40")]
++[PlugIn]
++[Display(Name = "Castle siege state chat command", Description = "Forces the castle siege state: /csestado N")]
++[ChatCommandHelp(Command, CharacterStatus.GameMaster)]
++public class CastleSiegeStateChatCommandPlugIn : IChatCommandPlugIn
++{
++    private const string Command = "/csestado";
++
++    /// <inheritdoc />
++    public string Key => Command;
++
++    /// <inheritdoc />
++    public CharacterStatus MinCharacterStatusRequirement => CharacterStatus.GameMaster;
++
++    /// <inheritdoc />
++    public async ValueTask HandleCommandAsync(Player player, string command)
++    {
++        var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
++        if (parts.Length < 2 || !byte.TryParse(parts[1], out var value) || !Enum.IsDefined((CastleSiegeState)value)
++            || player.GameContext.PlugInManager.GetActivePlugInsOf<IPeriodicTaskPlugIn>().OfType<CastleSiegePlugIn>().FirstOrDefault() is not { } plugIn)
++        {
++            await player.ShowBlueMessageAsync("/csestado 0..9").ConfigureAwait(false);
++            return;
++        }
++
++        plugIn.ForceState((CastleSiegeState)value);
++        await player.ShowBlueMessageAsync($"Castle siege -> {(CastleSiegeState)value}").ConfigureAwait(false);
++    }
++}
+diff --git a/src/GameLogic/PlugIns/ChatCommands/ItemChatCommandPlugIn.cs b/src/GameLogic/PlugIns/ChatCommands/ItemChatCommandPlugIn.cs
+index 1c5d7a6..b24bccf 100644
+--- a/src/GameLogic/PlugIns/ChatCommands/ItemChatCommandPlugIn.cs
++++ b/src/GameLogic/PlugIns/ChatCommands/ItemChatCommandPlugIn.cs
+@@ -142,6 +142,7 @@ public class ItemChatCommandPlugIn : ChatCommandPlugInBase<ItemChatCommandArgs>
+ 
+             // every excellent item has skill (if is in item definition)
+             item.HasSkill = appliedOptions > 0 && item.Definition.Skill != null;
++            ExcellentBonus.Roll(item, Rand.GetRandomizer());
+         }
+     }
+ 
+diff --git a/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs b/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs
+index dd26265..1a94349 100644
+--- a/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs
++++ b/src/GameLogic/PlugIns/InvasionEvents/BaseInvasionPlugIn.cs
+@@ -46,6 +46,12 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+     /// </summary>
+     protected virtual ushort? AnnouncedMonsterId => null;
+ 
++    /// <summary>
++    /// Gets a value indicating whether the start/end broadcast names every map that got monsters this run,
++    /// in the order of the configured mobs (the first one is also the map of the map-event UI).
++    /// </summary>
++    protected virtual bool AnnounceAllMaps => false;
++
+     /// <inheritdoc />
+     public virtual async ValueTask ObjectAddedToMapAsync(GameMap map, ILocateable addedObject)
+     {
+@@ -140,6 +146,7 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+             if (gameContext.Configuration.Monsters.FirstOrDefault(m => m.Number == spawn.MonsterId) is { } monsterDefinition)
+             {
+                 await this.CreateMonstersAsync(gameContext, logger, gameMap, monsterDefinition, spawn.Count, spawn.AnnounceDeath, spawn.X, spawn.Y).ConfigureAwait(false);
++                logger.LogInformation("Invasao: {Quantos} x {Monstro} em {Mapa}", spawn.Count, monsterDefinition.Designation.ToString()?.Split('|')[0], gameMap.Definition.Name.ToString()?.Split('|')[0]);
+             }
+             else
+             {
+@@ -422,9 +429,12 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+             }
+             else
+             {
+-                var randomMapId = mob.MapIds.Count == 1
+-                    ? mob.MapIds[0]
+-                    : mob.MapIds[Rand.NextInt(0, mob.MapIds.Count)];
++                // um mapa por tipo de monstro: sorteia entre os que nenhum outro tipo pegou nesta rodada (se todos ja foram, entre todos)
++                var livres = mob.MapIds.Where(m => !state.SelectedMaps.Values.Contains(m)).ToList();
++                var opcoes = livres.Count > 0 ? livres : mob.MapIds;
++                var randomMapId = opcoes.Count == 1
++                    ? opcoes[0]
++                    : opcoes[Rand.NextInt(0, opcoes.Count)];
+ 
+                 state.RegisterMap(randomMapId, mob.MonsterId);
+             }
+@@ -447,6 +457,14 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
+             return;
+         }
+ 
++        if (this.AnnounceAllMaps)
++        {
++            state.SetAnnouncedMaps(this.Configuration!.Mobs
++                .Select(m => state.SelectedMaps.TryGetValue(m.MonsterId, out var id) ? (ushort?)id : null)
++                .OfType<ushort>().Distinct().ToList());
++            return;
++        }
++
+         var announcedMaps = this.GetAnnouncedMaps(state);
+         if (announcedMaps.Count > 0)
+         {
+diff --git a/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs b/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs
+index 249913e..8ca95b5 100644
+--- a/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs
++++ b/src/GameLogic/PlugIns/InvasionEvents/GoldenInvasionPlugIn.cs
+@@ -29,6 +29,10 @@ public sealed class GoldenInvasionPlugIn : SimpleInvasionPlugIn
+     /// <inheritdoc />
+     protected override ushort? AnnouncedMonsterId => InvasionMonsters.GoldenDragon;
+ 
++    /// <inheritdoc />
++    /// <remarks>Cada dourado nasce num mapa (08/11): o aviso diz todos.</remarks>
++    protected override bool AnnounceAllMaps => true;
++
+     /// <inheritdoc />
+     protected override IReadOnlyList<ushort>? EventDisplayMapIds => [InvasionMaps.Lorencia, InvasionMaps.Noria, InvasionMaps.Devias];
+ }
+\ No newline at end of file
+diff --git a/src/GameServer/GameServer.cs b/src/GameServer/GameServer.cs
+index 2804226..121c6de 100644
+--- a/src/GameServer/GameServer.cs
++++ b/src/GameServer/GameServer.cs
+@@ -407,8 +407,9 @@ public sealed class GameServer : IGameServer, IDisposable, IAsyncDisposable, IGa
+     /// <inheritdoc/>
+     public async ValueTask GuildDeletedAsync(uint guildId)
+     {
+-        await this._gameContext.RemoveGuildAsync(guildId).ConfigureAwait(false);
++        // estudo: tira os jogadores antes de apagar a lista deles (na ordem de cima ninguem saia da guilda)
+         await this._gameContext.ForEachGuildPlayerAsync(guildId, p => this.RemovePlayerFromGuildAsync(p, false).AsTask()).ConfigureAwait(false);
++        await this._gameContext.RemoveGuildAsync(guildId).ConfigureAwait(false);
+ 
+         //// todo: alliance things?
+     }
+diff --git a/src/GameServer/MessageHandler/CastleSiege/CastleSiegeHuntZoneToggleHandlerPlugIn.cs b/src/GameServer/MessageHandler/CastleSiege/CastleSiegeHuntZoneToggleHandlerPlugIn.cs
+index e218f09..bfad156 100644
+--- a/src/GameServer/MessageHandler/CastleSiege/CastleSiegeHuntZoneToggleHandlerPlugIn.cs
++++ b/src/GameServer/MessageHandler/CastleSiege/CastleSiegeHuntZoneToggleHandlerPlugIn.cs
+@@ -32,8 +32,10 @@ internal sealed class CastleSiegeHuntZoneToggleHandlerPlugIn : ISubPacketHandler
+     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
+     {
+         if (packet.Length < CastleSiegeHuntingZoneEntranceSetting.Length
+-            || player.OpenedNpc?.Definition.Number != SeniorNumber)
++            || (player.OpenedNpc?.Definition.Number != SeniorNumber
++                && player.OpenedNpc?.Definition.Number != GameLogic.CastleSiege.CastleSiegeGatekeeperTalkPlugIn.GatekeeperNumber))
+         {
++            // estudo (rodada 25): o mestre tambem abre a entrada pelo Gatekeeper (CUIGateKeeper::SendPublicSetting)
+             return;
+         }
+ 
+diff --git a/src/GameServer/MessageHandler/CastleSiege/CastleSiegeStatusHandlerPlugIn.cs b/src/GameServer/MessageHandler/CastleSiege/CastleSiegeStatusHandlerPlugIn.cs
+new file mode 100644
+index 0000000..0172a61
+--- /dev/null
++++ b/src/GameServer/MessageHandler/CastleSiege/CastleSiegeStatusHandlerPlugIn.cs
+@@ -0,0 +1,73 @@
++// <copyright file="CastleSiegeStatusHandlerPlugIn.cs" company="MUnique">
++// Licensed under the MIT License. See LICENSE file in the project root for full license information.
++// </copyright>
++
++namespace MUnique.OpenMU.GameServer.MessageHandler.CastleSiege;
++
++using System.Runtime.InteropServices;
++using MUnique.OpenMU.DataModel.Configuration;
++using MUnique.OpenMU.GameLogic;
++using MUnique.OpenMU.GameServer.RemoteView;
++using MUnique.OpenMU.Network.Packets.ClientToServer;
++using MUnique.OpenMU.Network.Packets.ServerToClient;
++using MUnique.OpenMU.PlugIns;
++
++/// <summary>
++/// Handles the castle siege status request (C1 B2 00), which the client sends after the guardsman window (0x0D) opened.
++/// </summary>
++[PlugIn]
++[Display(Name = "Castle Siege status handler", Description = "Answers C1 B2 00 with the siege state, the dates and the castle owner.")]
++[Guid("2F4B8C1D-6E3A-4B7F-9D05-8A1C3E6B5F72")]
++[BelongsToGroup(CastleSiegeGroupHandlerPlugIn.GroupKey)]
++internal class CastleSiegeStatusHandlerPlugIn : ISubPacketHandlerPlugIn
++{
++    /// <inheritdoc/>
++    public bool IsEncryptionExpected => false;
++
++    /// <inheritdoc/>
++    public byte Key => CastleSiegeStatusRequest.SubCode;
++
++    /// <inheritdoc/>
++    public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
++    {
++        var context = CastleSiegeHandlerContext.Get(player);
++        if (context is not { Configuration.Enabled: true })
++        {
++            await (player as RemotePlayer)!.Connection.SendCastleSiegeStatusResponseAsync(0, default(MUnique.OpenMU.Network.Packets.ServerToClient.CastleSiegeState), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, string.Empty, string.Empty, 0).ConfigureAwait(false);
++            return;
++        }
++
++        // siege start: the start of the Start state of this cycle (walks the schedule from the current state)
++        var siegeStart = context.StateStartTimeUtc;
++        if (context.CurrentState < MUnique.OpenMU.DataModel.Configuration.CastleSiegeState.Start)
++        {
++            siegeStart = context.StateEndTimeUtc;
++            var state = context.Schedule.GetNextState(context.CurrentState);
++            for (var i = 0; i < 10 && state != MUnique.OpenMU.DataModel.Configuration.CastleSiegeState.Start; i++)
++            {
++                siegeStart += context.Schedule.GetDuration(state);
++                state = context.Schedule.GetNextState(state);
++            }
++        }
++
++        var guildName = string.Empty;
++        if (context.SiegeData is { IsOccupied: true, OwnerGuildId: { } ownerGuildId } && player.GameContext is IGameServerContext gameServerContext)
++        {
++            guildName = await gameServerContext.GuildServer.GetPersistentGuildNameAsync(ownerGuildId).ConfigureAwait(false) ?? string.Empty;
++        }
++
++        var start = context.StateStartTimeUtc.ToLocalTime();
++        var end = context.StateEndTimeUtc.ToLocalTime();
++        var siege = siegeStart.ToLocalTime();
++        var remaining = (uint)Math.Max(0, (context.StateEndTimeUtc - DateTime.UtcNow).TotalSeconds);
++        await (player as RemotePlayer)!.Connection.SendCastleSiegeStatusResponseAsync(
++            1,
++            (MUnique.OpenMU.Network.Packets.ServerToClient.CastleSiegeState)(byte)context.CurrentState,
++            (ushort)start.Year, (byte)start.Month, (byte)start.Day, (byte)start.Hour, (byte)start.Minute,
++            (ushort)end.Year, (byte)end.Month, (byte)end.Day, (byte)end.Hour, (byte)end.Minute,
++            (ushort)siege.Year, (byte)siege.Month, (byte)siege.Day, (byte)siege.Hour, (byte)siege.Minute,
++            guildName,
++            string.Empty,
++            remaining).ConfigureAwait(false);
++    }
++}
+diff --git a/src/GameServer/MessageHandler/CastleSiege/CastleSiegeTaxChangeHandlerPlugIn.cs b/src/GameServer/MessageHandler/CastleSiege/CastleSiegeTaxChangeHandlerPlugIn.cs
+index 6d3eebd..4df58fd 100644
+--- a/src/GameServer/MessageHandler/CastleSiege/CastleSiegeTaxChangeHandlerPlugIn.cs
++++ b/src/GameServer/MessageHandler/CastleSiege/CastleSiegeTaxChangeHandlerPlugIn.cs
+@@ -32,13 +32,20 @@ internal sealed class CastleSiegeTaxChangeHandlerPlugIn : ISubPacketHandlerPlugI
+     /// <inheritdoc />
+     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
+     {
+-        if (packet.Length < CastleSiegeTaxChangeRequest.Length
+-            || player.OpenedNpc?.Definition.Number != SeniorNumber)
++        if (packet.Length < CastleSiegeTaxChangeRequest.Length)
+         {
+             return;
+         }
+ 
+         var request = new CastleSiegeTaxChangeRequest(packet);
++
++        // estudo (rodada 25): o preco da Land of Trials (tipo 3) o mestre muda pelo Gatekeeper (CUIGateKeeper::SendEnteranceFee)
++        var npc = player.OpenedNpc?.Definition.Number;
++        if (npc != SeniorNumber
++            && !(npc == GameLogic.CastleSiege.CastleSiegeGatekeeperTalkPlugIn.GatekeeperNumber && (byte)request.TaxType == (byte)TaxType.HuntZone))
++        {
++            return;
++        }
+         _ = await this._action.ChangeAsync(
+                 player,
+                 CastleSiegeHandlerContext.Get(player),
+diff --git a/src/GameServer/MessageHandler/ChatCommandGroupHandlerPlugIn.cs b/src/GameServer/MessageHandler/ChatCommandGroupHandlerPlugIn.cs
+index 7082014..20b8643 100644
+--- a/src/GameServer/MessageHandler/ChatCommandGroupHandlerPlugIn.cs
++++ b/src/GameServer/MessageHandler/ChatCommandGroupHandlerPlugIn.cs
+@@ -16,7 +16,8 @@ using MUnique.OpenMU.PlugIns;
+ [PlugIn]
+ [Display(Name = nameof(PlugInResources.ChatCommandGroupHandlerPlugIn_Name), Description = nameof(PlugInResources.ChatCommandGroupHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
+ [Guid("2F1B5B26-2E22-4E7D-9C8B-1C6E5B7A9D40")]
+-[MinimumClient(106, 3, ClientLanguage.Invariant)]
++// estudo (rodada 25): o cliente S6 daqui tambem tem a janela de comandos (tecla J)
++[MinimumClient(6, 0, ClientLanguage.Invariant)]
+ internal class ChatCommandGroupHandlerPlugIn : GroupPacketHandlerPlugIn
+ {
+     /// <summary>
+diff --git a/src/GameServer/MessageHandler/ChatCommandListRequestHandlerPlugIn.cs b/src/GameServer/MessageHandler/ChatCommandListRequestHandlerPlugIn.cs
+index bbdcda8..11d0d6a 100644
+--- a/src/GameServer/MessageHandler/ChatCommandListRequestHandlerPlugIn.cs
++++ b/src/GameServer/MessageHandler/ChatCommandListRequestHandlerPlugIn.cs
+@@ -18,7 +18,8 @@ using MUnique.OpenMU.PlugIns;
+ [PlugIn]
+ [Display(Name = nameof(PlugInResources.ChatCommandListRequestHandlerPlugIn_Name), Description = nameof(PlugInResources.ChatCommandListRequestHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
+ [Guid("B1E3C0F5-5D6A-4E52-9A73-8C0F1D2B4A66")]
+-[MinimumClient(106, 3, ClientLanguage.Invariant)]
++// estudo (rodada 25): o cliente S6 daqui tambem tem a janela de comandos (tecla J)
++[MinimumClient(6, 0, ClientLanguage.Invariant)]
+ [BelongsToGroup(ChatCommandGroupHandlerPlugIn.GroupKey)]
+ internal class ChatCommandListRequestHandlerPlugIn : ISubPacketHandlerPlugIn
+ {
+diff --git a/src/GameServer/RemoteView/ChatCommandListViewPlugIn.cs b/src/GameServer/RemoteView/ChatCommandListViewPlugIn.cs
+index b444137..21cdc9c 100644
+--- a/src/GameServer/RemoteView/ChatCommandListViewPlugIn.cs
++++ b/src/GameServer/RemoteView/ChatCommandListViewPlugIn.cs
+@@ -20,7 +20,8 @@ using MUnique.OpenMU.PlugIns;
+ [PlugIn]
+ [Display(Name = nameof(PlugInResources.ChatCommandListViewPlugIn_Name), Description = nameof(PlugInResources.ChatCommandListViewPlugIn_Description), ResourceType = typeof(PlugInResources))]
+ [Guid("6E9E4C1E-9C2A-4C7E-9F5B-0B0A2E2E51D7")]
+-[MinimumClient(106, 3, ClientLanguage.Invariant)]
++// estudo (rodada 25): o cliente S6 daqui tambem tem a janela de comandos (tecla J)
++[MinimumClient(6, 0, ClientLanguage.Invariant)]
+ public class ChatCommandListViewPlugIn : IChatCommandListViewPlugIn
+ {
+     private readonly RemotePlayer _player;
+diff --git a/src/GameServer/RemoteView/ItemSerializer.cs b/src/GameServer/RemoteView/ItemSerializer.cs
+index eb9747d..f133f2b 100644
+--- a/src/GameServer/RemoteView/ItemSerializer.cs
++++ b/src/GameServer/RemoteView/ItemSerializer.cs
+@@ -114,6 +114,43 @@ public class ItemSerializer : IItemSerializer
+         target[6] = (byte)(GetHarmonyByte(item) | GetSocketBonusByte(item));
+         SetSocketBytes(target.Slice(7, MaximumSockets), item);
+ 
++        // Tiers dos excelentes e das opcoes de asa (ExcellentTiers): item sem socket leva 3 bits por linha
++        // (numero 1..6 da opcao, bits 3*(n-1)) nos bytes 8..10, big endian; 7 = sem linha. O cliente Godot le.
++        if (item.SocketCount == 0 && item.Definition.MaximumSockets == 0)
++        {
++            var bits = 0xFFFFFF;
++            foreach (var link in item.ItemOptions)
++            {
++                if (ExcellentTiers.HasTier(link.ItemOption) && link.ItemOption!.Number is >= 1 and <= 6)
++                {
++                    var shift = 3 * (link.ItemOption.Number - 1);
++                    bits = (bits & ~(7 << shift)) | (ExcellentTiers.TierOf(link) << shift);
++                }
++            }
++
++            target[8] = (byte)(bits >> 16);
++            target[9] = (byte)(bits >> 8);
++            target[10] = (byte)bits;
++        }
++
++        // Tier do item excelente da Box of Kundun (bits 0..3 do PetExperience): item sem socket leva 0xE0 | tier no
++        // ultimo byte (o cliente Godot le). Com a semente do ExcellentBonus: os 6 bits de cima dos bytes 8..10 e o
++        // ultimo byte levam v = tier da caixa * 2048 + semente (bits de cima = v >> 8, nunca 0x3F; ultimo byte = v & 0xFF).
++        if (item.SocketCount == 0 && item.Definition.MaximumSockets == 0 && item.Definition.PetExperienceFormula is null)
++        {
++            var kundun = item.PetExperience & 0xF;
++            if (ExcellentBonus.SeedOf(item) is { } seed)
++            {
++                var v = (Math.Min(kundun, 5) << 11) | seed;
++                target[8] = (byte)((target[8] & 0x03) | ((v >> 8) << 2));
++                target[7 + MaximumSockets - 1] = (byte)v;
++            }
++            else if (kundun is >= 1 and <= 15)
++            {
++                target[7 + MaximumSockets - 1] = (byte)(0xE0 | kundun);
++            }
++        }
++
+         return this.NeededSpace;
+     }
+ 
+diff --git a/src/GameServer/RemoteView/MasterSkillExtensions.cs b/src/GameServer/RemoteView/MasterSkillExtensions.cs
+index c6e115f..961fc0f 100644
+--- a/src/GameServer/RemoteView/MasterSkillExtensions.cs
++++ b/src/GameServer/RemoteView/MasterSkillExtensions.cs
+@@ -46,6 +46,7 @@ public static class MasterSkillExtensions
+                 { 358, 87 },
+                 { 359, 88 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 378, 41 },
+                 { 379, 42 },
+                 { 380, 43 },
+@@ -116,6 +117,7 @@ public static class MasterSkillExtensions
+                 { 360, 89 },
+                 { 361, 90 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+             }
+         },
+         {
+@@ -143,6 +145,7 @@ public static class MasterSkillExtensions
+                 { 358, 87 },
+                 { 359, 88 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 413, 41 },
+                 { 414, 43 },
+                 { 415, 44 },
+@@ -195,6 +198,7 @@ public static class MasterSkillExtensions
+                 { 359, 88 },
+                 { 361, 90 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 397, 79 },
+                 { 398, 80 },
+                 { 400, 83 },
+@@ -240,6 +244,7 @@ public static class MasterSkillExtensions
+                 { 359, 88 },
+                 { 361, 91 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 508, 41 },
+                 { 509, 42 },
+                 { 510, 43 },
+@@ -288,6 +293,7 @@ public static class MasterSkillExtensions
+                 { 358, 87 },
+                 { 359, 88 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 448, 41 },
+                 { 449, 42 },
+                 { 450, 43 },
+@@ -348,6 +354,7 @@ public static class MasterSkillExtensions
+                 { 606, 88 },
+                 { 607, 90 },
+                 { 608, 92 },
++                { 614, 94 }, // dano duplo do IGCN (rank 6)
+             }
+         },
+     };
+diff --git a/src/GameServer/RemoteView/NPC/OpenNpcWindowPlugIn.cs b/src/GameServer/RemoteView/NPC/OpenNpcWindowPlugIn.cs
+index cae0722..1b80473 100644
+--- a/src/GameServer/RemoteView/NPC/OpenNpcWindowPlugIn.cs
++++ b/src/GameServer/RemoteView/NPC/OpenNpcWindowPlugIn.cs
+@@ -62,6 +62,7 @@ public class OpenNpcWindowPlugIn : IOpenNpcWindowPlugIn
+             NpcWindow.PetTrainer => NpcWindowResponse.NpcWindow.PetTrainer,
+             NpcWindow.Lahap => NpcWindowResponse.NpcWindow.Lahap,
+             NpcWindow.CastleSeniorNPC => NpcWindowResponse.NpcWindow.CastleSeniorNPC,
++            NpcWindow.CastleGuardsmanNPC => NpcWindowResponse.NpcWindow.CastleGuardsmanNPC,
+             NpcWindow.ElphisRefinery => NpcWindowResponse.NpcWindow.ElphisRefinery,
+             NpcWindow.RefineStoneMaking => NpcWindowResponse.NpcWindow.RefineStoneMaking,
+             NpcWindow.RemoveJohOption => NpcWindowResponse.NpcWindow.RemoveJohOption,
+diff --git a/src/GameServer/RemoteView/RemotePlayer.cs b/src/GameServer/RemoteView/RemotePlayer.cs
+index 5fefa26..b3134f4 100644
+--- a/src/GameServer/RemoteView/RemotePlayer.cs
++++ b/src/GameServer/RemoteView/RemotePlayer.cs
+@@ -24,6 +24,15 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
+ 
+     private ClientVersion _clientVersion;
+ 
++    /// <summary>
++    /// Initializes static members of the <see cref="RemotePlayer"/> class.
++    /// Estudo (06/11/2026): a disputa de dano do boss manda a barra (C1 FA) por aqui.
++    /// </summary>
++    static RemotePlayer()
++    {
++        MUnique.OpenMU.GameLogic.NPC.DisputaDano.EnviarCru = (p, bytes) => p is RemotePlayer { Connection: { } c } ? EnviarCruAsync(c, bytes) : ValueTask.CompletedTask;
++    }
++
+     /// <summary>
+     /// Initializes a new instance of the <see cref="RemotePlayer"/> class.
+     /// </summary>
+@@ -220,4 +229,15 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
+ 
+         return string.Empty;
+     }
+-}
+\ No newline at end of file
++
++    private static async ValueTask EnviarCruAsync(IConnection connection, byte[] bytes)
++    {
++        int Escrever()
++        {
++            bytes.CopyTo(connection.Output.GetSpan(bytes.Length)[..bytes.Length]);
++            return bytes.Length;
++        }
++
++        await connection.SendAsync(Escrever).ConfigureAwait(false);
++    }
++}
+diff --git a/src/GameServer/RemoteView/World/DeActivateMagicEffectPlugIn.cs b/src/GameServer/RemoteView/World/DeActivateMagicEffectPlugIn.cs
+index 735ab77..4932f87 100644
+--- a/src/GameServer/RemoteView/World/DeActivateMagicEffectPlugIn.cs
++++ b/src/GameServer/RemoteView/World/DeActivateMagicEffectPlugIn.cs
+@@ -77,6 +77,16 @@ public class DeActivateMagicEffectPlugIn : IActivateMagicEffectPlugIn, IDeactiva
+                     effectWasSent = true;
+                 }
+             }
++
++            if (!effectWasSent && TimedEffectStore.IsTimed(effect.Definition))
++            {
++                // Seals, scrolls and the VIP of the cash shop: the client shows the remaining time of the buff.
++                var effectType = effect.Definition.PowerUpDefinitions.Any(p => p.TargetAttribute == Stats.ItemDropRate)
++                    ? EffectItemConsumption.EffectType.DropRate
++                    : EffectItemConsumption.EffectType.ExperienceRate;
++                await this._player.Connection.SendEffectItemConsumptionAsync(EffectItemConsumption.EffectOrigin.CashShopItem, effectType, EffectItemConsumption.EffectAction.Add, (uint)duration.TotalSeconds, (byte)effect.Definition.Number).ConfigureAwait(false);
++                effectWasSent = true;
++            }
+         }
+ 
+         if (!effectWasSent)
+diff --git a/src/Network/Listener.cs b/src/Network/Listener.cs
+index a998260..c76e8e9 100644
+--- a/src/Network/Listener.cs
++++ b/src/Network/Listener.cs
+@@ -23,6 +23,9 @@ public class Listener
+     private readonly ILoggerFactory _loggerFactory;
+     private TcpListener? _clientListener;
+ 
++    // Estudo: com OPENMU_SOCKET_DIR, escuta num socket Unix (<dir>/<porta>) em vez de TCP.
++    private Socket? _unixListener;
++
+     /// <summary>
+     /// Initializes a new instance of the <see cref="Listener" /> class.
+     /// </summary>
+@@ -53,7 +56,7 @@ public class Listener
+     /// <summary>
+     /// Gets a value indicating whether this listener is bound to a specific local port.
+     /// </summary>
+-    public bool IsBound => this._clientListener?.Server.IsBound ?? false;
++    public bool IsBound => this._unixListener?.IsBound ?? this._clientListener?.Server.IsBound ?? false;
+ 
+     /// <summary>
+     /// Starts the tcp listener and begins to accept connections.
+@@ -61,6 +64,17 @@ public class Listener
+     /// <param name="backlog">The maximum length of the pending connections queue.</param>
+     public void Start(int backlog = (int)SocketOptionName.MaxConnections)
+     {
++        if (Environment.GetEnvironmentVariable("OPENMU_SOCKET_DIR") is { Length: > 0 } dir)
++        {
++            var path = System.IO.Path.Combine(dir, this._port.ToString());
++            System.IO.File.Delete(path);
++            this._unixListener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
++            this._unixListener.Bind(new UnixDomainSocketEndPoint(path));
++            this._unixListener.Listen(backlog);
++            _ = this.AcceptUnixAsync(this._unixListener);
++            return;
++        }
++
+         this._clientListener = new TcpListener(IPAddress.Any, this._port);
+         this._clientListener.Start(backlog);
+         this._clientListener.BeginAcceptSocket(this.OnAccept, null);
+@@ -72,6 +86,7 @@ public class Listener
+     public void Stop()
+     {
+         this._clientListener?.Stop();
++        this._unixListener?.Dispose();
+     }
+ 
+     /// <summary>
+@@ -94,6 +109,35 @@ public class Listener
+         return this._encryptorCreator?.Invoke(writer);
+     }
+ 
++    private async Task AcceptUnixAsync(Socket listener)
++    {
++        while (true)
++        {
++            Socket socket;
++            try
++            {
++                socket = await listener.AcceptAsync().ConfigureAwait(false);
++            }
++            catch (Exception)
++            {
++                return;
++            }
++
++            try
++            {
++                var connection = this.CreateConnection(socket);
++                if (this.ClientAccepted is { } clientAccepted)
++                {
++                    await clientAccepted.Invoke(new ClientAcceptedEventArgs(connection)).ConfigureAwait(false);
++                }
++            }
++            catch (Exception ex)
++            {
++                this._logger.LogError(ex, "Unexpected error accepting a unix socket client.");
++            }
++        }
++    }
++
+     private IConnection CreateConnection(Socket clientSocket)
+     {
+         var socketConnection = SocketConnection.Create(clientSocket);
+diff --git a/src/Network/Packets/ServerToClient/ServerToClientPackets.cs b/src/Network/Packets/ServerToClient/ServerToClientPackets.cs
+index 271ec4b..b0146ba 100644
+--- a/src/Network/Packets/ServerToClient/ServerToClientPackets.cs
++++ b/src/Network/Packets/ServerToClient/ServerToClientPackets.cs
+@@ -10685,6 +10685,11 @@ public readonly struct NpcWindowResponse
+         /// </summary>
+             CastleSeniorNPC = 12,
+ 
++        /// <summary>
++        /// The castle siege guardsman window, the client asks the status (C1 B2 00).
++        /// </summary>
++            CastleGuardsmanNPC = 13,
++
+         /// <summary>
+         /// The elphis refinery window.
+         /// </summary>
+diff --git a/src/Network/Packets/ServerToClient/ServerToClientPackets.xml b/src/Network/Packets/ServerToClient/ServerToClientPackets.xml
+index a49eec4..ed52639 100644
+--- a/src/Network/Packets/ServerToClient/ServerToClientPackets.xml
++++ b/src/Network/Packets/ServerToClient/ServerToClientPackets.xml
+@@ -3923,6 +3923,11 @@
+               <Description>The castle senior window.</Description>
+               <Value>12</Value>
+             </EnumValue>
++            <EnumValue>
++              <Name>CastleGuardsmanNPC</Name>
++              <Description>The castle siege guardsman window, the client asks the status (C1 B2 00).</Description>
++              <Value>13</Value>
++            </EnumValue>
+             <EnumValue>
+               <Name>ElphisRefinery</Name>
+               <Description>The elphis refinery window.</Description>
+diff --git a/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs b/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs
+index d3c9e2d..9919f84 100644
+--- a/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs
++++ b/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs
+@@ -449,6 +449,10 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.CreateSkill(SkillNumber.IncreaseMinimumAttackPower, LocalizedString.FromResource(() => SkillNames.IncreaseMinimumAttackPower), CharacterClasses.FistMaster, damage: 22, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RecoverManaMonsterKills, LocalizedString.FromResource(() => SkillNames.RecoverManaMonsterKills), CharacterClasses.FistMaster, damage: 6, skillType: SkillType.PassiveBoost);
+ 
++        // Dano duplo do IGCN (a master definition fica no fim de InitializeMasterSkillData)
++        this.CreateSkill(SkillNumber.Incdoubledamagerate, "Increases double damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
++        this.CreateSkill(SkillNumber.IncreaseDoubleDamageChance, "Increase Double Damage Chance", CharacterClasses.FistMaster, damage: 1, skillType: SkillType.PassiveBoost);
++
+         this.InitializeEffects();
+         this.MapSkillsToEffects();
+         this.InitializeMasterSkillData();
+@@ -475,7 +479,6 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.CreateSkill(SkillNumber.RestoresallMana, "Restores all Mana", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RestoresallHp, "Restores all HP", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.Incexcdamagerate, "Inc exc damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+-        this.CreateSkill(SkillNumber.Incdoubledamagerate, "Inc double damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncchanceofignoreDef, "Inc chance of ignore Def", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RestoresallSd, "Restores all SD", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.Inctripledamagerate, "Inc triple damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+@@ -571,7 +574,6 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.CreateSkill(SkillNumber.RecoverManaFully, "Recover Mana Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RecoversHpFully, "Recovers HP Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncreaseExcDamageChance, "Increase Exc Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+-        this.CreateSkill(SkillNumber.IncreaseDoubleDamageChance, "Increase Double Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncreaseIgnoreDefChance, "Increase Ignore Def Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RecoversSdFully, "Recovers SD Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncreaseTripleDamageChance, "Increase Triple Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+@@ -970,6 +972,11 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.AddPassiveMasterSkillDefinition(SkillNumber.RecoverHPfromMonsterKills, Stats.HealthAfterMonsterKillMultiplier, AggregateType.AddFinal, Formula4319, 4, 3);
+         this.AddPassiveMasterSkillDefinition(SkillNumber.IncreaseMinimumAttackPower, Stats.MinimumPhysBaseDmg, AggregateType.AddRaw, Formula502, 5, 3);
+         this.AddPassiveMasterSkillDefinition(SkillNumber.RecoverManaMonsterKills, Stats.ManaAfterMonsterKillMultiplier, AggregateType.AddFinal, Formula4319, 5, 3, SkillNumber.RecoverHPfromMonsterKills);
++
++        // Dano duplo do IGCN (IGC_MasterSkillTree.dat, 3a caixa): 370 pra todos os masters menos o Fist Master, 614 pro Fist Master.
++        // O S6 para no rank 5, entao ela fica no rank 6 da Right Root. Valor: Formula120 (1,2% no ponto 1 ate 9% no 20).
++        this.AddPassiveMasterSkillDefinition(SkillNumber.Incdoubledamagerate, Stats.DoubleDamageChance, AggregateType.AddRaw, Formula120Value, Formula120, 6, 3);
++        this.AddPassiveMasterSkillDefinition(SkillNumber.IncreaseDoubleDamageChance, Stats.DoubleDamageChance, AggregateType.AddRaw, Formula120Value, Formula120, 6, 3);
+     }
+ 
+     private void AddPassiveMasterSkillDefinition(SkillNumber skillNumber, AttributeDefinition targetAttribute, AggregateType aggregateType, string valueFormula, string displayValueFormula, byte rank, byte root, SkillNumber requiredSkill1 = SkillNumber.Undefined, SkillNumber requiredSkill2 = SkillNumber.Undefined, byte maximumLevel = 20)
+diff --git a/src/Startup/Program.cs b/src/Startup/Program.cs
+index 48a5885..2694d7e 100644
+--- a/src/Startup/Program.cs
++++ b/src/Startup/Program.cs
+@@ -293,7 +293,12 @@ internal sealed class Program : IDisposable
+         _ = OpenMU.GameServer.ClientVersionResolver.DefaultVersion;
+ 
+         var addAdminPanel = this.IsAdminPanelEnabled(args);
+-        await new ConfigFileDatabaseConnectionStringProvider().InitializeAsync(default).ConfigureAwait(false);
++        var conexoes = new ConfigFileDatabaseConnectionStringProvider();
++        await conexoes.InitializeAsync(default).ConfigureAwait(false);
++
++        // estudo: o bau de joias (GameLogic/BancoJoias) fala direto com o banco
++        System.Data.Common.DbProviderFactories.RegisterFactory("Npgsql", Npgsql.NpgsqlFactory.Instance);
++        GameLogic.BancoJoias.Conexao = conexoes.GetConnectionSetting(typeof(Persistence.EntityFramework.EntityDataContext))?.ConnectionString;
+ 
+         var builder = WebApplication.CreateBuilder(args);
+ 

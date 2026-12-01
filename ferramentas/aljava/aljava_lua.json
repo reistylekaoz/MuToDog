@@ -1,0 +1,16 @@
+{
+ "id": "01a1dcbe-4c4c-701c-8ca3-e73532ba9a0d",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Moonlight elven quiver: white and silver body shaped like a crescent moon, flowing elven leaf carvings, glowing pale blue runes, crystal arrows with luminous blue fletching, delicate wings on the top rim. legendary tier 5 quiver for an elf archer, worn on the back, full of arrows with ornate fletching, single item game asset concept art, three quarter view, whole quiver visible with strap, centered, plain dark charcoal background, MU Online fantasy MMORPG legendary set style, MuDream finish, high detail, polished, no character, no text, no watermark",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794704821359,
+ "started_at": 1794704821368,
+ "finished_at": 1794704828687,
+ "expires_at": 1794964028687,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1dcbe-4c4c-701c-8ca3-e73532ba9a0d_0.png?Expires=1794964028&Signature=Bxh2~s7Qy8mR2Bw93OhNT8~QLMSFSOQorU1ansJe7I4Lsx2OLe8p8IIj5AhWgkj9wP7l3zb9hVWQHiID~JTjtsAn5DorSpR0vxkYp1S-onNV8iupxGPfJTQtqpNcbxqCWGEp2RIn8iLxsKikbw3bO09OlHDUQehsO8cQfJLTJaEC6lC8Dx06RHMQsiqhnDPAUUvdI5musbD-YWI~t0sz5tSMyGAjKrVV7SNwNYLe~udVAZJywiFwjxxX~uUubOB0t3FEY2Jk7AcmaRQNGEVAyzvfKhk0YEOuVr3vpqQ3MzNBcVO5bTByr6X9lf6PpAgqv3V~REi83Apy08vp5CDPNg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

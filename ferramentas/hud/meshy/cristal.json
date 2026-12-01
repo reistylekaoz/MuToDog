@@ -1,0 +1,16 @@
+{
+ "id": "01a1b969-7a35-71b7-ab0c-2c86818461e2",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "A single clear colorless quartz crystal gem cut in a perfect diamond rhombus shape (taller than wide), front view, many sharp triangular facets in a brilliant cut pattern with strong internal reflections and refraction, glossy, on a pure black background, centered, filling the frame, game UI asset, no text",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794112059983,
+ "started_at": 1794112059990,
+ "finished_at": 1794112067261,
+ "expires_at": 1794371267261,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1b969-7a35-71b7-ab0c-2c86818461e2_0.png?Expires=1794371267&Signature=aBCqvdBM0R1Tyeqt1JlVOS4SN5DTsPSVkjEVBtw-nHvqaKyGXbALS0TO0LMNEMPUrJaZWIs7CAruEEZAJ2kF2k6y--D8ZkK0qalDlOZRrrAv-rQPeo7hcbAyhRnE6gA~6fT-f4aOnhs93daw2P5puZiD1hcYTX-IzglCIlM~chxn6zjK7FKrcrla9uXxLV96E02BXBjUYs2Pbcnxqz-itK2bpRZfopjXGa-eMyoHD5leIWABd6XAQbA7LzBW7DtIGW-fZ1xOOL1WiUa5L7RCPadR9LWytUp60yQZc7e6MAZLz-KH6E~8cx5iG~c1XUWDt1y~l7ZTOEL4tyUpZhLJMg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

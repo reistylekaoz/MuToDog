@@ -1,0 +1,16 @@
+{
+ "id": "01a1bd5f-0761-76e9-b9d8-9032b0bb5c84",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a bronze settings panel with sliders, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794178484076,
+ "started_at": 1794178484081,
+ "finished_at": 1794178490819,
+ "expires_at": 1794437690819,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1bd5f-0761-76e9-b9d8-9032b0bb5c84_0.png?Expires=1794437690&Signature=KyctepmyMuNpMs-YLnc4w8Fn2owR-grT65IOXPvVFYMg6RzXUzYbk97NVhEAimgaZTrlhaSg4ZV9ldYTt5FGpW5jGfftPXHvbjgNNbR-yOzd5M2zFUG22Wpl9yndVkt05yJZzkbbE6D6BDqOOxi~R66085O3-tV2J7uKbgKyt6I1kRMraSu5il3aHTFqk7sPrSJWhyM4u~2Qd6C0FdgX8cM1na19j33pUfPhxT61Z3oiAbUPeYgvkSfF1YbhZmDi04xUtprFMk8eHcojjrBhtonWBbfM09lic0sHX0TB-oEitK2fIsZ7WBq-guSPgqHN13ME0THs2zSomjSreKlrzg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

@@ -21,7 +21,7 @@ var _mouse := Vector2(-100, -100)
 
 func _ready() -> void:
 	for n in ["grupo_fundo", "grupo_lider", "grupo_vida", "grupo_x"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()

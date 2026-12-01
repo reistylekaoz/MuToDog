@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-d247-726a-8ba7-92ff664ca262",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Tall vertical card background for a game interface, dark crimson red theme, ancient carved stone with faint glowing red runes and embers, dark vignette, fantasy MMORPG MU Online style, no text, no frame, no border, no object in the middle",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529284701,
+ "started_at": 1794529284712,
+ "finished_at": 1794529295720,
+ "expires_at": 1794788495720,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-d247-726a-8ba7-92ff664ca262_0.png?Expires=1794788495&Signature=lSzymKW7XpzBQFE199-oADKjfKL3PJMvSuuS3WD16tSDlSvUruNLVE6IsvOkYb9UV~-5Gy1truMiw80DOwnodjPLZ7rCKiXymUmvEIff6xVrwPPGNJyCpADBvo9MBUU7Z0cudk61bkukqbRqn0DYbiy5m2TTT7MYFW3ME5Tn6VucIL6wcLpgbDJQdxbnczkvUERG8napEE~FwkJYddRrSTThWni7U9DFG7d64efx2j1sOVDmI1he6IHjTmNC8UEDnR7wyzXmumZFnlIEMGph1QJkpOwtQXRJUHDouvA4LvM8Be9W8byprwaUO0LW0CGqVHZSnUautCBNzykvbg0Z7A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

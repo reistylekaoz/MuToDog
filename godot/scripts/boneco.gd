@@ -26,7 +26,17 @@ const VELOCIDADE := {
 		"parado_arco": 0.22, "parado_besta": 0.22, "parado_varinha": 0.3, "voa_besta": 0.28, "anda_varinha": 0.44, "corre_varinha": 0.76,
 		"espada2": 0.35, "espada_e1": 0.35, "espada_e2": 0.35, "golpe_2maos1": 0.35, "golpe_2maos2": 0.35, "golpe_2maos3": 0.35,
 		"golpe_2maos2b": 0.35, "golpe_lanca": 0.35, "golpe_foice1": 0.35, "golpe_foice2": 0.35, "golpe_foice3": 0.35,
-		"besta": 0.3, "arco_voa": 0.3, "besta_voa": 0.3, "magia_arma2": 0.3},
+		"besta": 0.3, "arco_voa": 0.3, "besta_voa": 0.3, "magia_arma2": 0.3,
+		# Rage Fighter (acoes 247 a 256 do player.bmd, so no classe_rf; PlaySpeed do SetAttackSpeed)
+		"rf_estocada": 0.4, "rf_pisao": 0.4, "rf_giro": 0.4, "rf_lado_escuro": 0.3, "rf_chute_dragao": 0.4,
+		"rf_rugido": 0.3, "rf_fenix": 0.3, "rf_buff1": 0.35, "rf_buff2": 0.35,
+		# skills da auditoria de 14/11 (PlaySpeed do SetAttackSpeed; DEFENSE1 e RUSH1 sem PlaySpeed proprio)
+		"impalar": 0.3, "defesa": 0.25, "arco_alto": 0.3, "recuperar": 0.33, "investida": 0.25,
+		"sum_sono": 0.3, "sum_corrente": 0.25, "sum_dreno": 0.25, "sum_invocar": 0.25, "sum_choque": 0.35,
+		# 16/11: montada (Uniria, Dinorant, Fenrir) a Summoner tem acao propria (PLAYER_SKILL_SLEEP_UNI ... SUMMON_FENRIR)
+		"sum_sono_uni": 0.3, "sum_sono_dino": 0.3, "sum_sono_fenrir": 0.3, "sum_corrente_uni": 0.15, "sum_corrente_dino": 0.15,
+		"sum_corrente_fenrir": 0.15, "sum_dreno_uni": 0.25, "sum_dreno_dino": 0.25, "sum_dreno_fenrir": 0.25,
+		"sum_invocar_uni": 0.25, "sum_invocar_dino": 0.25, "sum_invocar_fenrir": 0.25},
 	"npc": {},
 }
 # Golpe e skill do jogador correm com a velocidade de ataque (SetAttackSpeed do ZzzCharacter.cpp): PlaySpeed =
@@ -45,6 +55,16 @@ const PELA_VELOCIDADE := {
 	"magia": [0.29, "m2"], "magia2": [0.29, "m2"], "magia_arma": [0.29, "m2"], "magia_arma2": [0.29, "m2"],
 	"teleporte": [0.3, "m2"], "raio": [0.4, "m2"], "inferno": [0.6, "m2"], "fogo_inferno": [0.5, "m2"],
 	"nova_carga": [0.5, "m2"], "golpe_chama": [0.69, "m2"],
+	# RF: base + AttackSpeed x 0,002 (RageAttackSpeed do SetAttackSpeed, sem faixa)
+	"rf_estocada": [0.4, "r"], "rf_pisao": [0.4, "r"], "rf_giro": [0.4, "r"], "rf_lado_escuro": [0.3, "r"],
+	"rf_chute_dragao": [0.4, "r"], "rf_rugido": [0.3, "r"], "rf_fenix": [0.4, "r"],
+	# PLAYER_ATTACK_RUSH (Crescent Moon Slash e a Charge do RF): 0,3 + AttackSpeed1
+	"lua": [0.3, "a"],
+	"impalar": [0.3, "a"], "arco_alto": [0.3, "a"],
+	"sum_sono": [0.3, "m2"], "sum_corrente": [0.25, "m2"], "sum_dreno": [0.25, "m2"], "sum_choque": [0.35, "m2"],
+	"sum_sono_uni": [0.3, "m2"], "sum_sono_dino": [0.3, "m2"], "sum_sono_fenrir": [0.3, "m2"],
+	"sum_corrente_uni": [0.15, "m2"], "sum_corrente_dino": [0.15, "m2"], "sum_corrente_fenrir": [0.15, "m2"],
+	"sum_dreno_uni": [0.25, "m2"], "sum_dreno_dino": [0.25, "m2"], "sum_dreno_fenrir": [0.25, "m2"],
 }
 static var vel_ataque := 0
 static var vel_magia := 0
@@ -65,6 +85,7 @@ static func ritmo_por_velocidade(acao: String) -> float:
 	var extra: float
 	match r[1]:
 		"a": extra = _faixa(vel_ataque, [[509, 549, 0.0026], [550, 750, 0.0017]], 0.004)
+		"r": extra = vel_ataque * 0.002
 		"m1": extra = _faixa(vel_magia, [[509, 549, 0.0026], [550, 750, 0.0017]], 0.004)
 		_: extra = _faixa(vel_magia, [[455, 479, 0.00247], [605, 636, 0.0019], [637, 668, 0.0018], [669, 688, 0.0017],
 			[855, 1040, 0.00163], [1041, 1104, 0.00155], [1301, 1500, 0.00175], [1501, 1524, 0.0015], [1525, 1800, 0.00145],
@@ -94,7 +115,17 @@ const NAO_REPETE := ["morre", "golpe", "ataque", "ataque2", "ataque3", "ataque4"
 	"espada2", "espada_e1", "espada_e2", "golpe_2maos1", "golpe_2maos2", "golpe_2maos3", "golpe_2maos2b", "golpe_lanca",
 	"golpe_foice1", "golpe_foice2", "golpe_foice3", "besta", "arco_voa", "besta_voa", "magia_arma2",
 	"teleporte", "nova_carga", "nova", "lua", "destruicao", "magia_cheia", "flecha_infinita", "fenrir_skill", "um_corte",
-	"canhao", "tempestade", "golpe_chama", "golpe_dl", "teleporte_dl", "terremoto_cavalo", "vitalidade"]
+	"canhao", "tempestade", "golpe_chama", "golpe_dl", "teleporte_dl", "terremoto_cavalo", "vitalidade",
+	"rf_estocada", "rf_pisao", "rf_giro", "rf_lado_escuro", "rf_chute_dragao", "rf_rugido", "rf_fenix", "rf_buff1", "rf_buff2",
+	"impalar", "defesa", "arco_alto", "recuperar", "investida", "sum_sono", "sum_corrente", "sum_dreno", "sum_invocar", "sum_choque",
+	"sum_sono_uni", "sum_sono_dino", "sum_sono_fenrir", "sum_corrente_uni", "sum_corrente_dino", "sum_corrente_fenrir",
+	"sum_dreno_uni", "sum_dreno_dino", "sum_dreno_fenrir", "sum_invocar_uni", "sum_invocar_dino", "sum_invocar_fenrir"]
+# 16/11 (o Murilo: "a chain lightning da summoner ta com animacao errada" e "as skills do RF parecem diferentes"):
+# montado, toda skill virava o golpe da montaria (fenrir_ataque). No cliente a Summoner troca pela acao montada
+# dela (sufixo _uni, _dino, _fenrir; WSclient.cpp e SkillCast.cpp) e o RF (SetRageSkillAni) e o Lightning Shock
+# tocam a acao de sempre, sem olhar a montaria
+const SKILL_SEM_MONTARIA := ["rf_estocada", "rf_pisao", "rf_giro", "rf_lado_escuro", "rf_chute_dragao", "rf_rugido",
+	"rf_fenix", "rf_buff1", "rf_buff2", "sum_choque"]
 
 # numero do monstro/NPC no OpenMU -> [modelo, escala], tirado do CreateMonster
 # do cliente S6 (ZzzCharacter.cpp). Lorencia, Dungeon, Devias, Noria, Lost Tower e Atlans.
@@ -146,7 +177,10 @@ const NPCS := {
 	358: ["monster115", 1], 359: ["monster116", 1.3], 360: ["monster117", 1.3], 367: ["npc_to3gate", 4.76],
 	369: ["npc_os", 1], 370: ["npc_je", 1], 376: ["npc_npcpharmercy1", 1], 377: ["npc_npcpharmercy2", 1],
 	407: ["npc_werequarrel", 1.9], 415: ["npc_silvia", 1], 416: ["npc_rhea", 1], 417: ["npc_marce", 1.05],
-	418: ["monster129", 0.95], 419: ["monster130", 0.76], 420: ["monster131", 0.95], 421: ["monster132", 0.88],
+	# Elveland: o enum MONSTER_MODEL_ do MuMain poe Butterfly/Hideous Rabbit/Werewolf em 129/130/131, mas os
+	# arquivos do S6 sao Monster130 = strangerabbit, 131 = werewolf, 132 = body/wing (borboleta): conferido
+	# pela textura dentro do BMD (13/11, testes/elveland_modelos.gd)
+	418: ["monster129", 0.95], 419: ["monster132", 0.76], 420: ["monster130", 0.95], 421: ["monster131", 0.88],
 	422: ["monster133", 0.95], 423: ["monster134", 0.1615], 424: ["monster135", 1.14], 425: ["monster136", 1.235],
 	441: ["monster137", 1], 442: ["monster138", 1], 443: ["monster139", 1], 444: ["monster140", 1.1],
 	445: ["monster141", 1.1], 446: ["monster142", 1.3], 447: ["monster143", 0.95], 448: ["monster144", 0.95],
@@ -489,6 +523,7 @@ const APAGADAS := {49: 5}
 const CLASSES := ["classe_dw", "classe_dk", "classe_elf", "classe_mg", "classe_dl", "classe_sum", "classe_rf"]
 
 static var _info := {}
+const PET := 239   # casa do pet (anjo, imp), separada da montaria (8) desde a rodada 29
 static var no_caos := false   # dentro do Chaos Castle: asa e pet somem e a arma e a do castelo
 
 var anim: AnimationPlayer
@@ -503,9 +538,19 @@ var modelo: Node3D
 var esqueleto: Skeleton3D
 var _equip := {}      # slot do inventario -> "grupo,numero" do que esta vestido
 var _niveis := {}     # slot -> nivel do item (+0 a +15), pro brilho
+var _exc := {}        # slot -> true: item excelente (brilho roxo e azul)
+var _anc := {}        # slot -> true: item ancient (brilho azul que acende e apaga)
+var _aura: AuraSet    # set completo +9 em diante e set ancient completo (AuraSet)
+var aura_forca: Aura  # aura por forca (estilo A, degrau do C1 FB 70), so em jogador
+var degrau_forca := 0  # o degrau pedido (0 sem aura)
+var forca_leve := false
 var _pecas := {}      # slot -> no posto no boneco
 var _rastros := {}    # slot da mao -> RastroArma
 var _costas := false  # zona segura: arma nas costas
+# 17/11 (o Murilo): o Rage Fighter que ataca montado guarda a montaria (some e luta a pe, com as skills dele) e ela
+# volta sozinha depois de GUARDA_SEG sem atacar
+const GUARDA_SEG := 3.0
+var _guardada := 0.0   # segundos que faltam pra montaria voltar (0 = no lugar)
 var nadar := false    # Atlans fora da cidade: parado flutua, andar e nadar
 const NADO := {"parado": "voa", "anda": "nada", "corre": "nada_corre"}
 # montarias no slot do ajudante (CreateMount/MoveMount do cliente): item -> [modelo, escala, jeito].
@@ -526,6 +571,7 @@ const RITMO_MONTARIA := {
 }
 var montaria: Boneco
 var _jeito_montaria := ""
+var _sufixo_montaria := ""   # _uni, _dino ou _fenrir: a acao montada da Summoner
 var pedida := ""   # a acao que pediram (antes de virar a de montado)
 var _fenrir := "red"
 
@@ -536,7 +582,327 @@ static func info() -> Dictionary:
 	return _info
 
 
+# Sephora, Rainha das Cinzas (boss da casa, 06/11/2026): modelo da Tripo com rig Mixamo (ferramentas/sephora,
+# sephora_boss.glb), em metros e de frente pra +Z, com as 6 animacoes em tempo real (30 qps). Fica em dados/boss
+# porque dados/personagens importa a 1 qps (os do MU). No servidor e o monstro 900 (DisputaDano.Bosses).
+const SEPHORA := 900
+const SEPHORA_GLB := "res://dados/boss/sephora.glb"
+const SEPHORA_ALTURA := 7.2   # 9 m ate 07/11/2026 (o Murilo achou grande demais: -20%)
+const SEPHORA_ANIM := {"parada": "parado", "andar": "anda", "ataque": "ataque", "magia": "ataque2", "morte": "morre", "furia": "furia"}
+
+
+static func nova_sephora() -> Boneco:
+	var cena = load(SEPHORA_GLB) if ResourceLoader.exists(SEPHORA_GLB) else null
+	if cena == null:
+		return null
+	var b := Boneco.new()
+	b.name = "sephora"
+	b.nome_modelo = "sephora"
+	b.familia = "monstro"
+	var modelo: Node3D = cena.instantiate()
+	modelo.rotation_degrees = Vector3(0, 180, 0)
+	b.add_child(modelo)
+	b.modelo = modelo
+	var ossos := modelo.find_children("*", "Skeleton3D", true, false)
+	if not ossos.is_empty():
+		b.esqueleto = ossos[0]
+	# o tamanho sai da malha: a altura da caixa vira SEPHORA_ALTURA
+	var caixa := AABB()
+	for mi: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh:
+			caixa = caixa.merge(mi.mesh.get_aabb()) if caixa.size != Vector3.ZERO else mi.mesh.get_aabb()
+	var alto := caixa.size.y if caixa.size.y > 0.01 else 1.0
+	modelo.scale = Vector3.ONE * (SEPHORA_ALTURA / alto)
+	modelo.position.y = -caixa.position.y * modelo.scale.y
+	b.altura = SEPHORA_ALTURA
+	# circulo no chao, brasas, cinza, luz no cetro, onda de choque e raios (07/11/2026)
+	var aura := AuraSephora.new()
+	aura.boneco = b
+	b.add_child(aura)
+	var achou := modelo.find_children("*", "AnimationPlayer", true, false)
+	if not achou.is_empty():
+		b.anim = achou[0]
+		b.anim.animation_finished.connect(b._acabou)
+		var lib := b.anim.get_animation_library("")
+		for velho: String in SEPHORA_ANIM:
+			if velho != SEPHORA_ANIM[velho] and lib.has_animation(velho):
+				lib.rename_animation(velho, SEPHORA_ANIM[velho])
+		# andar da Tripo nao mexe direito: no andar ela toca a furia em loop (07/11/2026, pedido do Murilo)
+		if lib.has_animation("furia"):
+			if lib.has_animation("anda"):
+				lib.remove_animation("anda")
+			# a furia avanca o quadril ~10 m pra frente: no andar o quadril fica no lugar (quem anda e o servidor)
+			var anda: Animation = lib.get_animation("furia").duplicate()
+			for t in anda.get_track_count():
+				if anda.track_get_type(t) == Animation.TYPE_POSITION_3D and str(anda.track_get_path(t)).ends_with("Hips"):
+					var p0: Vector3 = anda.track_get_key_value(t, 0)
+					for k in anda.track_get_key_count(t):
+						var p: Vector3 = anda.track_get_key_value(t, k)
+						anda.track_set_key_value(t, k, Vector3(p0.x, p.y, p0.z))
+			lib.add_animation("anda", anda)
+		for n in b.anim.get_animation_list():
+			b.anim.get_animation(n).loop_mode = Animation.LOOP_NONE if n in NAO_REPETE else Animation.LOOP_LINEAR
+			# tocar() multiplica por 25: 1/25 toca no tempo da animacao; o ataque (5 s na Tripo) cabe no AttackDelay
+			# do servidor (1,6 s) e a magia em 2 s
+			var dura: float = {"ataque": 1.5, "ataque2": 2.0}.get(n, b.anim.get_animation(n).length)
+			b.ritmo[n] = b.anim.get_animation(n).length / dura / 25.0
+	return b
+
+
+# Zoak, o NPC das main quests (11/11/2026): modelo do Meshy (ferramentas/npc_quest, zoak_juntar.py) com parado e
+# conversa, de frente pra +X no GLB. No servidor e o NPC 905 (GameLogic/QuestsMain.cs), um em cada mapa com quest.
+const ZOAK := 905
+const ZOAK_GLB := "res://dados/boss/zoak.glb"
+const ZOAK_ALTURA := 2.0
+# giro do modelo por animacao pra ele olhar pra -Z (a frente da entidade): o "parado" do Meshy deixa ombros ~20 e
+# cabeca ~45 graus pro lado, a "conversa" fica reta (medido pelos ossos em 12/11; testes/foto_zoak_giro.gd confere)
+const ZOAK_GIRO := {"parado": -198.0, "conversa": -132.0}
+
+
+static func novo_zoak() -> Boneco:
+	var cena = load(ZOAK_GLB) if ResourceLoader.exists(ZOAK_GLB) else null
+	if cena == null:
+		return null
+	var b := Boneco.new()
+	b.name = "zoak"
+	b.nome_modelo = "zoak"
+	var modelo: Node3D = cena.instantiate()
+	# 12/11: era 90 e o Zoak olhava pra tras e torto; o giro certo depende da animacao (ZOAK_GIRO)
+	modelo.rotation_degrees = Vector3(0, ZOAK_GIRO["parado"], 0)
+	b.add_child(modelo)
+	b.modelo = modelo
+	var ossos := modelo.find_children("*", "Skeleton3D", true, false)
+	if not ossos.is_empty():
+		b.esqueleto = ossos[0]
+	var caixa := AABB()
+	for mi: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh:
+			caixa = caixa.merge(mi.mesh.get_aabb()) if caixa.size != Vector3.ZERO else mi.mesh.get_aabb()
+	var alto := caixa.size.y if caixa.size.y > 0.01 else 1.0
+	modelo.scale = Vector3.ONE * (ZOAK_ALTURA / alto)
+	modelo.position.y = -caixa.position.y * modelo.scale.y
+	b.altura = ZOAK_ALTURA
+	var achou := modelo.find_children("*", "AnimationPlayer", true, false)
+	if not achou.is_empty():
+		b.anim = achou[0]
+		b.anim.animation_finished.connect(b._acabou)
+		for n in b.anim.get_animation_list():
+			b.anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+			b.ritmo[n] = 1.0 / 25.0
+		b.anim.current_animation_changed.connect(func(n: String) -> void:
+			if is_instance_valid(modelo) and ZOAK_GIRO.has(n):
+				modelo.create_tween().tween_property(modelo, "rotation_degrees:y", ZOAK_GIRO[n], 0.3))
+	return b
+
+
+# Goblins do bau (invasao do Deep Dungeon, 12/11/2026): modelos do Meshy (ferramentas/goblins, juntar.py) com parado,
+# anda, ataque e morre, de frente pra +X no GLB como o Zoak. No servidor sao os monstros 910 a 912 (goblins_openmu.py).
+# Vao no pacote do Deep Dungeon (mundo2.pck, testes/exportar_web.sh), nao no index.pck.
+const GOBLINS := {910: "res://dados/boss/goblin_verde.glb", 911: "res://dados/boss/goblin_azul.glb", 912: "res://dados/boss/goblin_vermelho.glb"}
+const GOBLIN_ALTURA := 1.6
+
+
+static func novo_goblin(numero: int) -> Boneco:
+	var c: String = GOBLINS[numero]
+	var cena = load(c) if ResourceLoader.exists(c) else null
+	if cena == null:
+		return null
+	var b := Boneco.new()
+	b.name = "goblin%d" % numero
+	b.nome_modelo = b.name
+	b.familia = "monstro"
+	var modelo: Node3D = cena.instantiate()
+	modelo.rotation_degrees = Vector3(0, 180, 0)
+	b.add_child(modelo)
+	b.modelo = modelo
+	var ossos := modelo.find_children("*", "Skeleton3D", true, false)
+	if not ossos.is_empty():
+		b.esqueleto = ossos[0]
+	var caixa := AABB()
+	for mi: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh:
+			caixa = caixa.merge(mi.mesh.get_aabb()) if caixa.size != Vector3.ZERO else mi.mesh.get_aabb()
+	var alto := caixa.size.y if caixa.size.y > 0.01 else 1.0
+	modelo.scale = Vector3.ONE * (GOBLIN_ALTURA / alto)
+	modelo.position.y = -caixa.position.y * modelo.scale.y
+	b.altura = GOBLIN_ALTURA
+	var achou := modelo.find_children("*", "AnimationPlayer", true, false)
+	if not achou.is_empty():
+		b.anim = achou[0]
+		b.anim.animation_finished.connect(b._acabou)
+		for n in b.anim.get_animation_list():
+			b.anim.get_animation(n).loop_mode = Animation.LOOP_NONE if n in NAO_REPETE else Animation.LOOP_LINEAR
+			# tocar() multiplica por 25; o ataque cabe no AttackDelay do servidor (2 s, o do Golden Titan)
+			var dura: float = {"ataque": 1.4}.get(n, b.anim.get_animation(n).length)
+			b.ritmo[n] = b.anim.get_animation(n).length / dura / 25.0
+	return b
+
+
+# Subchefes e bosses da Dungeon das 3 etapas (15/11/2026): 3D do Meshy das artes aprovadas (ferramentas/dungeon_bosses,
+# meshy_3d.py e juntar.py), na faixa dos originais do Deep Dungeon (~1000 triangulos, textura de 256). No servidor sao os
+# monstros 914 a 923 (DungeonEtapasContext). Vao no pacote do Deep Dungeon (mundo2.pck), como os goblins.
+# [arquivo, altura]; os humanoides vem com parado, anda, ataque e morre do Meshy; os outros ganham animacao por codigo
+const DG := {
+	914: ["s1a", 2.8], 915: ["s1b", 2.6], 916: ["b1b", 2.4], 917: ["s2a", 1.9], 918: ["s2b", 2.2],
+	919: ["b2b", 3.2], 920: ["s3a", 2.9], 921: ["s3b", 3.1], 922: ["s3c", 2.9], 923: ["b3b", 4.0],
+	# 16/11: o Guardiao da Dungeon (NPC 913) e um portal pequeno de obsidiana (ferramentas/dungeon_portal), sem esqueleto
+	913: ["pb", 2.6],
+	# 16/11: boneco de treino na saida de baixo de Lorencia (ferramentas/dummy), parado sem respirar
+	924: ["d1", 2.8],
+}
+const BONECO_TREINO := 924
+const PORTAL := 913
+const VORTICE := [0.66, 0.5, 0.0]   # altura do centro, tamanho (fracoes da altura) e avanco do vortice no arco
+const FOGOS := [[-0.245, 0.47, -0.08], [0.245, 0.47, -0.08]]   # fogo verde dos braseiros: x, altura e z (fracoes da altura)
+
+
+static func novo_dg(numero: int) -> Boneco:
+	var c := "res://dados/boss/dg_%s.glb" % DG[numero][0]
+	var cena = load(c) if ResourceLoader.exists(c) else null
+	if cena == null:
+		return null
+	var alto_m: float = DG[numero][1]
+	var b := Boneco.new()
+	b.name = "dg%d" % numero
+	b.nome_modelo = b.name
+	b.familia = "monstro"
+	var modelo: Node3D = cena.instantiate()
+	modelo.name = "malha"
+	modelo.rotation_degrees = Vector3(0, 180, 0)
+	b.add_child(modelo)
+	b.modelo = modelo
+	var ossos := modelo.find_children("*", "Skeleton3D", true, false)
+	if not ossos.is_empty():
+		b.esqueleto = ossos[0]
+	var caixa := AABB()
+	for mi: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh:
+			caixa = caixa.merge(mi.mesh.get_aabb()) if caixa.size != Vector3.ZERO else mi.mesh.get_aabb()
+	var alto := caixa.size.y if caixa.size.y > 0.01 else 1.0
+	modelo.scale = Vector3.ONE * (alto_m / alto)
+	modelo.position.y = -caixa.position.y * modelo.scale.y
+	b.altura = alto_m
+	var achou := modelo.find_children("*", "AnimationPlayer", true, false)
+	if numero == PORTAL:
+		b.anim = _vortice(b, alto_m)
+	elif achou.is_empty() or (achou[0] as AnimationPlayer).get_animation_list().is_empty():
+		b.anim = _anim_por_codigo(b, modelo, numero != BONECO_TREINO)
+	else:
+		b.anim = achou[0]
+	b.anim.animation_finished.connect(b._acabou)
+	for n in b.anim.get_animation_list():
+		b.anim.get_animation(n).loop_mode = Animation.LOOP_NONE if n in NAO_REPETE else Animation.LOOP_LINEAR
+		var dura: float = {"ataque": 1.4}.get(n, b.anim.get_animation(n).length)
+		b.ritmo[n] = b.anim.get_animation(n).length / dura / 25.0
+	return b
+
+
+# o vortice do portal (16/11): um quadro so com a espiral (dados/boss/dg_portal_vortice.png) em blend add, sem
+# neblina, girando no "parado" (4 s por volta) e pulsando de leve; e o unico efeito do portal
+static func _vortice(b: Boneco, alto_m: float) -> AnimationPlayer:
+	var q := MeshInstance3D.new()
+	q.name = "vortice"
+	var m := QuadMesh.new()
+	m.size = Vector2.ONE * alto_m * VORTICE[1]
+	q.mesh = m
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load("res://dados/boss/dg_portal_vortice.png")
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.disable_fog = true
+	mat.no_depth_test = false
+	q.material_override = mat
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.position = Vector3(0, alto_m * VORTICE[0], alto_m * VORTICE[2])
+	b.add_child(q)
+	var mf := mat.duplicate() as StandardMaterial3D
+	mf.albedo_texture = load("res://dados/boss/dg_portal_fogo.png")
+	mf.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	for i in FOGOS.size():
+		var f := MeshInstance3D.new()
+		f.name = "fogo%d" % i
+		var mq := QuadMesh.new()
+		mq.size = Vector2(0.15, 0.17) * alto_m
+		f.mesh = mq
+		f.material_override = mf
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.position = Vector3(FOGOS[i][0], FOGOS[i][1], FOGOS[i][2]) * alto_m
+		b.add_child(f)
+	var ap := AnimationPlayer.new()
+	b.add_child(ap)
+	ap.root_node = NodePath("..")
+	var a := Animation.new()
+	a.length = 4.0
+	var tr := a.add_track(Animation.TYPE_VALUE)
+	a.track_set_path(tr, "vortice:rotation")
+	a.track_insert_key(tr, 0.0, Vector3.ZERO)
+	a.track_insert_key(tr, 2.0, Vector3(0, 0, -PI))
+	a.track_insert_key(tr, 4.0, Vector3(0, 0, -TAU))
+	a.value_track_set_update_mode(tr, Animation.UPDATE_CONTINUOUS)
+	var te := a.add_track(Animation.TYPE_VALUE)
+	a.track_set_path(te, "vortice:scale")
+	for k in [[0.0, 1.0], [2.0, 1.06], [4.0, 1.0]]:
+		a.track_insert_key(te, k[0], Vector3.ONE * k[1])
+	for i in FOGOS.size():
+		var tf := a.add_track(Animation.TYPE_VALUE)
+		a.track_set_path(tf, "fogo%d:scale" % i)
+		for k in range(17):
+			var t := k * 0.25
+			a.track_insert_key(tf, t, Vector3(1.0 + 0.08 * sin(t * TAU + i), 1.0 + 0.18 * sin(t * PI * 3.0 + i * 2.0), 1.0))
+		a.value_track_set_update_mode(tf, Animation.UPDATE_CONTINUOUS)
+	var lib := AnimationLibrary.new()
+	lib.add_animation("parado", a)
+	ap.add_animation_library("", lib)
+	return ap
+
+
+# monstro sem esqueleto (larva, aranha, cao, gorgona com cauda): parado respira, anda balanca, ataque avanca e cresce,
+# morre tomba de lado e afunda. Anima o no "malha" (escala, posicao e giro em volta da base).
+static func _anim_por_codigo(b: Boneco, modelo: Node3D, respira := true) -> AnimationPlayer:
+	var ap := AnimationPlayer.new()
+	b.add_child(ap)
+	ap.root_node = NodePath("..")
+	var lib := AnimationLibrary.new()
+	var e0 := modelo.scale
+	var p0 := modelo.position
+	var r0 := modelo.rotation
+	var faz := func(nome: String, dura: float, chaves: Array) -> void:
+		# chaves: [tempo, escala (x, y), subida, inclinacao pra frente em graus, giro de lado em graus]
+		var a := Animation.new()
+		a.length = dura
+		var te := a.add_track(Animation.TYPE_VALUE)
+		a.track_set_path(te, "malha:scale")
+		var tp := a.add_track(Animation.TYPE_VALUE)
+		a.track_set_path(tp, "malha:position")
+		var tr := a.add_track(Animation.TYPE_VALUE)
+		a.track_set_path(tr, "malha:rotation")
+		for k in chaves:
+			a.track_insert_key(te, k[0], Vector3(e0.x * k[1].x, e0.y * k[1].y, e0.z * k[1].x))
+			a.track_insert_key(tp, k[0], p0 + Vector3(0, k[2], 0))
+			a.track_insert_key(tr, k[0], r0 + Vector3(deg_to_rad(k[3]), 0, deg_to_rad(k[4])))
+		lib.add_animation(nome, a)
+	faz.call("parado", 2.0, [[0.0, Vector2(1, 1), 0.0, 0.0, 0.0], [1.0, Vector2(1.025, 0.97) if respira else Vector2(1, 1), 0.0, 0.0, 0.0],
+		[2.0, Vector2(1, 1), 0.0, 0.0, 0.0]])
+	faz.call("anda", 0.8, [[0.0, Vector2(1, 1), 0.0, 0.0, -3.0], [0.2, Vector2(1, 1), 0.06, 2.0, 0.0], [0.4, Vector2(1, 1), 0.0, 0.0, 3.0],
+		[0.6, Vector2(1, 1), 0.06, 2.0, 0.0], [0.8, Vector2(1, 1), 0.0, 0.0, -3.0]])
+	faz.call("ataque", 1.0, [[0.0, Vector2(1, 1), 0.0, 0.0, 0.0], [0.35, Vector2(0.96, 1.05), 0.0, -10.0, 0.0],
+		[0.55, Vector2(1.08, 0.95), 0.05, 14.0, 0.0], [1.0, Vector2(1, 1), 0.0, 0.0, 0.0]])
+	faz.call("morre", 1.4, [[0.0, Vector2(1, 1), 0.0, 0.0, 0.0], [0.6, Vector2(1, 0.9), 0.0, 6.0, 70.0], [1.4, Vector2(1, 0.8), -0.25, 6.0, 85.0]])
+	ap.add_animation_library("", lib)
+	return ap
+
+
 static func do_npc(numero: int) -> Boneco:
+	if numero == SEPHORA:
+		return nova_sephora()
+	if numero == ZOAK:
+		return novo_zoak()
+	if GOBLINS.has(numero):
+		return novo_goblin(numero)
+	if DG.has(numero):
+		return novo_dg(numero)
 	if VESTIDOS.has(numero):
 		var v: Array = VESTIDOS[numero]
 		var j := novo(v[0])
@@ -691,6 +1057,7 @@ func somar_malha(n: int) -> void:
 static func _somado(orig: BaseMaterial3D) -> BaseMaterial3D:
 	var m := orig.duplicate() as BaseMaterial3D
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.disable_fog = true
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
@@ -1065,6 +1432,8 @@ func tocar(a: String, depois := "parado") -> void:
 	if anim == null:
 		return
 	pedida = a
+	if nome_modelo == "classe_rf" and familia == "jogador" and montaria and _combate(a):
+		_guardar_montaria()
 	var chave := _chave_montado(a)
 	if chave != "":
 		montaria.tocar(MONTADO[_jeito_montaria][chave][1])
@@ -1101,6 +1470,11 @@ func resolver(a: String) -> String:
 			a += "_a"
 	elif not montado():
 		a = _postura(a)
+	elif _sufixo_montaria != "" and tem(a + _sufixo_montaria):
+		a += _sufixo_montaria
+	# SetPlayerMagic: mulher (Elf, Summoner) solta magia com PLAYER_SKILL_ELF1 no lugar do HAND1/HAND2
+	if feminino and familia == "jogador" and a in ["magia", "magia2"] and tem("cura"):
+		a = "cura"
 	if feminino and tem(a + "_f"):
 		a += "_f"
 	if tem(a):
@@ -1113,6 +1487,8 @@ func resolver(a: String) -> String:
 
 func _chave_montado(a: String) -> String:
 	if not montado():
+		return ""
+	if a in SKILL_SEM_MONTARIA or (_sufixo_montaria != "" and tem(a + _sufixo_montaria)):
 		return ""
 	var m: Dictionary = MONTADO[_jeito_montaria]
 	return a if m.has(a) else ("ataque" if a in NAO_REPETE and a not in ["morre", "golpe"] else "")
@@ -1208,9 +1584,73 @@ static func _besta(k: String) -> bool:
 	return (n >= 8 and n <= 14) or n == 16 or n == 18 or n == 19
 
 
+# aljava T5 (4,30, 14/11, proposta 4 "Espirito do vento"): o vento verde da arte vira particula leve com blend add
+# girando na boca da aljava (o modelo do Meshy so tem a aljava). Medidas em unidades do MU, no espaco do modelo
+# (ferramentas/aljava/instalar_cliente.py, escala 45: boca em y ~ +40).
+static func _vento_aljava(no: Node3D) -> void:
+	var p := CPUParticles3D.new()
+	p.name = "vento_aljava"
+	p.amount = 18
+	p.lifetime = 1.1
+	p.local_coords = true
+	p.position = Vector3(0, 36, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 10.0
+	p.emission_ring_inner_radius = 7.0
+	p.emission_ring_height = 4.0
+	p.gravity = Vector3.ZERO
+	p.direction = Vector3.UP
+	p.spread = 15.0
+	p.initial_velocity_min = 4.0
+	p.initial_velocity_max = 8.0
+	p.tangential_accel_min = 60.0
+	p.tangential_accel_max = 90.0
+	p.radial_accel_min = -20.0
+	p.radial_accel_max = -10.0
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.2
+	var curva := Curve.new()
+	curva.add_point(Vector2(0, 0.3))
+	curva.add_point(Vector2(0.4, 1.0))
+	curva.add_point(Vector2(1, 0.0))
+	p.scale_amount_curve = curva
+	var cor := Gradient.new()
+	cor.set_color(0, Color(0.35, 1.0, 0.55, 0.0))
+	cor.add_point(0.25, Color(0.4, 1.0, 0.6, 0.55))
+	cor.set_color(cor.get_point_count() - 1, Color(0.2, 0.9, 0.45, 0.0))
+	p.color_ramp = cor
+	var q := QuadMesh.new()
+	q.size = Vector2(9, 9)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true   # sem isso o quad ignora a escala 0,01 do encaixe e vira 9 m
+	m.vertex_color_use_as_albedo = true
+	m.disable_fog = true   # blend add com neblina vira borrao claro
+	m.no_depth_test = false
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var g := GradientTexture2D.new()
+	var gg := Gradient.new()
+	gg.set_color(0, Color(1, 1, 1, 1))
+	gg.set_color(1, Color(1, 1, 1, 0))
+	g.gradient = gg
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(0.5, 0.0)
+	g.width = 32
+	g.height = 32
+	m.albedo_texture = g
+	q.material = m
+	p.mesh = q
+	no.add_child(p)
+
+
 # flechas e virotes: sempre nas costas (o cliente nao desenha municao na mao)
 static func _municao(k: String) -> bool:
-	return k in ["4,7", "4,15"]
+	return k in ["4,7", "4,15", "4,30"]   # 4,30: aljava T5 (14/11)
 
 
 # asa bate rapido voando (PlaySpeed 1,0) e devagar parada (0,25)
@@ -1246,46 +1686,133 @@ const PARTE_SLOT := {2: "helm", 3: "armor", 4: "pant", 5: "glove", 6: "boot"}
 const OSSO_MAO := {0: "osso33", 1: "osso42"}
 
 
-# equip: slot -> "grupo,numero"; equip.niveis (opcional): slot -> nivel, pro brilho
+# equip: slot -> "grupo,numero"; equip.niveis (opcional): slot -> nivel, pro brilho;
+# equip.exc e equip.anc (opcionais): slot -> true; equip.anc_completo: set ancient inteiro
 func vestir(equip: Dictionary) -> void:
 	if esqueleto == null or familia != "jogador":
 		return
 	if no_caos:
 		equip = ChaosCastle.vestido_no_caos(nome_modelo, equip)
 	var niveis: Dictionary = equip.get("niveis", {})
+	var excs: Dictionary = equip.get("exc", {})
+	var ancs: Dictionary = equip.get("anc", {})
 	var cor: String = equip.get("fenrir", "red")
 	if cor != _fenrir and _equip.get(8, "") == "13,37" and equip.get(8, "") == "13,37":
 		_equip.erase(8)   # troca de cor: monta de novo (tirando o Fenrir, o laco abaixo desmonta)
 	_fenrir = cor
 	var antes := [_equip.get(0, ""), _equip.get(1, ""), _equip.get(7, "")]
-	for s in 9:
+	for s in range(9) + [PET]:
 		var k: String = equip.get(s, "")
 		var nv: int = niveis.get(s, 0)
+		var ex: bool = excs.get(s, false)
+		var an: bool = ancs.get(s, false)
 		if _equip.get(s, "") == k:
-			if _niveis.get(s, 0) != nv:
+			if _niveis.get(s, 0) != nv or _exc.get(s, false) != ex or _anc.get(s, false) != an:
 				_niveis[s] = nv
+				_exc[s] = ex
+				_anc[s] = an
 				if _pecas.has(s) and s <= 6:
-					BrilhoMU.aplicar(_pecas[s], k, nv)
+					BrilhoMU.aplicar(_pecas[s], k, nv, ex, an)
 			continue
 		_equip[s] = k
 		_niveis[s] = nv
+		_exc[s] = ex
+		_anc[s] = an
 		_tirar(s)
 		if k != "" and not (s == 1 and k == Pets.CORVO):   # o Dark Raven voa sozinho (Corvo), nao vai na mao
 			_por(s, k)
 	if antes != [_equip.get(0, ""), _equip.get(1, ""), _equip.get(7, "")]:
 		_repor()
+	_atualizar_aura(equip.get("anc_completo", false))
+
+
+# CheckFullSet: elmo, armadura, calca, luva e bota do mesmo numero e todas +9 ou mais; o
+# nivel do set e o menor deles (0 = nao tem set). O Dark Lord e o Magic Gladiator nao
+# precisam do elmo (o MuMain so livra o DL; o MG nao tem elmo nos sets dele), o Rage
+# Fighter nao precisa da luva.
+static func nivel_do_set(equip: Dictionary, niveis: Dictionary, modelo_classe: String) -> int:
+	var slots := [6, 5, 4, 3, 2]
+	if modelo_classe == "classe_dl" or modelo_classe == "classe_mg":
+		slots.erase(2)
+	if modelo_classe == "classe_rf":
+		slots.erase(5)
+	var numero := -1
+	var menor := 15
+	for s in slots:
+		var k: String = equip.get(s, "")
+		if k == "":
+			return 0
+		var n := int(k.get_slice(",", 1))
+		if numero >= 0 and n != numero:
+			return 0
+		numero = n
+		var lv: int = niveis.get(s, 0)
+		if lv < 9:
+			return 0
+		menor = mini(menor, lv)
+	return menor
+
+
+func _atualizar_aura(anc_completo: bool) -> void:
+	if familia != "jogador":
+		return
+	var lv := nivel_do_set(_equip, _niveis, nome_modelo)
+	if lv == 0 and not anc_completo:
+		if _aura:
+			_aura.queue_free()
+			_aura = null
+		return
+	if _aura == null:
+		_aura = AuraSet.new()
+		_aura.boneco = self
+		add_child(_aura)
+	_aura.nivel = lv
+	_aura.botas = _equip.get(6, "")
+	_aura.ancient_completo = anc_completo
+
+
+# aura por forca (14/11): estilo A no degrau d (0 tira); leve = LOD (so brilho e um terco das chamas).
+# Monstro, NPC e anel de transformacao nao tem. No navegador espera o pacote das texturas (Aura.esperar).
+func por_aura_forca(d: int, leve := false) -> void:
+	# so o boneco de classe (NPC de gente tambem e familia "jogador", ex. o Marlon)
+	degrau_forca = clampi(d, 0, 7) if familia == "jogador" and nome_modelo in CLASSES else 0
+	forca_leve = leve
+	refazer_aura_forca()
+
+
+func refazer_aura_forca() -> void:
+	if degrau_forca == 0:
+		if aura_forca:
+			aura_forca.queue_free()
+			aura_forca = null
+		return
+	if aura_forca and aura_forca.degrau == degrau_forca and aura_forca.leve == forca_leve:
+		return
+	if not Aura.pronta():
+		Aura.esperar(self)
+		return
+	if aura_forca == null:
+		aura_forca = Aura.new()
+		aura_forca.name = "AuraForca"
+		add_child(aura_forca)
+	aura_forca.montar("A", degrau_forca, forca_leve)
 
 
 func vestido() -> Dictionary:
 	var d := _equip.duplicate()
 	d["niveis"] = _niveis.duplicate()
+	d["exc"] = _exc.duplicate()
+	d["anc"] = _anc.duplicate()
+	d["anc_completo"] = _aura != null and _aura.ancient_completo
 	return d
 
 
 func _tirar(s: int) -> void:
 	if s == 8 and montaria:
 		montaria = null
+		_guardada = 0.0
 		_jeito_montaria = ""
+		_sufixo_montaria = ""
 		_montar()
 	if _pecas.has(s):
 		_pecas[s].queue_free()
@@ -1320,7 +1847,7 @@ func _por(s: int, k: String) -> void:
 		no.free()
 		_pecas[s] = suporte
 		_padrao(s, false)
-		BrilhoMU.aplicar(suporte, k, _niveis.get(s, 0))
+		BrilhoMU.aplicar(suporte, k, _niveis.get(s, 0), _exc.get(s, false), _anc.get(s, false))
 	elif OSSO_MAO.has(s):
 		var at := BoneAttachment3D.new()
 		esqueleto.add_child(at)
@@ -1329,9 +1856,16 @@ func _por(s: int, k: String) -> void:
 		var enc := Node3D.new()
 		enc.transform = _encaixe(k, s == 1, nome_modelo == "classe_rf", costas)
 		at.add_child(enc)
-		enc.add_child(no)
 		_pecas[s] = at
-		BrilhoMU.aplicar(no, k, _niveis.get(s, 0))
+		if s == 1 and LivroSummoner.e(k):
+			# livro da Summoner: o cliente nao desenha o livro, so o anel de luz no pulso esquerdo
+			no.free()
+			LivroSummoner.anel(enc, self, _niveis.get(s, 0))
+			return
+		enc.add_child(no)
+		BrilhoMU.aplicar(no, k, _niveis.get(s, 0), _exc.get(s, false), _anc.get(s, false))
+		if k == "4,30":
+			_vento_aljava(no)
 		if not _municao(k):
 			_rastros[s] = RastroArma.na_arma(no)
 	elif s == 7 and Capa.TIPOS.has(k):
@@ -1350,6 +1884,7 @@ func _por(s: int, k: String) -> void:
 			enc.transform = ModelosMU.transf_mu(e[0], e[1], e[2], e[3], e[4], e[5])
 			at.add_child(enc)
 			enc.add_child(no)
+			_so_a_gola(no, k)
 			_voar(no, 0.25)
 			suporte.tree_exiting.connect(at.queue_free)
 		else:
@@ -1376,11 +1911,12 @@ func _por(s: int, k: String) -> void:
 			b.position.y = -0.3   # Dinorant: o cliente desce 30 (10 em Tarkan)
 		montaria = b
 		_jeito_montaria = cfg[2]
+		_sufixo_montaria = {"13,2": "_uni", "13,3": "_dino", "13,37": "_fenrir"}.get(k, "")
 		EfeitoMontaria.ligar(b, cfg[2], _fenrir)
 		_pecas[s] = b
 		_montar()
-	elif s == 8 and k in ["13,0", "13,1"]:
-		# anjo e imp: do lado do ombro, subindo e descendo
+	elif (s == PET or s == 8) and k in ["13,0", "13,1"]:
+		# anjo e imp (casa do pet, 239, desde a rodada 29): do lado do ombro, subindo e descendo
 		var p := Node3D.new()
 		add_child(p)
 		p.position = Vector3(0.55, altura * 0.85, 0.2)
@@ -1394,6 +1930,28 @@ func _por(s: int, k: String) -> void:
 		_pecas[s] = p
 	else:
 		no.free()
+
+
+# 16/11 (print do Murilo, Cape of Overrule do RF com varetas duras): o modelo da gola (wing51, darklordrobe02) traz
+# tambem o manto e as fitas, que ja sao os panos com fisica (Capa). Do modelo fica so a ombreira: as partes com a
+# textura de um pano daquele item somem (o cliente so desenha a malha da gola).
+static var _invisivel: StandardMaterial3D
+
+
+static func _so_a_gola(no: Node, k: String) -> void:
+	var panos := []
+	for cfg in Capa.TIPOS[k]:
+		panos.append(String(cfg[0]).trim_prefix("capa_").to_lower())
+	if _invisivel == null:
+		_invisivel = StandardMaterial3D.new()
+		_invisivel.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_invisivel.albedo_color = Color(0, 0, 0, 0)
+	for mi in no.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		for si in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(si)
+			if mat != null and mat.resource_name.get_basename().to_lower() in panos:
+				m.set_surface_override_material(si, _invisivel)
 
 
 static func _voar(no: Node, ritmo_mu: float) -> void:
@@ -1489,6 +2047,11 @@ var _osso_asa := -1
 
 
 func _process(d: float) -> void:
+	if _guardada > 0.0:
+		_guardada -= d
+		if _guardada <= 0.0:
+			_guardada = 0.0
+			_montar()   # 3 s sem atacar: a montaria volta
 	for pt in _particulas:
 		if pt[1]:
 			pt[0].global_position = pt[1].global_position
@@ -1594,17 +2157,47 @@ func nadando(sim: bool) -> void:
 
 # montado so fora da zona segura (o cliente esconde a montaria na cidade)
 func montado() -> bool:
-	return montaria != null and is_instance_valid(montaria) and not _costas and familia == "jogador"
+	return montaria != null and is_instance_valid(montaria) and not _costas and _guardada <= 0.0 and familia == "jogador"
+
+
+# quanto mais rapido anda (1 = a corrida normal), do CharacterMoveSpeed do cliente (ZzzCharacter.cpp): correndo
+# a pe e 15; fora da zona segura o Fenrir e 17 (19 o com opcao: black, blue e gold) e o Dark Horse 17. Uniria e
+# Dinorant ficam nos 15 da corrida.
+func ritmo_andar() -> float:
+	if not montado():
+		return 1.0
+	match _jeito_montaria:
+		"fenrir":
+			return (19.0 if _fenrir != "red" else 17.0) / 15.0
+		"cavalo":
+			return 17.0 / 15.0
+	return 1.0
 
 
 # monta ou desmonta na hora: a montaria aparece ou some e a acao atual troca
 func _montar() -> void:
 	if montaria and is_instance_valid(montaria):
-		montaria.visible = not _costas
+		montaria.visible = not _costas and _guardada <= 0.0
 	print("TESTE montado %s %s" % [montado(), _jeito_montaria])
 	var base := pedida if pedida != "" else "parado"
 	if base in ["parado", "anda", "corre"]:
 		tocar(base)
+
+
+static func _combate(a: String) -> bool:
+	return a in GOLPES or a in ["arco", "magia"] or a.begins_with("rf_")
+
+
+# guarda a montaria (ou so renova os 3 s se ja esta guardada)
+func _guardar_montaria() -> void:
+	var estava := _guardada > 0.0
+	_guardada = GUARDA_SEG
+	if not estava:
+		_montar()
+
+
+func montaria_guardada() -> bool:
+	return _guardada > 0.0
 
 
 func arma_nas_costas(sim: bool) -> void:

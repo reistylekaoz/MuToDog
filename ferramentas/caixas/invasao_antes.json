@@ -1,0 +1,198 @@
+{
+ "config": {
+  "$id": "",
+  "ForceSingleMap": false,
+  "Mobs": {
+   "$id": "",
+   "$values": [
+    {
+     "$id": "",
+     "MonsterId": 43,
+     "Count": 20,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       0
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 78,
+     "Count": 20,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       3
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 54,
+     "Count": 20,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       2
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 53,
+     "Count": 10,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       2
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 81,
+     "Count": 20,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       7
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 80,
+     "Count": 10,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       7
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 83,
+     "Count": 20,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       8
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 82,
+     "Count": 10,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       8
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    },
+    {
+     "$id": "",
+     "MonsterId": 79,
+     "Count": 10,
+     "MapIds": {
+      "$id": "",
+      "$values": [
+       0,
+       3,
+       2
+      ]
+     },
+     "MapStrategy": 0,
+     "AnnounceDeath": false,
+     "IsSpawnOnAllMaps": false,
+     "X": null,
+     "Y": null
+    }
+   ]
+  },
+  "PreStartMessageDelay": "00:00:03",
+  "TaskDuration": "00:30:00",
+  "StartMessage": "[{mapName}] Golden invasion!",
+  "EndMessage": "[{mapName}] Golden invasion has ended.",
+  "Timetable": {
+   "$id": "",
+   "$values": [
+    "00:00:00",
+    "04:00:00",
+    "08:00:00",
+    "12:00:00",
+    "16:00:00",
+    "20:00:00"
+   ]
+  },
+  "AllowedServerIds": {
+   "$id": "",
+   "$values": []
+  }
+ },
+ "ligacoes": [
+  "43 2b32a101-0000-7f51-92e7-696674808d78",
+  "78 2b32a101-0000-753a-4670-108539edceec",
+  "79 2b32a101-0000-7f83-f83b-f2f1590d3def",
+  "82 2b32a101-0000-7e4b-4500-319aba5889a7",
+  "53 2b32a101-0000-752e-d92a-6c6a36f9bede",
+  "80 2b32a101-0000-7031-fa51-d41c72535bb1"
+ ],
+ "grupos": {
+  "1": "2b32a101-0000-753a-4670-108539edceec",
+  "2": "2b32a101-0000-752e-d92a-6c6a36f9bede",
+  "3": "2b32a101-0000-7f83-f83b-f2f1590d3def",
+  "4": "2b32a101-0000-7031-fa51-d41c72535bb1",
+  "5": "2b32a101-0000-7e4b-4500-319aba5889a7"
+ },
+ "descricoes": {
+  "2b32a101-0000-753a-4670-108539edceec": "Box of Kundun +1||de=Box des Kundun +1||zh-CN=昆顿之盒 +1||@src=DropGroupDescriptions/BoxOfKundunPlus1||@stamp=b8a2fb8f",
+  "2b32a101-0000-752e-d92a-6c6a36f9bede": "Box of Kundun +2||de=Box des Kundun +2||zh-CN=昆顿之盒 +2||@src=DropGroupDescriptions/BoxOfKundunPlus2||@stamp=2382d7fb",
+  "2b32a101-0000-7f83-f83b-f2f1590d3def": "Box of Kundun +3||de=Box des Kundun +3||zh-CN=昆顿之盒 +3||@src=DropGroupDescriptions/BoxOfKundunPlus3||@stamp=eee951ba",
+  "2b32a101-0000-7031-fa51-d41c72535bb1": "Box of Kundun +4||de=Box des Kundun +4||zh-CN=昆顿之盒 +4||@src=DropGroupDescriptions/BoxOfKundunPlus4||@stamp=96a83cc9",
+  "2b32a101-0000-7e4b-4500-319aba5889a7": "Box of Kundun +5||de=Box des Kundun +5||zh-CN=昆顿之盒 +5||@src=DropGroupDescriptions/BoxOfKundunPlus5||@stamp=adf9e730"
+ }
+}

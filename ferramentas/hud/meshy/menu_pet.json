@@ -1,0 +1,16 @@
+{
+ "id": "01a1c08e-d765-7419-bba1-7a1a717fc3ef",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a dark horse head with a golden bridle and a small black raven beside it, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794231949189,
+ "started_at": 1794231949202,
+ "finished_at": 1794231957022,
+ "expires_at": 1794491157022,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c08e-d765-7419-bba1-7a1a717fc3ef_0.png?Expires=1794491157&Signature=RfWeD6c4snUmO7y~deT3lDssg1ImrH7KecM4WjG004qicYTwEEEVAjlq7D9GriYhZPaWvWA589CAdqg7v9wkyyo4WlVmgypiuolCuPpweCjVDn0py-VmV1toIgCc7sOyvVYMoWVVlR6YT6h~ugti9fTAwqNSE37TS3NA-WFR4Cl2DPLgK6mMBy8TZyguiP5irdl5YpdBJyoWx8lfd2wMRHjp7vgSx9WkIZGmW80WfBKkyWEKRiHaI5oMAYYQ4KJOD2z~~SOIbZ8aAEjXQbiJBcsJy9vsOsj7DGi-rlDgRTFz0Wa9A9PZOwvxVjz4HiWJzT2yr1G02~7WHAKi5IZVuw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

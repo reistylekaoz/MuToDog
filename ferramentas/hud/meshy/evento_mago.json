@@ -1,0 +1,16 @@
+{
+ "id": "01a1c657-c016-74f0-b44f-1a10ec5247f3",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Wide banner art: an evil white wizard with a staff leading an army of orc soldiers into a fantasy city, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic lighting, cinematic, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794329002048,
+ "started_at": 1794329002061,
+ "finished_at": 1794329012288,
+ "expires_at": 1794588212288,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1c657-c016-74f0-b44f-1a10ec5247f3_0.png?Expires=1794588212&Signature=fe53hqT5-NOGsr6oSWQM9yg1sSgtDB9P9vuX0YCqxYJ1DLdl1n0ByyFbQ5VX~GVBv32TytnWORuyFp0mo-cmuTZeqGtlgpYstnZMOmNCGnJ8ZDCrS6JvwLMrWfG-ybZC6UneCdoKA50MMoDNbwakCLOiedv7HHNT2FM5yjy2~~TtV480z2R4iq5XA1UneGJXg55a~tKZRRyev2YPCD-Al-0YJHQcu4AKFm7ts2CFi80~J2cpKnDbZdSLiAvBOlGtzker9J3ydIN~k-ipOVRejUaCoh4ppuuR20dk6PXK44Px~1AuTKA5WLo6q7u72X2oVENr6hj3PkXcET9Ipu~tsQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

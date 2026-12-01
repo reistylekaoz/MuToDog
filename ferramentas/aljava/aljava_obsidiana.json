@@ -1,0 +1,16 @@
+{
+ "id": "01a1dcbe-4b49-77fa-ad2d-607418456f15",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Obsidian and silver quiver: polished black obsidian body, engraved silver filigree bands and rim, small cobalt blue gem in the center, silver leaf motifs, arrows with silver tips and white feathers. legendary tier 5 quiver for an elf archer, worn on the back, full of arrows with ornate fletching, single item game asset concept art, three quarter view, whole quiver visible with strap, centered, plain dark charcoal background, MU Online fantasy MMORPG legendary set style, MuDream finish, high detail, polished, no character, no text, no watermark",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794704821079,
+ "started_at": 1794704821092,
+ "finished_at": 1794704828927,
+ "expires_at": 1794964028927,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1dcbe-4b49-77fa-ad2d-607418456f15_0.png?Expires=1794964028&Signature=JqFMl4Sq7wj~UFwpEtP7HX2fito2nOf1n-~OaloEskkTAARnDNB4JFeWfy2LR-N77s6QKUHTXkIVP7EhxIq52hSNJ~yV1ov69XNkJhMxZVmU~2MbvHfhPetc1iE0gllznmABvpC9CtfGgLwv5pAjnDDH3tN4HdCEINwbf44jb3s~ZQzS43FQWwZIjaEffoA5jHvrEC~GMuuAGwCn5-mWKkzXUPnZy7lHuUfZ2uaaBpDQysbrAfUS1s18l5uXtxDHPtcWfUSNZlk~X3c1I~DJKk4~7MOURSTzpTt~PAi-tAoXuNmqK-q1X7VzmPW8IlDVmyw13J1-PPGLPzB2-bUfZw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

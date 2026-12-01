@@ -1,0 +1,16 @@
+{
+ "id": "01a1da63-5a26-7445-bca8-fbb49fe244e8",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Seamless tileable texture of old dark parchment vellum, deep sepia and umber brown, visible paper fibers, faint water stains, flat orthographic top-down view, even neutral soft lighting, matte, high detail, no text, no logo, no border, no frame, no objects",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794665306739,
+ "started_at": 1794665306751,
+ "finished_at": 1794665314841,
+ "expires_at": 1794924514841,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1da63-5a26-7445-bca8-fbb49fe244e8_0.png?Expires=1794924514&Signature=gU-Uuh~8kNks0mMcbIrHiphcTVPQRe0dbylOqntU1bxcmtkaXSUlfk8tn-SHkZA70R0INjzRzRY7gSYj7~bdV5CcBpZOvZHuc3O9yFJ6ytA-iyH9Q5fuQAXqcrRVSaRf6pbYm9xcnjtZXR8RpzBNnJJO5A-B6CbIkmd8lruKVEapCSKq~0FIXKSt2JpuedJarctYPXi6rYou1f09S98w8dNIzw2-ZNeHbx0RAmwFWahc~9pzA9dkBm6dsR6-6LFa4dYK~-N2twLfGyGILmM45s7z5Z-Y5XPmfvczBHVssw4hozu~PI7HTSx3MCAqrUpw3J0tXGBS~2Jcdyl8MLut2g__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

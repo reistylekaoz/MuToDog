@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-e49c-72c3-9d8a-d1097985ac36",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Tall vertical card background for a game interface, dark emerald green theme, ancient carved stone with faint glowing green runes and leaves of light, dark vignette, fantasy MMORPG MU Online style, no text, no frame, no border, no object in the middle",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529289396,
+ "started_at": 1794529289407,
+ "finished_at": 1794529297609,
+ "expires_at": 1794788497609,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-e49c-72c3-9d8a-d1097985ac36_0.png?Expires=1794788497&Signature=GrPD93hmhDujIxW7OVIwu0fhqsu7y1KsbtCzRHA4ZB9i48cA8tWLjlQXXdHJQHMXj8B98cL2UZAFN9z4QdUQtJWnoaJP13x8Yo1sIbuX0sn75iBw7IvmeHwQ1LTsivzBHylaU67xI9j0SAn1GoshIKvClnKNCpyiVub1QpTuts-mFbkLr6-2BKPjOTuCEvFuv1sl3rEhKiI0jQdlJlJhzoURKj6~rs-9Ukx7Mxff4bleL~XjhtvKBXjduKU6OXO~~rKyEtwdxQGvt74VGxnlx7RHFs8wCicg15jdNODLDyxuho~Yy5Ya-12RBtd320FxCny2PF4YuoFMdtwImwOCxw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

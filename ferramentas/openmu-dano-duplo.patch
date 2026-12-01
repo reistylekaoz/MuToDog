@@ -1,0 +1,103 @@
+diff --git a/src/GameServer/RemoteView/MasterSkillExtensions.cs b/src/GameServer/RemoteView/MasterSkillExtensions.cs
+index c6e115f..961fc0f 100644
+--- a/src/GameServer/RemoteView/MasterSkillExtensions.cs
++++ b/src/GameServer/RemoteView/MasterSkillExtensions.cs
+@@ -46,6 +46,7 @@ public static class MasterSkillExtensions
+                 { 358, 87 },
+                 { 359, 88 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 378, 41 },
+                 { 379, 42 },
+                 { 380, 43 },
+@@ -116,6 +117,7 @@ public static class MasterSkillExtensions
+                 { 360, 89 },
+                 { 361, 90 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+             }
+         },
+         {
+@@ -143,6 +145,7 @@ public static class MasterSkillExtensions
+                 { 358, 87 },
+                 { 359, 88 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 413, 41 },
+                 { 414, 43 },
+                 { 415, 44 },
+@@ -195,6 +198,7 @@ public static class MasterSkillExtensions
+                 { 359, 88 },
+                 { 361, 90 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 397, 79 },
+                 { 398, 80 },
+                 { 400, 83 },
+@@ -240,6 +244,7 @@ public static class MasterSkillExtensions
+                 { 359, 88 },
+                 { 361, 91 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 508, 41 },
+                 { 509, 42 },
+                 { 510, 43 },
+@@ -288,6 +293,7 @@ public static class MasterSkillExtensions
+                 { 358, 87 },
+                 { 359, 88 },
+                 { 362, 92 },
++                { 370, 94 }, // dano duplo do IGCN (rank 6)
+                 { 448, 41 },
+                 { 449, 42 },
+                 { 450, 43 },
+@@ -348,6 +354,7 @@ public static class MasterSkillExtensions
+                 { 606, 88 },
+                 { 607, 90 },
+                 { 608, 92 },
++                { 614, 94 }, // dano duplo do IGCN (rank 6)
+             }
+         },
+     };
+diff --git a/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs b/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs
+index d3c9e2d..9919f84 100644
+--- a/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs
++++ b/src/Persistence/Initialization/VersionSeasonSix/SkillsInitializer.cs
+@@ -449,6 +449,10 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.CreateSkill(SkillNumber.IncreaseMinimumAttackPower, LocalizedString.FromResource(() => SkillNames.IncreaseMinimumAttackPower), CharacterClasses.FistMaster, damage: 22, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RecoverManaMonsterKills, LocalizedString.FromResource(() => SkillNames.RecoverManaMonsterKills), CharacterClasses.FistMaster, damage: 6, skillType: SkillType.PassiveBoost);
+ 
++        // Dano duplo do IGCN (a master definition fica no fim de InitializeMasterSkillData)
++        this.CreateSkill(SkillNumber.Incdoubledamagerate, "Increases double damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
++        this.CreateSkill(SkillNumber.IncreaseDoubleDamageChance, "Increase Double Damage Chance", CharacterClasses.FistMaster, damage: 1, skillType: SkillType.PassiveBoost);
++
+         this.InitializeEffects();
+         this.MapSkillsToEffects();
+         this.InitializeMasterSkillData();
+@@ -475,7 +479,6 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.CreateSkill(SkillNumber.RestoresallMana, "Restores all Mana", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RestoresallHp, "Restores all HP", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.Incexcdamagerate, "Inc exc damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+-        this.CreateSkill(SkillNumber.Incdoubledamagerate, "Inc double damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncchanceofignoreDef, "Inc chance of ignore Def", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RestoresallSd, "Restores all SD", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.Inctripledamagerate, "Inc triple damage rate", CharacterClasses.AllMastersExceptFistMaster, damage: 1, skillType: SkillType.PassiveBoost);
+@@ -571,7 +574,6 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.CreateSkill(SkillNumber.RecoverManaFully, "Recover Mana Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RecoversHpFully, "Recovers HP Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncreaseExcDamageChance, "Increase Exc Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+-        this.CreateSkill(SkillNumber.IncreaseDoubleDamageChance, "Increase Double Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncreaseIgnoreDefChance, "Increase Ignore Def Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.RecoversSdFully, "Recovers SD Fully", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+         this.CreateSkill(SkillNumber.IncreaseTripleDamageChance, "Increase Triple Damage Chance", CharacterClasses.FistMaster, damage: 38, skillType: SkillType.PassiveBoost);
+@@ -970,6 +972,11 @@ internal class SkillsInitializer : SkillsInitializerBase
+         this.AddPassiveMasterSkillDefinition(SkillNumber.RecoverHPfromMonsterKills, Stats.HealthAfterMonsterKillMultiplier, AggregateType.AddFinal, Formula4319, 4, 3);
+         this.AddPassiveMasterSkillDefinition(SkillNumber.IncreaseMinimumAttackPower, Stats.MinimumPhysBaseDmg, AggregateType.AddRaw, Formula502, 5, 3);
+         this.AddPassiveMasterSkillDefinition(SkillNumber.RecoverManaMonsterKills, Stats.ManaAfterMonsterKillMultiplier, AggregateType.AddFinal, Formula4319, 5, 3, SkillNumber.RecoverHPfromMonsterKills);
++
++        // Dano duplo do IGCN (IGC_MasterSkillTree.dat, 3a caixa): 370 pra todos os masters menos o Fist Master, 614 pro Fist Master.
++        // O S6 para no rank 5, entao ela fica no rank 6 da Right Root. Valor: Formula120 (1,2% no ponto 1 ate 9% no 20).
++        this.AddPassiveMasterSkillDefinition(SkillNumber.Incdoubledamagerate, Stats.DoubleDamageChance, AggregateType.AddRaw, Formula120Value, Formula120, 6, 3);
++        this.AddPassiveMasterSkillDefinition(SkillNumber.IncreaseDoubleDamageChance, Stats.DoubleDamageChance, AggregateType.AddRaw, Formula120Value, Formula120, 6, 3);
+     }
+ 
+     private void AddPassiveMasterSkillDefinition(SkillNumber skillNumber, AttributeDefinition targetAttribute, AggregateType aggregateType, string valueFormula, string displayValueFormula, byte rank, byte root, SkillNumber requiredSkill1 = SkillNumber.Undefined, SkillNumber requiredSkill2 = SkillNumber.Undefined, byte maximumLevel = 20)

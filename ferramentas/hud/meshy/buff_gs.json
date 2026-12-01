@@ -1,0 +1,16 @@
+{
+ "id": "01a1d247-ae95-7780-b341-332a44a2a005",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface icon of a golden power gauge dial with the needle at maximum and a small crown on top, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529275561,
+ "started_at": 1794529275570,
+ "finished_at": 1794529282736,
+ "expires_at": 1794788482736,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d247-ae95-7780-b341-332a44a2a005_0.png?Expires=1794788482&Signature=DU8rR7Y3uKn2IRNSco6SlDN6WSx9pbBibxFCJhjh2tOXHkybWzknvonRfvih5Do4DOjZgabc5hNvh4BQH05-iYXszgkUgHZjaofBbVDDtO0JRme~g042V5erQ4HrzWdD8DNezn2YAvKOHuam43lgzv6Hosw1x2IpoucbgACQ1Cpy7vWDstm8e7HsA9jZfWlKpMCL-7SwgERXL731MvcGq5Z5NKmi6cWnuENH5DVGQVhYqaMLrK-z7OZ0xLqMzYwSyqkt4T6sEM7XUh6A0CRGiceCC2AQup~IbfCXT8haFdNKYAr2JfWr5iKAvwScarWMfj6mA26pY-ectRrc4TC9ug__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

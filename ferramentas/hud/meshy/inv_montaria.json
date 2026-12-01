@@ -1,0 +1,16 @@
+{
+ "id": "01a1d611-f027-770e-834a-6f4290c039a2",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game inventory slot silhouette: the head and front legs of a fierce armored wolf mount (Fenrir) leaping, side view, carved in pale grey stone with soft light, fantasy MMORPG style like MU Online, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794592862275,
+ "started_at": 1794592862290,
+ "finished_at": 1794592868826,
+ "expires_at": 1794852068826,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d611-f027-770e-834a-6f4290c039a2_0.png?Expires=1794852068&Signature=Dh7nWGNPlKyhXRlv2OjQtie-EADNAj54pt7hK4~OP4vYvkGUgTNsiJjazfcVI-FaKP7JSq5fGWSUaIcbxiCXdgJHIfZr-4azKtcikgC5xoFhCGEaReKh~nl34t0QRG0R~k3MkHH5zqzYDMYAyPDWvYqzo~-6HDKaJi2iNYabjfqx1Rj6lbP-98rgrcnAWdbq4Jh25spd46ddd9yrsB6w5JfNQbYHo9wOp1LbymVPQNC2UDS~UQhjHWDdYz3Zxlz74cNldCJhDzMFejmwy7H4JtYQc0T-2fHClpNbv2QgkU1gNXt9SjXfh7cLS28NUqMCtLdw1BHZQerbTNmYBvdMww__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

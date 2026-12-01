@@ -49,7 +49,7 @@ const LUZES := {
 # RenderObject de cada GM*.cpp: escondido inclui o 67, que o codigo do Loren Market some em quase
 # todo mapa; na soma, malha -1 = o objeto inteiro, lista = varias malhas, 3o valor = luz da malha
 # objeto que o cliente nao desenha (HiddenMesh = -2): marcador de pose e de som (tipo do .obj)
-const ESCONDER := {42: [2, 3, 5, 6, 58, 59, 60, 85, 86, 87, 88, 89, 90, 91, 92, 93], 43: [2, 3, 5, 6, 58, 59, 60, 85, 86, 87, 88, 89, 90, 91, 92, 93], 3: [91, 100], 4: [38], 5: [24, 25], 8: [22, 39], 9: [60, 63, 64, 70, 76, 83],
+const ESCONDER := {11: [0, 1, 2, 5], 42: [2, 3, 5, 6, 58, 59, 60, 85, 86, 87, 88, 89, 90, 91, 92, 93], 43: [2, 3, 5, 6, 58, 59, 60, 85, 86, 87, 88, 89, 90, 91, 92, 93], 3: [91, 100], 4: [38], 5: [24, 25], 8: [22, 39], 9: [60, 63, 64, 70, 76, 83],
 	7: [38, 67], 19: [6, 7, 8, 9, 10, 11, 12], 25: [35, 36, 37, 38, 39, 40], 63: [26, 27, 28], 65: [34, 35, 36],
 	31: [0, 4, 11, 37, 39, 41, 42, 43, 44, 45, 46, 47, 48, 52, 53, 54, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 88],
 	32: [1, 3, 42, 44, 45, 53, 67],
@@ -84,6 +84,9 @@ const BRILHO_MAPA := {3: 0.5, 5: 1.3, 9: 0.65}
 # tipo -> [malha somada (BlendMesh), rolagem da textura em U e V por segundo]
 # (CreateObject e MoveObject do ZzzObject.cpp; a Lorencia segue como foi aprovada)
 const SOMA := {
+	# Crimson Icarus (12/11): pedestais 18 a 22 com o feixe de luz colorido (malha 0) e o raio roxo (malha 2) somados
+	11: {18: [[0, 2], Vector2.ZERO], 19: [[0, 2], Vector2.ZERO], 20: [[0, 2], Vector2.ZERO], 21: [[0, 2], Vector2.ZERO],
+		22: [[0, 2], Vector2.ZERO], 30: [-1, Vector2(0.01, 0.0)]},
 	3: {19: [0, Vector2.ZERO], 92: [0, Vector2.ZERO], 93: [0, Vector2.ZERO], 54: [1, Vector2.ZERO],
 		56: [1, Vector2.ZERO], 78: [3, Vector2.ZERO]},
 	4: {1: [1, Vector2.ZERO], 9: [3, Vector2.ZERO], 17: [0, Vector2.ZERO], 37: [0, Vector2.ZERO],
@@ -178,12 +181,14 @@ const LUZ_OSSO := {4: {1: [[2, 4, 6], 0.5], 9: [[1], 1.5], 17: [[4, 7, 10, 13], 
 	# (sin((giro*20 + tempo) * 0,001) * 0,5 + 0,5) e o brilho branco 13 no osso 3 (Flare)
 	12: {11: [[1, 2, 4, 6, 9, 10, 11], 0.5, "tocha"], 13: [[3], 1.0, "flare"]}}
 const COR_FOGO := Color(0.85, 0.51, 0.34)   # Luminosity media 0,85 x (1, 0,6, 0,4)
-# cor do fundo (SetWorldClearColor) e mapa sem chao desenhado (Icarus: so ilhas no ceu)
-const CEU := {11: Color8(3, 25, 44), 25: Color8(30, 40, 40), 52: Color8(178, 178, 178), 66: Color8(148, 179, 223)}
+# cor do fundo (SetWorldClearColor) e mapa sem chao desenhado (o Icarus antigo: so ilhas no ceu, fundo Color8(3, 25, 44)).
+# 12/11: a Crimson Icarus (World133 do S20) mora no mundo11; tem chao e neblina vermelha, sem nuvens nem dragoes
+const CEU := {11: Color8(26, 6, 5), 25: Color8(30, 40, 40), 52: Color8(178, 178, 178), 66: Color8(148, 179, 223)}
 const SEM_CHAO := [11]
+const ICARUS_ANTIGO := false   # true volta o ceu do Icarus (ceu_icarus.gd) com o mundo11 de antes (s6/mundo11_godot)
 # Icarus: objeto 0 a 5 nao aparece; vira 20 nuvens (BITMAP_CLOUD, Effect/clouds.jpg) somadas
 # em volta dele, a +-250 unidades, 20 a 40 acima, do tamanho da textura x 1,8 a 2,0
-const NUVENS := {11: [0, 1, 2, 3, 4, 5]}
+const NUVENS := {}   # Icarus antigo: {11: [0, 1, 2, 3, 4, 5]}
 # neblina em volta do heroi (CreateMist do GMHuntingGround e do GMCrywolf1st, chamado no
 # MoveLeaves): BITMAP_CLOUD subtipo 8 num anel em volta dele, ~50 por segundo, 12 s de vida.
 # [cor, raio de dentro e de fora em tiles, altura fixa (-1 = chao do heroi), area (vazia = mapa todo)]
@@ -240,8 +245,8 @@ func montar(m: Node3D, mapa: Image, luz: Image, objetos: Array) -> void:
 	mundo = m
 	var extra := PackedFloat32Array()
 	extra.resize(TILES * TILES * 3)
-	var tex_fogo := load(PASTA + "fogo.png") as Texture2D
-	var tex_fumaca := load(PASTA + "fumaca.png") as Texture2D
+	var tex_fogo := HudMu.peca(PASTA + "fogo.png") as Texture2D
+	var tex_fumaca := HudMu.peca(PASTA + "fumaca.png") as Texture2D
 	var fogos_mapa: Dictionary = FOGOS.get(m.numero, {})
 	var luzes_mapa: Dictionary = LUZES.get(m.numero, {})
 	var luz_tipo: Dictionary = LUZ_TIPO.get(m.numero, {})
@@ -316,7 +321,7 @@ func montar(m: Node3D, mapa: Image, luz: Image, objetos: Array) -> void:
 	_bolhas_do_mapa(m, objetos)
 	_nuvens(m, objetos)
 	_neblina(m, objetos)
-	if m.numero == 11:
+	if m.numero == 11 and ICARUS_ANTIGO:
 		var ceu := CeuIcarus.new()
 		ceu.name = "CeuIcarus"
 		add_child(ceu)
@@ -727,7 +732,7 @@ func _grama(mapa: Image, luz: Image, extra: Image) -> void:
 		if ResourceLoader.exists(c):
 			texs[i] = load(c)
 	if texs.is_empty() and mundo.numero == 1 and ResourceLoader.exists(PASTA + "grama.png"):
-		texs[0] = load(PASTA + "grama.png")
+		texs[0] = HudMu.peca(PASTA + "grama.png")
 	var desloc := PackedFloat32Array()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
@@ -1028,6 +1033,7 @@ static func bolhas(m: Node3D, n: int) -> CPUParticles3D:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.disable_fog = true
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.particles_anim_h_frames = 3
 	mat.particles_anim_v_frames = 3
@@ -1088,7 +1094,7 @@ void fragment() {
 }
 """
 	var s2 := Shader.new()
-	s2.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, blend_add, depth_draw_never;\nuniform sampler2D agua : source_color, filter_nearest;\n" + _ONDA + """
+	s2.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, blend_add, fog_disabled, depth_draw_never;\nuniform sampler2D agua : source_color, filter_nearest;\n" + _ONDA + """
 void fragment() {
 	float a = clamp(1.0 - dot(n_mu, vec3(1.0, -1.0, 1.0)), 0.0, 1.0);
 	ALBEDO = texture(agua, uv_cromo).rgb * vec3(a, a * 2.5, a * 3.0);
@@ -1151,6 +1157,7 @@ func _queda(m: Node3D) -> void:
 		_cai = _particulas(load(m.pasta + "folha1.png"), 80, 0.14, false)
 		var mat := (_cai.mesh as QuadMesh).material as StandardMaterial3D
 		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.disable_fog = true
 		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	elif m.numero == 63:
 		# Santa Village (GMSantaTown CreateSnow): a neve de Devias, mesma caixa em volta do heroi
@@ -1189,6 +1196,7 @@ func _chuva(m: Node3D) -> void:
 		var c := _particulas(load(m.pasta + "faisca.png"), 60, 0.12, false)
 		var mat := (c.mesh as QuadMesh).material as StandardMaterial3D
 		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		mat.disable_fog = true
 		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		mat.albedo_color = Color(1, 0.35, 0.1)
 		c.emission_box_extents = Vector3(8, 1.5, 7)

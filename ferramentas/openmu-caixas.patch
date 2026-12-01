@@ -1,0 +1,51 @@
+--- a/src/GameLogic/PlayerActions/Items/ItemBoxDroppedPlugIn.cs	2026-11-08 11:25:02.787762006 -0300
++++ b/src/GameLogic/PlayerActions/Items/ItemBoxDroppedPlugIn.cs	2026-11-08 11:25:02.766761978 -0300
+@@ -46,12 +46,12 @@
+ 
+         if (item is not null)
+         {
+-            // Box of Kundun +1..+5 (nivel 8 a 12): o item excelente guarda o tier (nivel da caixa) no PetExperience, que fica sem uso em item que nao e pet.
+-            if (sourceItem.Definition.Group == 14 && sourceItem.Definition.Number == 11 && sourceItem.Level is >= 8 and <= 12
++            // o item excelente guarda o tier no PetExperience, que fica sem uso em item que nao e pet
++            if (TierDaCaixa(sourceItem) is { } tier
+                 && item.Definition?.PetExperienceFormula is null
+                 && item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.Excellent))
+             {
+-                item.PetExperience = (item.PetExperience & ~0xF) | (sourceItem.Level - 7); // os bits de cima sao a semente do ExcellentBonus
++                item.PetExperience = (item.PetExperience & ~0xF) | tier; // os bits de cima sao a semente do ExcellentBonus
+             }
+ 
+             var droppedItem = new DroppedItem(item, player.Position, player.CurrentMap!, player);
+@@ -64,6 +64,32 @@
+         }
+     }
+ 
++    /// <summary>
++    /// Tier do excelente que sai da caixa: Box of Kundun +1..+5 (14,11 nivel 8 a 12) e Box of Weapon +1..+5 (14,154 nivel 8 a 12)
++    /// valem o +N; a Box of Necklace (14,155) e unica e sorteia 1 a 5 (35, 30, 20, 10 e 5 %).
++    /// </summary>
++    internal static int? TierDaCaixa(Item caixa)
++    {
++        var d = caixa.Definition!;
++        if (d.Group != 14)
++        {
++            return null;
++        }
++
++        if (d.Number is 11 or 154 && caixa.Level is >= 8 and <= 12)
++        {
++            return caixa.Level - 7;
++        }
++
++        if (d.Number == 155)
++        {
++            var r = Random.Shared.Next(100);
++            return r < 35 ? 1 : r < 65 ? 2 : r < 85 ? 3 : r < 95 ? 4 : 5;
++        }
++
++        return null;
++    }
++
+     private async ValueTask ShowDropEffectAsync(Player player, ItemDropEffect dropEffect)
+     {
+         if (dropEffect == ItemDropEffect.Swirl)

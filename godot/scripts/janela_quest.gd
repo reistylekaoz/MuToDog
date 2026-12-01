@@ -31,7 +31,7 @@ var monstros := {}       # dados/monstros.json, o jogo passa
 
 func _ready() -> void:
 	for n in ["inv_fundo", "inv_topo", "inv_esq", "inv_dir", "inv_baixo", "inv_sair", "quest_linha", "quest_zen", "btn_vazio"]:
-		_tex[n] = load(Inventario.PASTA + n + ".png")
+		_tex[n] = HudMu.peca(Inventario.PASTA + n + ".png")
 	if FileAccess.file_exists("res://dados/textos_eng.json"):
 		_textos = JSON.parse_string(FileAccess.get_file_as_string("res://dados/textos_eng.json"))
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -42,7 +42,7 @@ func _ready() -> void:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)

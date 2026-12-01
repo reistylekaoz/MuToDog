@@ -68,11 +68,11 @@ var _desde := 0.0
 
 func _ready() -> void:
 	for n in ["inv_fundo", "inv_topo01", "inv_esq", "inv_dir", "inv_baixo", "inv_sair"]:
-		_tex[n] = load(PASTA + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + n + ".png")
 	for n in ["aba", "botao", "mapa", "portao", "portao_sel", "estatua", "estatua_sel", "zen", "linha", "tabela_c",
 			"tabela_b", "tabela_e", "tabela_d", "tabela_ce", "tabela_cd", "tabela_be", "tabela_bd", "cat_portao",
 			"cat_area", "botao_grande"]:
-		_tex[n] = load(PASTA + "castelo/" + n + ".png")
+		_tex[n] = HudMu.peca(PASTA + "castelo/" + n + ".png")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
@@ -81,7 +81,7 @@ func _ready() -> void:
 
 func _ajustar() -> void:
 	var v := get_viewport_rect().size
-	var barra := 51.0 * v.x / 640.0
+	var barra := HudMu.altura() * v.x / 640.0
 	_esc = minf(v.x / 640.0, (v.y - barra) / A)
 	scale = Vector2(_esc, _esc)
 	size = Vector2(L, A)

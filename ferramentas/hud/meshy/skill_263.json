@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-951c-70a2-8daf-29f8e1eb68fe",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a shadowy martial artist dashing through enemies leaving black and purple slash trails, dark purple background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573178155,
+ "started_at": 1794573178166,
+ "finished_at": 1794573198830,
+ "expires_at": 1794832398830,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-951c-70a2-8daf-29f8e1eb68fe_0.png?Expires=1794832398&Signature=M303T9Ng-K~MsElz2uGFEyPRc8AhT2U-mpQT3z8aAWFCAaEgPcuqZ1Ve8DMvPnH1FtDhXAPaeg0DRK5lTZvhm-XFDzQqHFn3E-AyWjIgCyl-eNt5TqaR-4HqXeQkhM2TxkZWDP51oK7xyHeLQvLnTrZvnxuHXdf7TQg17KZ1IGnaHXOUicmdEKqWsCOH4tdd1s4ofzPZaNka~GilASkJLj8wIuPMTP3GevIx97V8jqcYS81H3rnCw2VgQryDGUz2DTm7m0tYrQMBfHr8HJz9ssmjYevS2p06v7MEps1W73ct~uQ7bzqc5NZ0IBbYSji8vd70Ll07dFAYfYMNMUu2wg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

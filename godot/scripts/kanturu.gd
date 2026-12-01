@@ -51,7 +51,7 @@ func _ready() -> void:
 	_tex = load("res://dados/hud/kanturu/info.png")
 	_sucesso = load("res://dados/hud/kanturu/sucesso.png")
 	_falha = load("res://dados/hud/kanturu/falha.png")
-	_numeros = load(Inventario.PASTA + "numeros.png")
+	_numeros = HudMu.peca(Inventario.PASTA + "numeros.png")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -125,10 +125,10 @@ func _trocar_grade(sucesso: bool) -> void:
 	var img: Image
 	var canal_a := true
 	if sucesso and ResourceLoader.exists(PASTA + "atributos_sucesso.png"):
-		img = (load(PASTA + "atributos_sucesso.png") as Texture2D).get_image()
+		img = (HudMu.peca(PASTA + "atributos_sucesso.png") as Texture2D).get_image()
 		canal_a = false
 	else:
-		img = (load(PASTA + "mapa.png") as Texture2D).get_image()
+		img = (HudMu.peca(PASTA + "mapa.png") as Texture2D).get_image()
 	if img.is_compressed():
 		img.decompress()
 	var n := 256

@@ -1,0 +1,16 @@
+{
+ "id": "01a1d4e5-fd9e-74a1-b27a-8c72f5ad9cf7",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "a broken sword snapped in half dripping with sickly green poison, murky green background. Fantasy MMORPG skill icon card art in the style of the classic MU Online skill icons: painterly digital illustration, the glowing colored background fills the entire image edge to edge, one bold readable silhouette in the center, strong white highlights and magical glow, high contrast, saturated colors, simple composition readable at a very small size, no text, no letters, no numbers, no frame, no border, no UI",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794573204918,
+ "started_at": 1794573204928,
+ "finished_at": 1794573213552,
+ "expires_at": 1794832413552,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d4e5-fd9e-74a1-b27a-8c72f5ad9cf7_0.png?Expires=1794832413&Signature=M5Jn-cXue6qi-ct4iU31zo-QoBWLF0xzeQu7Jw55sLtKRDS6HeEshe2XFLH01LfrlNTqThYm11H5FLewKvC9iY84mpN-1-mrCy3qbRt8k1IGVmDSI4WQ6dvsbKz8vjpfFF-KiOnqq5UiIqwSbco~I7aYavZ9iNnMWSJhMiaeLqkXvH48iLGF6WyNcCfX8O0hxG91rKJMErptO08c80TyR48iSXCz1YQtnsXYvoCuNmxmcJ44h8WWkxV0CNO~PKD72jjpBU6wroNSuqZKn4pHYs3rxlUsGTm05QPNjUL1a0QVX9x8OvVrqka4ZvwxeEtUpsqDHAvP5V82hwJhONc6mg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}

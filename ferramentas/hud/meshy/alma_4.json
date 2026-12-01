@@ -1,0 +1,16 @@
+{
+ "id": "01a1d246-e8b0-7605-8ec0-3e7de8047301",
+ "type": "text-to-image",
+ "ai_model": "nano-banana",
+ "prompt": "Game interface skill emblem: a round medallion with a thick ornate antique gold rim and a glossy deep sapphire blue enamel center, bearing a knight kite shield in raised polished gold, fantasy MMORPG style like MU Online, polished 3D render, rich materials, dramatic rim light, centered, fills the frame, isolated on pure black background, no text, no letters, no frame, no border",
+ "status": "SUCCEEDED",
+ "progress": 100,
+ "created_at": 1794529224939,
+ "started_at": 1794529225018,
+ "finished_at": 1794529232306,
+ "expires_at": 1794788432306,
+ "image_urls": [
+  "https://assets.meshy.ai/ceabb430-45c5-4457-af75-0aaf207f1674/uploads/image_01a1d246-e8b0-7605-8ec0-3e7de8047301_0.png?Expires=1794788432&Signature=Ws8RtJb0r~sgTeHFPLhxXFCVzetxYEUlWSOJdAhPgTVsCjnFME00yAyjxdKkemnPqYHV5t4wJkZFoSQUpYZJF9fMq3nEOWMJkZOJgveF8GvTAhfoWFEOps~m5oXlRMeEPgFaP1o22oUXWd6z1WUh4llKc4Y81F2EU5OrVtg-hPT4Vj7fimpOVusQWHF69qVL~rBDkVjmB2mNMbQWemo7AulG6iqhmasi1uEX5RPJeuqso2y9SEdgyGYDBND6xmAoQIpN-Eeik~zmEfqKurHeg61vzvja0eZSD0uLnLaNi~eDwYjZIfjhG7T6xd6nfOp-~kNDT2a4jU8riUu4oSra6w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+ ],
+ "consumed_credits": 3
+}
